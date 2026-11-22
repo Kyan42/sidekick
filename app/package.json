@@ -1,0 +1,17 @@
+{
+  "name": "hybrid-memory-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension: on-device memory of what you do in Chrome, with an agent that uses it. All inference through Firebase AI Logic.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

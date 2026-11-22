@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sidekick integration preview</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f6f6f4; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --card: #fff; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #18181a; --fg: #ececea; --muted: #9a9a95; --line: #333336; --card: #222225; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); display: flex; height: 100vh; }
+      main { flex: 1; min-width: 0; padding: 16px; overflow: auto; }
+      aside { width: 400px; border-left: 1px solid var(--line); background: var(--card); }
+      iframe { width: 100%; height: 100%; border: 0; }
+      h1 { font-size: 16px; margin: 0 0 4px; }
+      p.note { color: var(--muted); margin: 0 0 12px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+      button, select { font: inherit; padding: 4px 10px; }
+      #status { font-variant-numeric: tabular-nums; color: var(--muted); margin-bottom: 8px; }
+      #log { font: 12px/1.4 ui-monospace, monospace; background: var(--card); border: 1px solid var(--line); padding: 8px; height: calc(100vh - 220px); overflow: auto; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sidekick integration preview</h1>
+      <p class="note">The real core and the real panel on a stand-in message bus, with the fake model and the bench's sample log. Nothing is stored.</p>
+      <div class="row">
+        <label>Speed <select id="speed"><option>10</option><option selected>60</option><option>240</option></select>×</label>
+        <button id="replay">Replay sample</button>
+        <button id="all">Load all at once</button>
+        <button id="stop">Stop replay</button>
+      </div>
+      <div class="row">
+        <label>Model <select id="model"><option>available</option><option>downloadable</option><option>downloading</option><option>unavailable</option></select></label>
+        <label>Fake delay <select id="delay"><option value="0">0 ms</option><option value="300" selected>300 ms</option><option value="1200">1200 ms</option></select></label>
+      </div>
+      <div id="status">starting…</div>
+      <div id="log"></div>
+    </main>
+    <aside><iframe id="panel" title="Side panel"></iframe></aside>
+    <script type="module" src="integration.js"></script>
+  </body>
+</html>

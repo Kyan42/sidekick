@@ -1,0 +1,431 @@
+// The live Note pipeline. The core holds the event log (loaded from the
+// service worker at start, appended as events arrive). On each new event and
+// on a timer, the log is re-cut with the bench's cutter and every burst that
+// is settled and not yet filed is filed, in order, with the bench's two-call
+// Note step (note-two.js, unchanged), then saved and announced.
+//
+// Settled: the burst's end is at least SETTLE_MS old, and
+//   - if it is not the last burst: the first log line after it and the start
+//     of the next burst are also at least SETTLE_MS old (the cutter decides
+//     where a burst ends by looking up to 5 s past the line that closes it,
+//     not past the burst's own end);
+//   - if it is the last burst: nothing at all has been logged for the idle gap.
+// Not yet filed: its last line comes after the watermark (the last line of the
+// last filed burst, by id, or by time if that line has left the log), and none
+// of its activity lines belongs to a filed burst. Progress is never tracked by
+// burst index: the cutter renumbers on every cut and the log loses old lines
+// at the cap.
+
+import { cutBursts, DEFAULTS, isActivity, isSwitch } from '../../capture-test/extension/bursts.js';
+import { createTwoState, runTwoBurst, placeOf } from '../../capture-test/extension/note-two.js';
+import { ModelNotReady } from '../../capture-test/extension/note-session.js';
+
+export const SETTLE_MS = 6_000;
+export const IDLE_MS = DEFAULTS.idleMs; // 30 s
+export const MAX_EVENTS = 2000;
+export const TICK_MS = 5_000;
+export const RETRY_MS = 1_500; // pause before the one retry of a failed describe call
+export const ACTIVE_MS = 30 * 60_000;
+const CUT = { cut: 'groups' };
+
+const META_VERSION = 1;
+
+function freshMeta() {
+  return { version: META_VERSION, watermark: null, nextSeq: 0, prevEpisode: null, tabNums: [], urlTitles: {} };
+}
+
+// ---------- views (the shapes in CONTRACT.md) ----------
+
+const topKeys = (counts, n) =>
+  Object.entries(counts || {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([k]) => k);
+
+/** Page titles of an episode, most used first: places that are titles, not stored addresses. */
+export function pageTitles(ep, n = 8) {
+  const titled = Object.fromEntries(Object.entries(ep.places || {}).filter(([k]) => !(ep.placeUrls || {})[k]));
+  return topKeys(titled, n);
+}
+
+export function noteItem(entry, ep) {
+  return {
+    t: entry.endT,
+    episodeId: entry.episodeId,
+    episodeTitle: ep?.title ?? '',
+    subject: entry.subject ?? '',
+    note: entry.note ?? '',
+    how: entry.how,
+  };
+}
+
+export function episodeSummary(ep, now) {
+  return {
+    id: ep.id,
+    title: ep.title,
+    about: ep.about || '',
+    firstT: ep.firstT,
+    lastT: ep.lastT,
+    burstCount: (ep.bursts || []).length,
+    sites: (ep.sites || []).slice(0, 4),
+    active: now - ep.lastT < ACTIVE_MS,
+  };
+}
+
+export function episodeDetail(ep, filed, now) {
+  return {
+    ...episodeSummary(ep, now),
+    pages: pageTitles(ep, 8),
+    fields: topKeys(ep.fields, 8),
+    notes: filed.filter((b) => b.ok && b.episodeId === ep.id).map((b) => noteItem(b, ep)),
+  };
+}
+
+// ---------- the pipeline ----------
+
+/**
+ * createPipeline({ LM, store, clock, isPaused, onNote, onChange, maxEvents, settleMs, idleMs })
+ *   LM: a LanguageModel-shaped object (model.js's adapter, or a fake)
+ *   store: store.js's interface
+ *   onNote(NoteItem) after a burst is filed into an episode and saved
+ *   onChange() after anything visible changes (events, memory)
+ */
+export function createPipeline({
+  LM,
+  store,
+  clock = () => Date.now(),
+  isPaused = () => false,
+  onNote = () => {},
+  onChange = () => {},
+  maxEvents = MAX_EVENTS,
+  settleMs = SETTLE_MS,
+  idleMs = IDLE_MS,
+  rebuildAfter = MAX_EVENTS,
+  retryMs = RETRY_MS,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+} = {}) {
+  let events = []; // sorted by t, one object per id
+  const byId = new Map();
+  let tabNums = new Map();
+  let meta = freshMeta();
+  let episodes = [];
+  let filed = []; // stored burst entries, in filing order
+  let filedIds = new Set(); // activity event ids of filed bursts
+  let two = null;
+  let generation = 0;
+  let dropped = 0; // events dropped by the cap since the last rebuild
+  let loop = null;
+  let again = false;
+  let started = false;
+  const missed = new Set(); // ids of late activity lines that joined a burst after it was filed
+  const stats = { get lateLinesMissed() { return missed.size; }, failed: 0, retries: 0 };
+
+  const changed = () => {
+    try {
+      onChange();
+    } catch {}
+  };
+
+  function numberTab(e) {
+    if (e?.tabId != null && !tabNums.has(e.tabId)) tabNums.set(e.tabId, tabNums.size + 1);
+  }
+
+  function insert(e) {
+    if (!e || typeof e.id !== 'string' || !Number.isFinite(e.t) || byId.has(e.id)) return false;
+    byId.set(e.id, e);
+    if (!events.length || e.t >= events[events.length - 1].t) events.push(e);
+    else {
+      let i = events.length;
+      while (i > 0 && events[i - 1].t > e.t) i--;
+      events.splice(i, 0, e);
+    }
+    numberTab(e);
+    return true;
+  }
+
+  function applyCap() {
+    if (events.length <= maxEvents) return;
+    const gone = events.splice(0, events.length - maxEvents);
+    for (const e of gone) byId.delete(e.id);
+    dropped += gone.length;
+  }
+
+  /** Builds the note-two state from the stored memory and the log in hand. Used at start, after the cap drops many lines, and after Clear. */
+  function rebuild() {
+    two = createTwoState({ LM, events: null });
+    for (const [url, titles] of Object.entries(meta.urlTitles || {})) for (const title of titles) two.book.feed([{ url, title }]);
+    const wmT = meta.watermark?.t ?? -Infinity;
+    for (const e of events) {
+      if (e.t > wmT) break;
+      two.book.feed([e]);
+      if (e.tabId == null) continue;
+      two.fedSeen.add(e);
+      if (!two.byTab.has(e.tabId)) two.byTab.set(e.tabId, []);
+      two.byTab.get(e.tabId).push(e);
+    }
+    for (const b of filed) {
+      if (b.ok) two.assigned.set(b.seq, b.episodeId);
+      for (const id of b.eventIds || []) {
+        const e = byId.get(id);
+        if (e) two.burstOf.set(e, b.seq);
+      }
+    }
+    filedIds = new Set();
+    for (const b of filed) for (const id of b.activityIds || []) if (byId.has(id)) filedIds.add(id);
+    dropped = 0;
+  }
+
+  async function start(initialEvents = []) {
+    const saved = await store.load();
+    meta = saved.meta?.version === META_VERSION ? { ...freshMeta(), ...saved.meta } : freshMeta();
+    episodes = saved.meta ? saved.episodes || [] : [];
+    filed = saved.meta ? saved.bursts || [] : [];
+    tabNums = new Map(meta.tabNums || []);
+    events = [];
+    byId.clear();
+    for (const e of [...initialEvents].sort((a, b) => a.t - b.t)) insert(e);
+    applyCap();
+    rebuild();
+    started = true;
+    changed();
+  }
+
+  function addEvent(e) {
+    if (!insert(e)) return false;
+    applyCap();
+    changed();
+    return true;
+  }
+
+  // ---------- which burst is next ----------
+
+  function positions() {
+    const pos = new Map();
+    events.forEach((e, i) => pos.set(e, i));
+    return pos;
+  }
+
+  function lastPos(burst, pos) {
+    let m = -1;
+    for (const e of burst.events) m = Math.max(m, pos.get(e) ?? -1);
+    return m;
+  }
+
+  function afterWatermark(burst, pos) {
+    const wm = meta.watermark;
+    if (!wm) return true;
+    const w = byId.get(wm.id);
+    if (w) return lastPos(burst, pos) > pos.get(w);
+    return burst.events.some((e) => e.t > wm.t);
+  }
+
+  const alreadyFiled = (burst) => burst.events.some((e) => isActivity(e) && filedIds.has(e.id));
+
+  function settled(burst, i, bursts, pos, now) {
+    if (now - burst.endT < settleMs) return false;
+    if (i < bursts.length - 1) {
+      // The line that closed it is a kept line at or before the next burst's
+      // start; the line right after it may be a dropped background load.
+      const next = events[lastPos(burst, pos) + 1];
+      return now - bursts[i + 1].startT >= settleMs && (!next || now - next.t >= settleMs);
+    }
+    const lastT = events.length ? events[events.length - 1].t : -Infinity;
+    return now - lastT >= idleMs;
+  }
+
+  /** The next burst to file: { burst } when settled, { waiting: burst } when not yet, or null. */
+  function nextBurst(now = clock()) {
+    const { bursts } = cutBursts(events, CUT);
+    const pos = positions();
+    for (let i = 0; i < bursts.length; i++) {
+      const b = bursts[i];
+      if (!afterWatermark(b, pos)) continue;
+      if (alreadyFiled(b)) {
+        // A filed burst that gained a late line after it was filed: that line is not filed.
+        for (const e of b.events) if (isActivity(e) && !filedIds.has(e.id)) missed.add(e.id);
+        continue;
+      }
+      return settled(b, i, bursts, pos, now) ? { burst: b, pos } : { waiting: b };
+    }
+    return null;
+  }
+
+  // ---------- filing ----------
+
+  function recordPairs(upToT) {
+    const book = meta.urlTitles;
+    for (const e of events) {
+      if (e.t > upToT) break;
+      const url = String(e.url || '').trim();
+      const title = String(e.title || '').trim();
+      if (!url || !title) continue;
+      const list = book[url] || (book[url] = []);
+      if (list.length < 2 && !list.includes(title)) list.push(title);
+    }
+  }
+
+  function serialMeta() {
+    return { ...meta, tabNums: [...tabNums.entries()] };
+  }
+
+  /** Files one burst. Returns 'filed', 'not-ready' or 'cleared'. */
+  async function file(burst, pos) {
+    const gen = generation;
+    const seq = meta.nextSeq;
+    const snapshot = structuredClone(episodes);
+    two.events = events.slice(); // the log as it is now; feedLog reads the part up to this burst's end
+    two.fedUpTo = 0;
+    const b = { ...burst, index: seq };
+    let record;
+    try {
+      record = await runTwoBurst(two, b, episodes, tabNums, meta.prevEpisode, CUT);
+      // A failed describe call returns before anything is changed, so it can be
+      // tried once more. ("Too long" is not a model failure; "not ready" throws.)
+      if (!record.ok && record.subject == null && record.code !== 'too-long') {
+        stats.retries++;
+        await sleep(retryMs);
+        if (gen !== generation) return 'cleared';
+        two.events = events.slice();
+        two.fedUpTo = 0;
+        record = await runTwoBurst(two, b, episodes, tabNums, meta.prevEpisode, CUT);
+      }
+    } catch (e) {
+      if (gen !== generation) return 'cleared';
+      episodes = snapshot;
+      two.assigned.delete(seq);
+      if (e instanceof ModelNotReady) return 'not-ready';
+      console.warn('sidekick: filing a burst failed', e);
+      record = { ok: false, episode: null, how: null, subject: null, note: '', error: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 160)}` };
+    }
+    if (gen !== generation) return 'cleared';
+    let lastEvent = burst.events[0];
+    for (const e of burst.events) if ((pos.get(e) ?? -1) > (pos.get(lastEvent) ?? -1)) lastEvent = e;
+    recordPairs(b.endT);
+    const tabIds = [];
+    for (const e of burst.events) if (e.tabId != null && (isActivity(e) || e.kind === 'page') && !tabIds.includes(e.tabId)) tabIds.push(e.tabId);
+    const entry = {
+      seq,
+      firstId: burst.events[0].id,
+      lastId: lastEvent.id,
+      startT: burst.startT,
+      endT: burst.endT,
+      endReason: burst.endReason,
+      eventIds: burst.events.map((e) => e.id),
+      activityIds: burst.events.filter(isActivity).map((e) => e.id),
+      tabIds,
+      ok: !!record.ok,
+      episodeId: record.ok ? record.episode : null,
+      how: record.ok ? record.how : null,
+      subject: record.subject ?? null,
+      note: record.note ?? '',
+      error: record.ok ? null : record.error || 'failed',
+      calls: record.calls ?? 0,
+      modelMs: record.modelMs ?? 0,
+    };
+    meta.watermark = { id: lastEvent.id, t: lastEvent.t };
+    meta.nextSeq = seq + 1;
+    meta.prevEpisode = entry.ok ? entry.episodeId : null;
+    filed.push(entry);
+    for (const id of entry.activityIds) filedIds.add(id);
+    if (!entry.ok) stats.failed++;
+    await store.saveBurst({ meta: serialMeta(), episodes, burst: entry });
+    if (gen !== generation) return 'cleared';
+    if (entry.ok) {
+      try {
+        onNote(noteItem(entry, episodes.find((x) => x.id === entry.episodeId)));
+      } catch {}
+    }
+    changed();
+    return 'filed';
+  }
+
+  async function runLoop() {
+    let result = 'idle';
+    for (;;) {
+      if (!started || isPaused()) return isPaused() ? 'paused' : result;
+      if (dropped >= rebuildAfter) rebuild();
+      const next = nextBurst();
+      if (!next) return result;
+      if (!next.burst) return 'waiting';
+      const r = await file(next.burst, next.pos);
+      if (r !== 'filed') return r;
+      result = 'filed';
+    }
+  }
+
+  /** Files whatever is settled. One loop at a time; a tick during a loop makes it run once more. */
+  function tick() {
+    if (loop) {
+      again = true;
+      return loop;
+    }
+    loop = (async () => {
+      let r;
+      try {
+        do {
+          again = false;
+          r = await runLoop();
+        } while (again);
+      } finally {
+        loop = null;
+      }
+      return r;
+    })();
+    return loop;
+  }
+
+  async function clear() {
+    generation++;
+    await store.clear();
+    meta = freshMeta();
+    episodes = [];
+    filed = [];
+    events = [];
+    byId.clear();
+    tabNums = new Map();
+    rebuild();
+    changed();
+  }
+
+  /** What is in front now: the tab of the latest line, its title, and the episode it belongs to if known. */
+  function front() {
+    // The front tab: the last tab switch or activity line (not a background load or a closed tab).
+    const last = events.findLast((e) => e.tabId != null && (isSwitch(e) || isActivity(e)));
+    if (!last) return null;
+    const title = events.findLast((e) => e.tabId === last.tabId && e.title)?.title || '';
+    let episodeId = filed.findLast((b) => b.ok && (b.tabIds || []).includes(last.tabId))?.episodeId ?? null;
+    if (episodeId == null && title) {
+      const p = placeOf({ title, url: last.url });
+      const hits = p ? episodes.filter((ep) => (ep.places || {})[p.key]) : [];
+      if (hits.length === 1) episodeId = hits[0].id;
+    }
+    const ep = episodes.find((x) => x.id === episodeId);
+    return { tabId: last.tabId, title, episodeId: ep ? ep.id : null, episodeTitle: ep ? ep.title : null };
+  }
+
+  return {
+    start,
+    addEvent,
+    tick,
+    clear,
+    nextBurst,
+    front,
+    stats,
+    events: () => events,
+    episodes: () => episodes,
+    filed: () => filed,
+    meta: () => serialMeta(),
+    lastNote() {
+      const b = filed.findLast((x) => x.ok);
+      return b ? noteItem(b, episodes.find((x) => x.id === b.episodeId)) : null;
+    },
+    summaries(now = clock()) {
+      return [...episodes].sort((a, b) => b.lastT - a.lastT).map((ep) => episodeSummary(ep, now));
+    },
+    detail(id, now = clock()) {
+      const ep = episodes.find((x) => x.id === Number(id));
+      return ep ? episodeDetail(ep, filed, now) : null;
+    },
+    burstCount: () => filed.filter((b) => b.ok).length,
+  };
+}

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Sidekick (dev)",
+  "version": "0.1.0",
+  "description": "Keeps an on-device memory of what you do in Chrome and answers questions from it. Nothing leaves this browser.",
+  "minimum_chrome_version": "139",
+  "action": { "default_title": "Open Sidekick" },
+  "side_panel": { "default_path": "panel.html" },
+  "background": { "service_worker": "sw.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "permissions": ["sidePanel", "storage", "tabs", "scripting", "offscreen"],
+  "host_permissions": ["<all_urls>"]
+}

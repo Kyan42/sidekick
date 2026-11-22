@@ -4,14 +4,27 @@
     {
       "name": "capture-practice",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["capture-test/serve.mjs"],
+      "runtimeArgs": [
+        "capture-test/serve.mjs"
+      ],
       "port": 5179
     },
     {
       "name": "hybrid-test-page",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["hybrid-test/serve.mjs"],
+      "runtimeArgs": [
+        "hybrid-test/serve.mjs"
+      ],
       "port": 5178
+    },
+    {
+      "name": "sidekick-integration",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "app/dev/serve.mjs",
+        "5191"
+      ],
+      "port": 5191
     }
   ]
 }

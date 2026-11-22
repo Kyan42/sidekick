@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #e9eaec;
+        --card: #ffffff;
+        --text: #1c1d1f;
+        --muted: #6b6f76;
+        --line: #d6d8db;
+        --accent: #2f6fde;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      .wrap {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        padding: 16px;
+      }
+      aside {
+        flex: none;
+        width: 260px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 15px;
+      }
+      h2 {
+        margin: 14px 0 6px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 0;
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      button {
+        padding: 4px 9px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: #e8effc;
+        font-weight: 600;
+      }
+      input[type='range'] {
+        width: 100%;
+      }
+      .stage {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .frame-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .frame {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--card);
+        box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
+      }
+      iframe {
+        display: block;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <aside>
+        <h1>Panel preview</h1>
+        <p>The side panel with a fake core. Nothing here talks to the extension or a model.</p>
+
+        <h2>Scenario</h2>
+        <div id="scenarios"></div>
+
+        <h2>Actions</h2>
+        <div class="row">
+          <button id="play" type="button">Send the scenario’s next request</button>
+          <button id="note" type="button">File a note now</button>
+          <button id="quiet" type="button">Core goes quiet 8 s</button>
+          <button id="quiet-long" type="button">Core goes quiet 25 s</button>
+          <button id="reload" type="button">Reload panel</button>
+        </div>
+
+        <h2>Width <span id="wval"></span></h2>
+        <input id="width" type="range" min="300" max="520" step="2" value="340" aria-label="Panel width" />
+        <div class="row">
+          <button type="button" data-w="320">320</button>
+          <button type="button" data-w="340">340</button>
+          <button type="button" data-w="400">400</button>
+          <button type="button" data-w="460">460</button>
+          <button type="button" data-w="480">480</button>
+        </div>
+
+        <h2>Height</h2>
+        <div class="row">
+          <button type="button" data-h="600">600</button>
+          <button type="button" data-h="760">760</button>
+          <button type="button" data-h="fill">Fill</button>
+        </div>
+
+        <h2>Theme</h2>
+        <div class="row">
+          <button type="button" data-theme="light">Light</button>
+          <button type="button" data-theme="dark">Dark</button>
+          <button type="button" data-theme="system">System</button>
+        </div>
+      </aside>
+
+      <div class="stage">
+        <div class="frame-label" id="flabel"></div>
+        <div class="frame"><iframe id="frame" title="Side panel"></iframe></div>
+      </div>
+    </div>
+
+    <script>
+      const SCENARIOS = [
+        ['normal', 'Normal answer'],
+        ['followup', 'Follow-up in one conversation'],
+        ['ambiguous', 'Ambiguous: asks a question'],
+        ['handoff', 'Hand to the cloud'],
+        ['nothing', 'Nothing found in memory'],
+        ['error', 'Error step'],
+        ['slow', 'Slow first answer (10 s)'],
+        ['notes', 'Notes arriving (idle and busy)'],
+        ['download', 'Model: download → ready'],
+        ['checking', 'Model: checking → ready'],
+        ['unavailable', 'Model: unavailable'],
+        ['paused', 'Capture paused'],
+        ['empty', 'First run (empty memory)'],
+        ['big', 'Large memory (12 episodes)'],
+        ['starting', 'Core slow to start (7 s)'],
+      ];
+
+      const q = new URLSearchParams(location.search);
+      const opts = {
+        scenario: q.get('scenario') || 'normal',
+        width: Number(q.get('w')) || 340,
+        height: q.get('h') || '760',
+        theme: q.get('theme') || 'light',
+      };
+
+      const frame = document.getElementById('frame');
+      const box = document.getElementById('scenarios');
+      for (const [key, label] of SCENARIOS) {
+        const l = document.createElement('label');
+        const r = document.createElement('input');
+        r.type = 'radio';
+        r.name = 'scenario';
+        r.value = key;
+        r.checked = key === opts.scenario;
+        r.addEventListener('change', () => {
+          opts.scenario = key;
+          load();
+        });
+        l.append(r, document.createTextNode(label));
+        box.append(l);
+      }
+
+      function syncUrl() {
+        const u = new URLSearchParams({ scenario: opts.scenario, w: opts.width, h: opts.height, theme: opts.theme });
+        history.replaceState(null, '', `?${u}`);
+      }
+
+      function size() {
+        frame.style.width = `${opts.width}px`;
+        const h = opts.height === 'fill' ? Math.max(480, innerHeight - 70) : Number(opts.height);
+        frame.style.height = `${h}px`;
+        document.getElementById('wval').textContent = `${opts.width}px`;
+        document.getElementById('width').value = opts.width;
+        document.getElementById('flabel').textContent = `${opts.width} × ${h} · ${opts.theme} · ${opts.scenario}`;
+        for (const b of document.querySelectorAll('[data-w]')) b.setAttribute('aria-pressed', String(Number(b.dataset.w) === opts.width));
+        for (const b of document.querySelectorAll('[data-h]')) b.setAttribute('aria-pressed', String(b.dataset.h === String(opts.height)));
+        for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', String(b.dataset.theme === opts.theme));
+        syncUrl();
+      }
+
+      let playIndex = 0;
+
+      function load() {
+        playIndex = 0;
+        const u = new URLSearchParams({ scenario: opts.scenario });
+        if (opts.theme !== 'system') u.set('theme', opts.theme);
+        frame.src = `panel-preview-frame.html?${u}`;
+        size();
+      }
+
+      const fb = () => frame.contentWindow && frame.contentWindow.fakeBackend;
+
+      document.getElementById('width').addEventListener('input', (e) => {
+        opts.width = Number(e.target.value);
+        size();
+      });
+      for (const b of document.querySelectorAll('[data-w]'))
+        b.addEventListener('click', () => {
+          opts.width = Number(b.dataset.w);
+          size();
+        });
+      for (const b of document.querySelectorAll('[data-h]'))
+        b.addEventListener('click', () => {
+          opts.height = b.dataset.h;
+          size();
+        });
+      for (const b of document.querySelectorAll('[data-theme]'))
+        b.addEventListener('click', () => {
+          opts.theme = b.dataset.theme;
+          if (fb()) fb().setTheme(opts.theme);
+          size();
+        });
+
+      document.getElementById('reload').addEventListener('click', load);
+      document.getElementById('note').addEventListener('click', () => fb() && fb().fileNote());
+      document.getElementById('quiet').addEventListener('click', () => fb() && fb().goQuiet(8000));
+      document.getElementById('quiet-long').addEventListener('click', () => {
+        if (!fb()) return;
+        fb().goQuiet(25000);
+        // Ask the panel for something so it notices the silence.
+        const doc = frame.contentDocument;
+        const memTab = doc && doc.getElementById('tab-memory');
+        if (memTab) memTab.click();
+      });
+      document.getElementById('play').addEventListener('click', () => {
+        const backend = fb();
+        const doc = frame.contentDocument;
+        if (!backend || !doc) return;
+        const list = (backend.scenarios[backend.scenario] || {}).requests || [];
+        const text = list.length ? list[playIndex++ % list.length] : 'Where did I leave off with the application?';
+        const ta = doc.querySelector('.composer textarea');
+        const form = doc.querySelector('.composer');
+        if (!ta || !form || form.hidden) return;
+        ta.value = text;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        form.requestSubmit();
+      });
+      addEventListener('resize', size);
+
+      load();
+    </script>
+  </body>
+</html>
