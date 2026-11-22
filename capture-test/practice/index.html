@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Capture practice page</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; font: 14px/1.5 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+      @media (max-width: 760px) { body { grid-template-columns: 1fr; } }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      h2 { font-size: 14px; margin: 20px 0 6px; }
+      label { display: block; margin: 6px 0 2px; }
+      input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; max-width: 320px; padding: 5px 7px; font: inherit; }
+      button, .fake-button { padding: 5px 10px; font: inherit; }
+      .fake-button { display: inline-block; border: 1px solid #8884; border-radius: 6px; cursor: pointer; }
+      .editor { min-height: 48px; max-width: 320px; padding: 6px 8px; border: 1px solid #8886; border-radius: 6px; }
+      #out { margin: 0; padding: 10px; border: 1px solid #8884; border-radius: 6px; font: 12px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; min-height: 200px; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      #otp-boxes input { width: 2.2em; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Capture practice page</h1>
+      <p id="source">Blue Bottle Coffee, 14 March, $14.50. Select or copy this sentence.</p>
+
+      <h2>Buttons and links</h2>
+      <div class="row">
+        <button id="plain">Save draft</button>
+        <button id="nested"><span><b>Send</b> report</span></button>
+        <button id="icon" aria-label="Delete row">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" /></svg>
+        </button>
+        <button id="unnamed"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" /></svg></button>
+        <a id="link" href="#pricing">Pricing</a>
+        <span id="fake" class="fake-button">Compose</span>
+        <div id="aria-btn" role="button" tabindex="0"><span>Archive</span></div>
+        <shadow-button id="shadow"></shadow-button>
+      </div>
+
+      <h2>Expense form</h2>
+      <form id="expense" aria-label="New expense">
+        <label for="merchant">Merchant</label>
+        <input id="merchant" name="merchant" />
+        <label for="amount">Amount</label>
+        <input id="amount" name="amount" inputmode="decimal" />
+        <input id="search" type="search" placeholder="Search receipts" aria-label="" />
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option>Travel</option>
+          <option>Meals</option>
+          <option>Software</option>
+        </select>
+        <label><input id="billable" type="checkbox" /> Billable to client</label>
+        <label><input id="pay-card" type="radio" name="pay" /> Company card</label>
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="2"></textarea>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" />
+        <label for="cc">Card number</label>
+        <input id="cc" autocomplete="cc-number" />
+        <p><button id="submit" type="submit">Add expense</button></p>
+      </form>
+
+      <h2>Rich text box</h2>
+      <div id="editor" class="editor" contenteditable="true" role="textbox" aria-label="Message body"></div>
+
+      <h2 id="edge-cases">Edge cases</h2>
+      <label for="pw-show">Password with show toggle</label>
+      <div class="row">
+        <input id="pw-show" type="password" />
+        <button id="pw-show-toggle" type="button">Show</button>
+      </div>
+      <label>One-time code (six boxes)</label>
+      <div id="otp-boxes" class="row">
+        <input id="otp-1" maxlength="1" inputmode="numeric" aria-label="Digit 1" />
+        <input id="otp-2" maxlength="1" inputmode="numeric" aria-label="Digit 2" />
+        <input id="otp-3" maxlength="1" inputmode="numeric" aria-label="Digit 3" />
+        <input id="otp-4" maxlength="1" inputmode="numeric" aria-label="Digit 4" />
+        <input id="otp-5" maxlength="1" inputmode="numeric" aria-label="Digit 5" />
+        <input id="otp-6" maxlength="1" inputmode="numeric" aria-label="Digit 6" />
+      </div>
+      <!-- Neutral labels: only the name should make these two hidden. -->
+      <label for="otp-code">Enter the digits we sent</label>
+      <input id="otp-code" name="otp_code" />
+      <label for="pin-code">Your number</label>
+      <input id="pin-code" name="pin_code" />
+      <!-- These two must stay readable. -->
+      <label for="ship">Shipping address</label>
+      <input id="ship" name="shipping_address" />
+      <label for="promo">Promo code</label>
+      <input id="promo" name="promo_code" />
+      <label>Shadow DOM form</label>
+      <shadow-form id="shadow-form"></shadow-form>
+      <p class="row">
+        <button id="script-click" type="button">Open via script</button>
+        <a id="hidden-link" href="#edge-cases" hidden>hidden link</a>
+      </p>
+    </main>
+
+    <aside>
+      <h2 style="margin-top: 0">What the listener logged</h2>
+      <pre id="out"></pre>
+    </aside>
+
+    <script>
+      customElements.define(
+        'shadow-button',
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML = '<button><i>Export</i></button>';
+          }
+        },
+      );
+      document.getElementById('expense').addEventListener('submit', (e) => e.preventDefault());
+
+      // change and submit inside here never reach window on their own.
+      customElements.define(
+        'shadow-form',
+        class extends HTMLElement {
+          constructor() {
+            super();
+            const root = this.attachShadow({ mode: 'open' });
+            root.innerHTML = `
+              <form aria-label="Shadow form">
+                <label><input type="checkbox" /> Gift wrap</label>
+                <select aria-label="Delivery"><option>Standard</option><option>Express</option></select>
+                <input placeholder="First name" />
+                <input placeholder="Last name" />
+                <button>Save</button>
+              </form>`;
+            root.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+          }
+        },
+      );
+
+      // Show/Hide flips the type; mousedown preventDefault keeps focus in the field.
+      const pwShow = document.getElementById('pw-show');
+      const pwToggle = document.getElementById('pw-show-toggle');
+      pwToggle.addEventListener('mousedown', (e) => e.preventDefault());
+      pwToggle.addEventListener('click', () => {
+        pwShow.type = pwShow.type === 'password' ? 'text' : 'password';
+        pwToggle.textContent = pwShow.type === 'password' ? 'Show' : 'Hide';
+      });
+
+      // A script-made click on a link: only the button click should be logged.
+      document.getElementById('script-click').addEventListener('click', () => {
+        document.getElementById('hidden-link').click();
+      });
+    </script>
+    <!-- The same file the extension injects. Without the extension it exposes startCapture(). -->
+    <script src="../extension/content.js"></script>
+    <script>
+      window.captured = [];
+      if (window.startCapture) {
+        startCapture((kind, text) => {
+          window.captured.push({ kind, text });
+          document.getElementById('out').textContent += `${kind.padEnd(10)}${text}\n`;
+        });
+      }
+    </script>
+  </body>
+</html>

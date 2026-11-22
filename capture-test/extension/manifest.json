@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Capture test",
+  "version": "0.1.0",
+  "description": "Logs what you do in Chrome (clicks, typing, copying, tab switches) to a side panel. Nothing leaves this browser.",
+  "minimum_chrome_version": "116",
+  "action": { "default_title": "Open Capture test" },
+  "side_panel": { "default_path": "panel.html" },
+  "background": { "service_worker": "sw.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "permissions": ["sidePanel", "storage", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"]
+}

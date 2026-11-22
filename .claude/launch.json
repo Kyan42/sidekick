@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "capture-practice",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["capture-test/serve.mjs"],
+      "port": 5179
+    },
+    {
+      "name": "hybrid-test-page",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["hybrid-test/serve.mjs"],
+      "port": 5178
+    }
+  ]
+}

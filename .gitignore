@@ -1,0 +1,16 @@
+# Real captured activity and model runs on it. Never commit.
+capture-test/private/
+
+# Dependencies and build output
+node_modules/
+app/extension/
+capture-test/dev/spike-bundle.js
+
+# Local machine files
+.DS_Store
+.claude/settings.local.json
+*.log
+
+# Probe scripts whose test questions name real tasks from the captured sessions.
+capture-test/dev/probe-agent-loop.js
+capture-test/dev/spike-run.js

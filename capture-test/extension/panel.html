@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Capture test</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <h1>Capture test</h1>
+        <span id="count" class="badge">0</span>
+        <span id="state" class="badge paused" hidden>Paused</span>
+      </div>
+      <div class="actions">
+        <button id="b-pause">Pause</button>
+        <button id="b-copy">Copy log</button>
+        <button id="b-copy-json">Copy as JSON</button>
+        <button id="b-clear">Clear</button>
+        <button id="b-note">Note test</button>
+      </div>
+      <p class="hint">
+        Newest first. The log holds what you type and copy, except in password and card fields. It stays in this
+        browser until you clear it.
+      </p>
+      <p id="copy-status" class="hint" hidden></p>
+    </header>
+    <p id="empty" class="empty">Nothing logged yet. Click, type, copy or switch tabs in any page.</p>
+    <ol id="log"></ol>
+    <p id="more" class="empty" hidden></p>
+    <textarea id="copy-fallback" rows="8" hidden readonly></textarea>
+    <script src="panel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Note test</title>
+    <link rel="stylesheet" href="note.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <h1>Note test</h1>
+        <p>
+          This runs Chrome's on-device model over your captured log, one short stretch at a time, and shows what it
+          made of each one. You mark every result right or wrong. Everything stays in this browser: nothing is sent
+          anywhere.
+        </p>
+        <p class="terms">
+          A <strong>burst</strong> is a short stretch of activity, cut from the log by fixed rules: it ends at a form
+          submit, a tab switch that lasts, 30 seconds without activity, or leaving Chrome. An
+          <strong>episode</strong> is a task, such as "applying for a job". For each burst the model either picks one
+          of the open episodes or starts a new one, and writes one sentence about what you did. With
+          <strong>tab groups</strong>, tabs you use together (you paste in one what you copied in another, or go back
+          and forth between them) count as one place, so moving between them does not end a burst. With the
+          <strong>two-call</strong> note step, the model first describes each burst on its own; the burst then joins
+          an episode where the same pages were used, or the model is asked, episode by episode, whether it is part of
+          that task. With one call, the model sees the episodes and picks one while it describes the burst.
+        </p>
+      </header>
+
+      <section class="panel controls" aria-label="Run the test">
+        <div class="row">
+          <div class="seg" role="group" aria-label="Log to test">
+            <button id="src-real" type="button" aria-pressed="true">Your log</button>
+            <button id="src-sample" type="button" aria-pressed="false">Sample log</button>
+          </div>
+          <button id="b-run" type="button" class="primary">Run</button>
+          <button id="b-stop" type="button" disabled>Stop</button>
+          <span id="progress" class="progress-text" aria-live="polite"></span>
+        </div>
+        <div class="row options">
+          <label>Cutting
+            <select id="opt-cut">
+              <option value="groups">tab groups</option>
+              <option value="switch">every tab switch</option>
+            </select>
+          </label>
+          <label>Note step
+            <select id="opt-note">
+              <option value="two">two calls</option>
+              <option value="one">one call</option>
+            </select>
+          </label>
+          <label>Answer
+            <select id="opt-answer">
+              <option value="subject">subject first</option>
+              <option value="episode">episode first</option>
+            </select>
+          </label>
+        </div>
+        <progress id="progress-bar" max="1" value="0" hidden></progress>
+        <p id="model-status" class="status"><span class="status-dot" aria-hidden="true"></span><span id="model-words">Checking the model…</span></p>
+        <p id="source-info" class="hint"></p>
+        <div id="snapshot-row" class="row snapshot" hidden>
+          <span id="snapshot-info"></span>
+          <button id="b-fresh" type="button" class="quiet">Take a fresh copy</button>
+        </div>
+        <p id="message" class="message" role="status" hidden></p>
+      </section>
+
+      <section id="summary" class="summary" aria-label="Summary" hidden>
+        <p id="run-settings" class="hint run-settings"></p>
+        <dl id="stats" class="stats"></dl>
+        <div class="copy-row">
+          <button id="b-copy" type="button" class="quiet">Copy summary</button>
+          <span class="hint">Copies counts, timings and mark totals only. No log lines, titles, sentences or addresses.</span>
+        </div>
+        <p id="copy-status" class="hint" hidden></p>
+        <textarea id="copy-fallback" rows="8" readonly hidden></textarea>
+      </section>
+
+      <div id="toolbar" class="toolbar" hidden>
+        <div class="seg" role="group" aria-label="Order of results">
+          <button id="view-episode" type="button" aria-pressed="true">By episode</button>
+          <button id="view-time" type="button" aria-pressed="false">In time order</button>
+        </div>
+        <span id="mini" class="mini" aria-live="polite"></span>
+        <button id="b-next" type="button" class="quiet">Next unmarked</button>
+      </div>
+      <p id="key-hint" class="hint key-hint" hidden>
+        With a burst's buttons focused, keys 1 to 4 mark it. Clicking the chosen mark again clears it.
+      </p>
+
+      <div id="results" class="results"></div>
+
+      <footer class="foot">
+        <button id="b-delete" type="button" class="danger">Delete test data</button>
+        <span class="hint">Removes the Note test's copy of your log and the results and marks for both logs. Your captured log is not touched.</span>
+      </footer>
+    </main>
+    <script type="module" src="note.js"></script>
+  </body>
+</html>

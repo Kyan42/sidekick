@@ -1,0 +1,17 @@
+{
+  "name": "hybrid-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Test extension: Chrome local model through Firebase AI Logic from extension contexts",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

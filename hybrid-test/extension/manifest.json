@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Hybrid test",
+  "version": "0.1.0",
+  "description": "Checks whether Chrome's local model works from extension contexts through Firebase AI Logic.",
+  "minimum_chrome_version": "139",
+  "action": { "default_title": "Open Hybrid test" },
+  "side_panel": { "default_path": "panel.html" },
+  "background": { "service_worker": "sw.js" },
+  "permissions": ["sidePanel", "offscreen", "storage"],
+  "host_permissions": ["<all_urls>"]
+}
