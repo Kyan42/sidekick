@@ -394,7 +394,8 @@ const banner = h('div', { class: 'banner', role: 'status', hidden: true });
 // and patched, so the owl's animation is never restarted by a redraw.
 const homeModel = h('div', { class: 'home-model' });
 const homeWait = h('p', { class: 'home-wait', hidden: true });
-const homeGreet = h('p', { class: 'home-greet' });
+// The top line: a waiting reminder or research offer, otherwise the greeting.
+const homeGreet = h('div', { class: 'home-greet' });
 const owlPerch = h('div', { class: 'owl-perch' });
 const nowBody = h('div', { class: 'now-body' });
 const nowCard = h('div', { class: 'task-card now-card' }, owlPerch, nowBody);
@@ -1470,9 +1471,11 @@ function renderSlot() {
     put(nudgeSlot, kids);
     if (hadFocus && !nudgeSlot.contains(document.activeElement)) focusAfterNudge();
   }
-  nudgeSlot.hidden = S.view === 'settings' || kids.length === 0;
+  // On Home the reminder and the offer are its top line instead (renderHome).
+  nudgeSlot.hidden = S.view === 'settings' || S.view === 'home' || kids.length === 0;
   noticeNudge();
   noticeOffer();
+  renderHome();
 }
 
 // The one-line stand-in for the reminder while the offer is shown in full.
@@ -1515,7 +1518,8 @@ function focusAfterNudge() {
 function noticeNudge() {
   const n = nudgeCard.n;
   // Only the full card counts as seen, not the one-line row.
-  if (!n || nudgeSlot.hidden || nudgeCard.el?.parentNode !== nudgeSlot) return;
+  const onHome = S.view === 'home' && !homeMain.hidden;
+  if (!n || (!onHome && (nudgeSlot.hidden || nudgeCard.el?.parentNode !== nudgeSlot))) return;
   if (S.nudgeTold !== n.id) {
     S.nudgeTold = n.id;
     announce(`Reminder: pick up where you left off on “${n.title}”.`);
@@ -1940,7 +1944,7 @@ function offerPeek() {
 
 function noticeOffer() {
   const o = offerCard.o;
-  if (!o || nudgeSlot.hidden || S.rs.offerTold === o.key) return;
+  if (!o || (nudgeSlot.hidden && S.view !== 'home') || S.rs.offerTold === o.key) return;
   S.rs.offerTold = o.key;
   // Announced even when it waits behind a reminder: the row is in view.
   announce(`Sidekick can look something up for “${o.title}”. Nothing is sent unless you choose Look it up.`);
@@ -1953,7 +1957,7 @@ function offerAct(action) {
   S.nudgeMsg =
     action === 'never'
       ? `Sidekick won’t suggest research for “${o.title}” again.`
-      : `Not now. You can still look it up from “${o.title}” in Memory.`;
+      : `Not now. You can still look it up from the page for “${o.title}”.`;
   announce(S.nudgeMsg);
   clearTimeout(nudgeMsgTimer);
   nudgeMsgTimer = setTimeout(() => {
@@ -2027,7 +2031,7 @@ async function sendResearch(o, where) {
     watchResearch();
   } else {
     const why = !replied && d === undefined
-      ? 'The extension didn’t answer, so the question may not have been sent. Check this task in Memory in a moment.'
+      ? 'The extension didn’t answer, so the question may not have been sent. Check the task’s page in a moment.'
       : !cloudReady()
         ? 'Nothing was sent: the cloud isn’t set up in this build.'
         : edited
@@ -2657,7 +2661,7 @@ function renderHome() {
   const paused = !!st.capture?.paused;
   const now = Date.now();
   const cur = currentTask(st, eps);
-  homeGreet.textContent = paused ? 'Paused. Nothing new is being noticed.' : `${greeting()}.`;
+  renderTopLine(cur, paused);
 
   // Keep focus on the same task or link across the redraw.
   const active = homeMain.contains(document.activeElement) ? document.activeElement : null;
@@ -2699,6 +2703,73 @@ function renderHome() {
 
   if (focusEp) homeMain.querySelector(`[data-ep="${CSS.escape(focusEp)}"]`)?.focus();
   else if (focusFk) homeMain.querySelector(`[data-fk="${CSS.escape(focusFk)}"]`)?.focus();
+}
+
+// "3 hours", "20 minutes": how long the person was away from a task.
+function awayFor(t) {
+  const m = Math.max(1, Math.round((Date.now() - Number(t)) / 60_000));
+  if (m < 60) return plural(m, 'minute');
+  const hrs = Math.round(m / 60);
+  return hrs < 24 ? plural(hrs, 'hour') : plural(Math.round(hrs / 24), 'day');
+}
+
+// Home's top line. A waiting reminder: "Back after 3 hours. Catch me up ×". A
+// research offer: the exact question, then "Send · Not now · only this question
+// leaves". Otherwise the greeting. Being one line in place of the greeting,
+// neither pushes the task card down when it arrives.
+function renderTopLine(cur, paused) {
+  const n = nudgeCard.n && S.nudgeGone !== nudgeCard.n.id ? nudgeCard.n : null;
+  const o = !n && offerCard.o && S.rs.offerGone !== offerCard.o.key ? offerCard.o : null;
+  if (n) {
+    const same = cur?.episodeId === n.episodeId;
+    put(
+      homeGreet,
+      h(
+        'p',
+        { class: 'top-line is-reminder' },
+        icon('bell', 'top-ico'),
+        h(
+          'span',
+          { class: 'top-text' },
+          n.lastT ? (same ? `Back after ${awayFor(n.lastT)}.` : `Back to “${n.title}” after ${awayFor(n.lastT)}.`) : same ? 'Welcome back.' : `Back to “${n.title}”.`,
+          ' ',
+          h('button', { type: 'button', class: 'top-act', 'data-fk': 'top-catch', disabled: !modelReady() || !!activeTurn(), onclick: nudgeCatchUp }, 'Catch me up'),
+        ),
+        h('button', { type: 'button', class: 'top-x', 'data-fk': 'top-later', 'aria-label': 'Not now', title: 'Not now', onclick: () => nudgeAct('later') }, icon('close')),
+      ),
+    );
+    return;
+  }
+  if (o) {
+    const sending = S.rs.sending.has(o.episodeId);
+    const canSend = cloudReady() && !sending;
+    put(
+      homeGreet,
+      h(
+        'div',
+        { class: 'top-line is-offer' },
+        icon('search', 'top-ico'),
+        h(
+          'div',
+          { class: 'top-text' },
+          h('p', {}, 'Ask Gemini: “', o.question, '”'),
+          h(
+            'p',
+            { class: 'top-acts' },
+            h('button', { type: 'button', class: 'top-act', 'data-fk': 'top-send', disabled: !canSend, title: cloudReady() ? null : 'This build has no cloud connection', onclick: () => sendResearch(o, 'line') }, sending ? 'Sending…' : 'Send'),
+            h('button', { type: 'button', class: 'top-act quiet', 'data-fk': 'top-not-now', onclick: () => offerAct('later') }, 'Not now'),
+            h('span', { class: 'top-note' }, '· only this question leaves'),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
+  if (S.nudgeMsg) {
+    put(homeGreet, h('p', { class: 'top-line' }, icon('check', 'top-ico'), h('span', { class: 'top-text' }, S.nudgeMsg)));
+    return;
+  }
+  put(homeGreet, paused ? 'Paused. Nothing new is being noticed.' : `${greeting()}.`);
 }
 
 function toggleDone() {

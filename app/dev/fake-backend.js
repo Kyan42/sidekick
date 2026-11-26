@@ -459,7 +459,8 @@
     return {
       episodeId: ep.id,
       title: ep.title,
-      state: sc.notOnTask || sc.paused ? 'last' : 'now',
+      // An offer comes after the person left its task, so that task is never the one in front.
+      state: sc.notOnTask || sc.paused || state.research?.offer?.episodeId === ep.id ? 'last' : 'now',
       lastT: last ? last.t : ep.lastT,
       note: last ? { t: last.t, subject: last.subject, note: last.note } : null,
       todayMs: ep.lastT > from ? Math.min(ep.lastT - from, 2 * HOUR) * 0.6 : 0,

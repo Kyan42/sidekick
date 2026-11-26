@@ -3285,3 +3285,107 @@ main {
   margin: 4px -8px 0;
   padding: 0;
 }
+
+/* ---------- Home's top line: a reminder or a research offer (2026-11-26) ---------- */
+
+.top-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.top-line p {
+  margin: 0;
+}
+
+.top-ico {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 3px;
+  stroke-width: 2;
+}
+
+.is-reminder .top-ico {
+  color: var(--warn);
+}
+
+.is-offer .top-ico {
+  color: var(--cloud);
+}
+
+.top-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 4px !important;
+  font-size: 12px;
+}
+
+.top-act {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.is-reminder .top-act {
+  color: var(--warn);
+  text-decoration-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+
+.is-offer .top-act {
+  color: var(--cloud);
+  text-decoration-color: color-mix(in srgb, var(--cloud) 40%, transparent);
+}
+
+.top-line .top-act.quiet {
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.top-act:hover:not(:disabled) {
+  text-decoration-color: currentColor;
+}
+
+.top-note {
+  color: var(--muted);
+}
+
+.top-x {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+
+.top-x .i {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+.top-x:hover:not(:disabled) {
+  background: var(--tint);
+  color: var(--text);
+}
