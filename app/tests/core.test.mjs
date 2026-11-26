@@ -35,7 +35,7 @@ async function makeCore({ events = [], status = 'available', paused = false, sto
   return { core, sw, sent, clock, availability, ask: (msg) => core.handle({ to: 'core', ...msg }) };
 }
 
-const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges', 'current'];
+const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges', 'current', 'focus'];
 
 function assertState(s) {
   assert.deepEqual(Object.keys(s).sort(), [...STATE_KEYS].sort());

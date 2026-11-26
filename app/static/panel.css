@@ -3512,3 +3512,102 @@ main {
   color: var(--text);
   font: inherit;
 }
+
+/* ---------- focus mode on Home (2026-11-26) ---------- */
+
+.focus-box {
+  margin-top: 14px;
+}
+
+.focus-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.focus-toggle:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.focus-dot {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.focus-on,
+.focus-pick {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.focus-on {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.focus-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.focus-head {
+  margin: 0;
+  color: var(--text);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.focus-status,
+.focus-hint {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.focus-on.is-on .focus-status {
+  color: var(--device);
+}
+
+.focus-on.is-off .focus-status {
+  color: var(--warn);
+}
+
+.focus-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.focus-opt input {
+  flex: none;
+  accent-color: var(--text);
+}
+
+.focus-opt span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-acts {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}

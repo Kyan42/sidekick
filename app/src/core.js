@@ -11,10 +11,12 @@ import { createAgent, docsFromEpisodes } from './agent.js';
 import { createIdbStore } from './store.js';
 import { createNudgeEngine } from './nudge.js';
 import { createResearchEngine } from './research.js';
+import { createFocusEngine } from './focus.js';
 
 const RECHECK_MS = 30_000; // how often to look at the model again while it is not ready
 export const NUDGE_TICK_MS = 1_000; // how often the reminder engine checks a dwell or an expiry (pure code, cheap)
 const NUDGE_KEY = 'nudge'; // the reminder settings and counts, in the store's kv
+const FOCUS_KEY = 'focus'; // focus mode: whether it is on, for which tasks, since when
 const RESEARCH_KEY = 'research'; // research settings, records, what was considered and the sent log, in the store's kv
 
 /**
@@ -101,6 +103,23 @@ export function createCore({ generate, availability = chromeAvailability, store,
     },
   });
 
+  // Focus mode reads every episode (a page a hidden task owns is a known detour) and the same presence as reminders.
+  const focus = createFocusEngine({
+    episodes: () => pipeline.episodes(),
+    joinPlaces: (ep) => pipeline.joinPlaces(ep),
+    presence: () => nudges.presence(),
+    ask: (req) => model.ask(req),
+    isPaused: () => paused,
+    clock,
+    onChange: () => pushState(),
+    onPersist: (saved) => {
+      saving = saving.then(() => store.setKv?.(FOCUS_KEY, saved)).catch((e) => console.warn('sidekick: saving focus failed', e));
+    },
+    // The nudge is shown on the page itself: the service worker puts it there (and takes it away).
+    onBanner: ({ tabId, show }) => post({ to: 'sw', type: 'focus-banner', tabId, show }),
+    merge: (from, into) => void pipeline.mergeTask(from, into).catch(() => {}),
+  });
+
   /** The toolbar badge, sent to the service worker only when it changes. */
   function syncBadge() {
     if (!started) return;
@@ -136,6 +155,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
       nudge: nudges.nudge(),
       nudges: nudges.view(),
       current: currentTask(),
+      focus: focus.view(),
     };
   }
 
@@ -237,6 +257,12 @@ export function createCore({ generate, availability = chromeAvailability, store,
     } catch (e) {
       console.warn('sidekick: loading research failed', e);
     }
+    try {
+      const saved = await store.getKv?.(FOCUS_KEY);
+      if (saved) focus.load(saved);
+    } catch (e) {
+      console.warn('sidekick: loading focus failed', e);
+    }
     const r = await post({ to: 'sw', type: 'get-events' });
     await pipeline.start(Array.isArray(r?.events) ? r.events : []);
     nudges.rebuild(pipeline.events()); // what was in front and when each page was last seen
@@ -253,6 +279,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     if (!started) return;
     nudges.tick(clock());
     research.tick(clock()); // leaving a task (pure code; a decide call only when one qualifies)
+    focus.tick(clock()); // on or off track (pure code; a peek call only for a page nothing is known about)
   }
 
   /** Summaries and details with the task's research (decorated here; the filing code does not know about it). */
@@ -277,6 +304,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
         else if (pipeline.addEvent(msg.event)) {
           nudges.event(msg.event);
           research.tick(clock());
+          focus.tick(clock());
           pipeline.tick();
           pushState(); // the task in front (State.current) follows tab switches and focus; unchanged state is not re-sent
         }
@@ -315,6 +343,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
         return (async () => {
           const ok = await pipeline.removeTask(msg.id);
           nudges.tick(clock()); // a reminder waiting for it has nothing to point at any more
+          focus.tick(clock()); // and it leaves the focus set
           pushState();
           return { ok };
         })();
@@ -357,6 +386,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
           await post({ to: 'sw', type: 'clear-events' });
           early.length = 0;
           nudges.clear(clock()); // muted episodes and counts go; enabled and awayMs are written back
+          focus.clear(); // its tasks are gone
           research.clear(); // records, the sent log and counts go; enabled, auto and leaveMs are written back
           pushState();
           return state();
@@ -385,6 +415,11 @@ export function createCore({ generate, availability = chromeAvailability, store,
           ...(typeof msg.leaveMs === 'number' && Number.isFinite(msg.leaveMs) ? { leaveMs: msg.leaveMs } : {}),
         });
         return Promise.resolve(state());
+      case 'set-focus':
+        focus.set({ on: !!msg.on, ...(Array.isArray(msg.taskIds) ? { taskIds: msg.taskIds } : {}) }, clock());
+        return Promise.resolve(state());
+      case 'focus-action':
+        return Promise.resolve({ ok: focus.action(String(msg.id ?? ''), String(msg.action ?? ''), { taskId: msg.taskId }, clock()) });
       case 'get-research-log':
         return Promise.resolve(research.log());
       case 'recheck-model':
@@ -399,7 +434,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     }
   }
 
-  return { start, handle, tick, nudgeTick, state, model, pipeline, agent, nudges, research, saved: () => saving };
+  return { start, handle, tick, nudgeTick, state, model, pipeline, agent, nudges, research, focus, saved: () => saving };
 }
 
 // ---------- in the extension ----------

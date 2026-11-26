@@ -268,3 +268,26 @@ test('idle state: a 60 s detection interval; a line on each change of state, wit
   await settle();
   assert.equal(idleLines().length, 3);
 });
+
+test("the core's focus-banner message puts the nudge on that tab, or takes it away; a page it cannot enter is reported", async () => {
+  const s = loadSw();
+  const calls = [];
+  s.chrome.scripting.executeScript = async (o) => {
+    calls.push(o);
+    if (o.target.tabId === 13) throw new Error('Cannot access a chrome:// URL');
+    return [];
+  };
+  await settle();
+  calls.length = 0;
+  const show = { id: 'f1', pageTitle: 'Cat videos', tasks: [{ id: 1, title: 'Fellowship application' }], more: 0, canAttach: true, snoozeMin: 10 };
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'focus-banner', tabId: 7, show }), { ok: true });
+  assert.deepEqual(calls[0].target, { tabId: 7 });
+  assert.equal(calls[0].func.name, 'showFocusBanner');
+  assert.deepEqual(calls[0].args, [show]);
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'focus-banner', tabId: 7, show: null }), { ok: true });
+  assert.equal(calls[1].func.name, 'removeFocusBanner');
+  assert.deepEqual(calls[1].args, []);
+  const refused = await s.deliver({ to: 'sw', type: 'focus-banner', tabId: 13, show });
+  assert.equal(refused.ok, false);
+  assert.equal((await s.deliver({ to: 'sw', type: 'focus-banner', tabId: null, show })).ok, false);
+});

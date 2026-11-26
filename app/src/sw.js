@@ -156,9 +156,96 @@ async function handleSw(msg) {
     case 'badge':
       await setBadge(msg.text);
       return { ok: true };
+    case 'focus-banner':
+      return focusBanner(msg.tabId, msg.show);
     default:
       return { ok: false, error: `Unknown message: ${String(msg.type).slice(0, 40)}` };
   }
+}
+
+// ---------- the focus nudge, shown on the page itself ----------
+
+// Put into the tab with chrome.scripting, so it also reaches tabs opened before the extension was
+// (re)loaded. Pages Chrome does not let extensions into (chrome://, the Web Store) get no nudge.
+async function focusBanner(tabId, show) {
+  if (!Number.isInteger(tabId)) return { ok: false, error: 'no tab' };
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, func: show ? showFocusBanner : removeFocusBanner, args: show ? [show] : [] });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e).slice(0, 160) };
+  }
+}
+
+// Both run inside the page (Chrome serialises them), so they use nothing from this file.
+function removeFocusBanner() {
+  document.getElementById('sidekick-focus-nudge')?.remove();
+}
+
+function showFocusBanner(b) {
+  const ID = 'sidekick-focus-nudge';
+  document.getElementById(ID)?.remove();
+  const host = document.createElement('div');
+  host.id = ID;
+  host.style.cssText = 'all: initial; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2147483647;';
+  const root = host.attachShadow({ mode: 'closed' });
+  const style = document.createElement('style');
+  style.textContent = `
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; box-sizing: border-box; width: max-content; max-width: min(760px, calc(100vw - 32px)); padding: 9px 10px 9px 14px;
+      border: 1px solid #363636; border-radius: 12px; background: #1a1a1a; color: #ededed;
+      font: 13.5px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+      opacity: 0; transform: translateY(-6px); transition: opacity .18s ease-out, transform .18s ease-out; }
+    .bar.in { opacity: 1; transform: none; }
+    .text { flex: 1 1 250px; min-width: 0; }
+    .text b { font-weight: 600; }
+    .acts { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 6px; }
+    button { all: unset; box-sizing: border-box; padding: 5px 10px; border: 1px solid #363636; border-radius: 8px; color: #cfcfcf;
+      font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    button:hover { color: #ededed; border-color: #5a5a5a; }
+    button:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 1px; }
+    button.primary { background: #ededed; border-color: #ededed; color: #141414; font-weight: 600; }
+    button.x { border-color: transparent; padding: 5px 7px; }
+    @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+  `;
+  const send = (action, taskId) => {
+    try {
+      chrome.runtime.sendMessage({ to: 'core', type: 'focus-action', id: b.id, action, ...(taskId != null ? { taskId } : {}) }).catch(() => {});
+    } catch {}
+    host.remove();
+  };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text; // page and task titles are shown as text, never as markup
+    return n;
+  };
+  const button = (cls, text, title, fn) => {
+    const n = el('button', cls, text);
+    n.type = 'button';
+    if (title) n.title = title;
+    n.addEventListener('click', fn);
+    return n;
+  };
+  const tasks = Array.isArray(b.tasks) ? b.tasks : [];
+  const bar = el('div', 'bar');
+  bar.setAttribute('role', 'status');
+  const text = el('div', 'text');
+  text.append('Off track? You’re focusing on ');
+  tasks.forEach((t, i) => {
+    if (i) text.append(i === tasks.length - 1 && !b.more ? ' and ' : ', ');
+    text.append(el('b', '', t.title));
+  });
+  if (b.more) text.append(` and ${b.more} more`);
+  text.append('.');
+  const acts = el('div', 'acts');
+  acts.append(button('primary', 'Back to it', 'Hide this and get back to your task', () => send('back')));
+  if (b.canAttach) for (const t of tasks) acts.append(button('', `Part of “${t.title}”`, 'This page belongs to that task: Sidekick stops nudging about it and files it there', () => send('part', t.id)));
+  acts.append(button('', `Break, ${b.snoozeMin} min`, `No nudges for ${b.snoozeMin} minutes`, () => send('snooze')));
+  acts.append(button('x', '✕', 'End focus', () => send('end')));
+  bar.append(text, acts);
+  root.append(style, bar);
+  (document.body || document.documentElement).append(host);
+  requestAnimationFrame(() => bar.classList.add('in'));
 }
 
 // ---------- tab events ----------

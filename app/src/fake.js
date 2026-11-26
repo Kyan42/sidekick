@@ -12,6 +12,7 @@ import { createFakeLanguageModel } from '../../capture-test/extension/note-dev.j
 import { createModel } from './model.js';
 import { DECIDE_SYSTEM, MATCH_SYSTEM, PERSON_SYSTEM, CLOUD_MODEL } from './research.js';
 import { SYSTEM as CHAT_SYSTEM, PLAN_SYSTEM } from './agent.js';
+import { FOCUS_SYSTEM } from './focus.js';
 
 const STOP = new Set(
   "a an and are about any at be been can could did do does for from had has have how i if in into is it its just me my of on or our so that the their them then there these this to up was we were what when where which who why will with would you your can't continue left leave off working doing done".split(
@@ -67,6 +68,15 @@ export function fakeAgentAnswer(prompt) {
   }
   if (can('ask_user')) return pick('ask_user', 'Which one do you mean?');
   return pick(allowed[0], 'I could not work that out.');
+}
+
+/** Focus mode's peek: on task when the page's title shares a word of 5+ letters with the focus tasks. */
+export function fakeFocusAnswer(prompt) {
+  const [tasks, page = ''] = String(prompt).split('\nPage: ');
+  const words = (t) => new Set((t.toLowerCase().match(/\p{L}{5,}/gu) || []).filter((w) => !['person', 'tasks', 'working', 'their'].includes(w)));
+  const title = /^"(.*)" \(/.exec(page)?.[1] ?? page;
+  const mine = words(tasks);
+  return JSON.stringify({ on_task: [...words(title)].some((w) => mine.has(w)) });
 }
 
 /**
@@ -160,6 +170,10 @@ export function createFakeGenerate({ delayMs = 0, fail = null } = {}) {
     if (system === DECIDE_SYSTEM || system === MATCH_SYSTEM) {
       await wait();
       return { text: system === DECIDE_SYSTEM ? fakeDecideAnswer(prompt) : fakeMatchAnswer(prompt), source: 'on_device' };
+    }
+    if (system === FOCUS_SYSTEM) {
+      await wait();
+      return { text: fakeFocusAnswer(prompt), source: 'on_device' };
     }
     if (system === PLAN_SYSTEM) {
       // The fake makes no plan of its own: an empty plan, so code gathers as it did before planning existed.

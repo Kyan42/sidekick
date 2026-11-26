@@ -32,6 +32,8 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `research-action` | `episodeId`, `action`: `'send'` \| `'later'` \| `'never'`, optional `question` (with `'send'`: the person's edited question) | `State`. `'send'` replies at once; the result arrives through `state` and `get-episode`. `'send'` is also accepted on a `'failed'` record (try again). Ignored (still replies `State`) when that episode has neither |
 | `set-research-options` | optional `enabled` (boolean), optional `auto` (boolean), optional `leaveMs` (number) | `State` |
 | `get-research-log` | | `ResearchSent[]`, newest first: everything that was ever sent to the cloud |
+| `set-focus` | `on` (boolean), optional `taskIds` (number[]) | `State`. Starts focus mode for those user tasks (all of the person's tasks when `taskIds` is absent), or ends it. Unchanged when none of the ids is a user task |
+| `focus-action` | `id`, `action`: `'back'` \| `'part'` \| `'snooze'` \| `'end'`, with `'part'`: `taskId` | `{ ok }`. The person's answer to the focus nudge with that id (sent by the nudge on the page, see below). `ok: false` when `id` is not the nudge showing |
 
 ## Core → panel (broadcast, no reply)
 
@@ -46,6 +48,7 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | type | fields |
 |---|---|
 | `badge` | `text`: `''`, `'1'` or `'?'`. The service worker shows it on the toolbar button; `'1'` means a reminder is waiting, `'?'` a research offer (a reminder wins when both wait) |
+| `focus-banner` | `tabId`, `show`: `FocusBanner` or `null`. The service worker puts the focus nudge on that tab's page (with `chrome.scripting`), or takes it away. The nudge's buttons send `focus-action` to the core themselves |
 
 ## Shapes
 
@@ -71,6 +74,25 @@ type State = {
     counts: { shown: number; caughtUp: number; later: number; muted: number; expired: number }; // kept locally
   };
   current: CurrentTask | null; // the one task the person is on, or worked on last; null when memory holds no task
+  focus: {
+    on: boolean;
+    taskIds: number[];        // the user tasks in focus ([] when off)
+    startedT: number | null;
+    status: 'on' | 'off' | 'checking' | 'neutral' | 'away' | null; // where the page in front stands now; null when focus is off
+    offSince: number | null;  // when the off-track stretch began, while status is 'off'
+    snoozedUntil: number | null;
+    nudge: { id: string; t: number; pageTitle: string } | null; // the nudge showing on a page now
+  };
+};
+
+// The focus nudge as the service worker shows it on the page. Every string is shown as text.
+type FocusBanner = {
+  id: string;
+  pageTitle: string;
+  tasks: { id: number; title: string }[]; // the focus tasks, at most 3
+  more: number;            // how many more focus tasks there are
+  canAttach: boolean;      // offer "Part of [task]" (not when the page belongs to another of the person's own tasks)
+  snoozeMin: number;
 };
 
 // The one task Home leads with. 'now': the page in front belongs to this task and the person is at
@@ -195,6 +217,13 @@ type DebugExport = {
 
 ## Rules both sides rely on
 
+- **Focus mode** (`focus.js`). The person turns it on for some of their tasks. Whether the page in front is on track is decided without waiting for filing:
+  - A new tab, a search results page, or a page not known yet is neutral: it neither starts nor ends an off-track stretch.
+  - A page that is an identifying place of episodes (hidden ones included) is on track when all its owners are focus tasks, off track when none is.
+  - Any other page is asked about once the person has stayed on it 4 seconds: ONE on-device call (user priority) sees the focus tasks' titles, descriptions and "about" texts and the page's title and site, and answers yes or no. Nothing is filed. The answer is kept for the session; a failed call is tried again after 30 seconds and never causes a nudge. During an off-track stretch, an unknown page on a site already seen off counts as off for now and is still asked about; a yes ends the stretch.
+  - After 15 seconds off track (counted from arriving on the page), the nudge is shown on that page. At most one nudge every 3 minutes unless the person got back on track in between; it follows the person to the next off-track page and is put back after a reload. An on-track page, leaving Chrome or pausing capture ends the stretch and takes the nudge away. Going idle does not (watching a video is idle).
+  - `'back'` hides the nudge. `'part'` marks the page as part of that focus task for the session (checked before ownership, so a later filing cannot flip it back) and merges the hidden task that owns the page, now or once it exists, into that task. `'snooze'` stops nudges for 10 minutes. `'end'` ends focus.
+  - Focus ends when its last task is removed or memory is cleared, and stays on across a restart of the core. Reminders and research offers are unchanged by it.
 - **The person's tasks.** Sidekick does not create visible tasks. The person adds them (`add-task`: a title of up to 80 characters and an optional description of up to 300), and each burst is filed into one of them or into a hidden task. Hidden tasks are filed and joined exactly like any other episode (by page, by link, by the model's yes/no question) but are never listed with the person's tasks, counted in `memory.episodeCount`, announced with `note`, reminded about, researched, or answered from by the chat. The panel shows them only under All tasks, in a separate Hidden tab (`list-episodes` with `hidden: true`), where they can be read but not asked about. How filing uses the list (all in `note-two.js`):
   - When code cannot place a burst by page or link, the model is asked about every user task first (at most 8), then the ranked hidden tasks. A user task that says yes wins and nothing more is asked. No yes means a new hidden task.
   - The description is given to the model wherever the title is: the yes/no question and the writer of `about`.

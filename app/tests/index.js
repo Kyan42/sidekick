@@ -10,3 +10,4 @@ import './nudge-core.test.mjs';
 import './research.test.mjs';
 import './research-core.test.mjs';
 import './tasks.test.mjs';
+import './focus.test.mjs';

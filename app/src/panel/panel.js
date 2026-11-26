@@ -197,6 +197,7 @@ const HOW = {
 const S = {
   view: 'home', // 'home' | 'chat' | 'memory' | 'settings'
   prevView: 'home',
+  focusPick: null, // a Set of task ids while the person is choosing what to focus on, else null
   mergeInto: null, // { from, into }: the task picked in a hidden task's "Merge into…", until Merge is pressed
   memTab: 'mine', // All tasks: 'mine' (the person's tasks) | 'hidden'
   hiddenEpisodes: null, // the hidden tasks, loaded while that tab shows
@@ -445,7 +446,92 @@ async function submitTask(ev) {
 // The way back into a conversation once there is one (the chat is otherwise
 // reached only by asking).
 const homeConv = h('button', { type: 'button', class: 'conv-link', hidden: true, onclick: () => show('chat') });
-const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, otherList, addForm, homeConv);
+// Focus mode: off, it is one quiet button; picking, the person ticks which tasks to focus on; on, it
+// says what is in focus and whether the page in front is on track.
+const focusBox = h('section', { class: 'focus-box', 'aria-label': 'Focus mode' });
+const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, focusBox, otherList, addForm, homeConv);
+
+const FOCUS_STATUS = {
+  on: 'On track',
+  off: 'Off track',
+  checking: 'Checking this page…',
+  neutral: 'In between pages',
+  away: 'Away from Chrome',
+};
+
+function renderFocus() {
+  const f = S.state?.focus;
+  const tasks = S.episodes ?? [];
+  focusBox.hidden = !f || (!f.on && tasks.length === 0);
+  if (focusBox.hidden) return;
+  const active = focusBox.contains(document.activeElement) ? document.activeElement?.dataset?.fk : null;
+  if (f.on) {
+    const names = f.taskIds.map((id) => tasks.find((e) => e.id === id)?.title).filter(Boolean).map(str);
+    const snoozed = f.snoozedUntil && f.snoozedUntil > Date.now();
+    const status = snoozed && f.status === 'off' ? `On a break until ${clock(f.snoozedUntil)}` : f.status === 'off' && f.offSince ? `Off track since ${clock(f.offSince)}` : (FOCUS_STATUS[f.status] ?? '');
+    put(
+      focusBox,
+      h(
+        'div',
+        { class: `focus-on is-${f.status ?? 'away'}` },
+        h('div', { class: 'focus-text' }, h('p', { class: 'focus-head' }, 'Focusing on ', names.length ? names.join(', ') : plural(f.taskIds.length, 'task')), h('p', { class: 'focus-status', role: 'status' }, status)),
+        h('button', { type: 'button', class: 'quiet', 'data-fk': 'focus-end', onclick: () => setFocus(false) }, 'End focus'),
+      ),
+    );
+  } else if (S.focusPick) {
+    const sel = S.focusPick;
+    for (const id of [...sel]) if (!tasks.some((e) => e.id === id)) sel.delete(id);
+    put(
+      focusBox,
+      h(
+        'form',
+        { class: 'focus-pick', onsubmit: (ev) => (ev.preventDefault(), setFocus(true, [...sel])) },
+        h('p', { class: 'focus-head' }, 'Focus on which tasks?'),
+        h('p', { class: 'focus-hint' }, 'When you drift to something else for 15 seconds, a small note on that page nudges you back.'),
+        tasks.map((e) =>
+          h(
+            'label',
+            { class: 'focus-opt' },
+            h('input', {
+              type: 'checkbox',
+              'data-fk': `focus-opt-${e.id}`,
+              checked: sel.has(e.id),
+              onchange: (ev) => {
+                if (ev.target.checked) sel.add(e.id);
+                else sel.delete(e.id);
+                renderFocus();
+              },
+            }),
+            h('span', {}, str(e.title) || 'Untitled task'),
+          ),
+        ),
+        h(
+          'div',
+          { class: 'focus-acts' },
+          h('button', { type: 'submit', class: 'primary', 'data-fk': 'focus-start', disabled: sel.size === 0 }, 'Start focus'),
+          h('button', { type: 'button', class: 'quiet', 'data-fk': 'focus-cancel', onclick: () => ((S.focusPick = null), renderFocus()) }, 'Cancel'),
+        ),
+      ),
+    );
+  } else {
+    put(
+      focusBox,
+      h('button', { type: 'button', class: 'focus-toggle', 'data-fk': 'focus-open', onclick: () => ((S.focusPick = new Set(tasks.map((e) => e.id))), renderFocus()) }, h('span', { class: 'focus-dot', 'aria-hidden': 'true' }), 'Focus mode'),
+    );
+  }
+  if (active) focusBox.querySelector(`[data-fk="${CSS.escape(active)}"]`)?.focus();
+}
+
+async function setFocus(on, taskIds) {
+  try {
+    const st = await request('set-focus', { on, ...(taskIds ? { taskIds } : {}) });
+    if (st && typeof st === 'object' && st.focus) S.state = { ...S.state, focus: st.focus };
+  } catch {
+    return; // the banner says the core is not answering
+  }
+  S.focusPick = null;
+  renderFocus();
+}
 const viewHome = h(
   'section',
   { class: 'view', id: 'view-home', 'aria-label': 'Your tasks' },
@@ -2718,6 +2804,7 @@ function renderHome() {
   const now = Date.now();
   const cur = currentTask(st, eps);
   renderTopLine(cur, paused);
+  renderFocus();
 
   // Keep focus on the same task or link across the redraw.
   const active = homeMain.contains(document.activeElement) ? document.activeElement : null;
