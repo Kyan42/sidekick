@@ -3461,3 +3461,54 @@ main {
   display: flex;
   gap: 6px;
 }
+
+/* ---------- All tasks: your tasks | hidden (2026-11-26) ---------- */
+
+.mem-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 10px 12px 0;
+}
+
+.mem-tabs button {
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mem-tabs button:hover {
+  color: var(--text);
+}
+
+.mem-tabs button[aria-selected='true'] {
+  border-color: var(--line-strong);
+  background: var(--tint);
+  color: var(--text);
+}
+
+.detail-hidden {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.merge-row {
+  display: inline-flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.merge-pick {
+  min-width: 0;
+  max-width: 190px;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}

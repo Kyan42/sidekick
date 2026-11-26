@@ -284,6 +284,8 @@ export function createCore({ generate, availability = chromeAvailability, store,
       case 'get-state':
         return Promise.resolve(state());
       case 'list-episodes':
+        // `hidden: true` asks for the hidden tasks instead (the panel's Hidden tab): never mixed with the person's own.
+        if (msg.hidden === true) return Promise.resolve(pipeline.summaries().filter((s) => s.hidden).map(withResearch));
         return Promise.resolve(pipeline.summaries().filter((s) => showHidden || !s.hidden).map(withResearch));
       case 'add-task':
         return (async () => {
@@ -294,6 +296,18 @@ export function createCore({ generate, availability = chromeAvailability, store,
       case 'update-task':
         return (async () => {
           const ok = await pipeline.updateTask(msg.id, { ...(typeof msg.title === 'string' ? { title: msg.title } : {}), ...(typeof msg.desc === 'string' ? { desc: msg.desc } : {}) });
+          pushState();
+          return { ok };
+        })();
+      case 'promote-task':
+        return (async () => {
+          const ok = await pipeline.promoteTask(msg.id);
+          pushState();
+          return { ok };
+        })();
+      case 'merge-task':
+        return (async () => {
+          const ok = await pipeline.mergeTask(msg.id, msg.into);
           pushState();
           return { ok };
         })();

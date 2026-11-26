@@ -197,6 +197,9 @@ const HOW = {
 const S = {
   view: 'home', // 'home' | 'chat' | 'memory' | 'settings'
   prevView: 'home',
+  mergeInto: null, // { from, into }: the task picked in a hidden task's "Merge into…", until Merge is pressed
+  memTab: 'mine', // All tasks: 'mine' (the person's tasks) | 'hidden'
+  hiddenEpisodes: null, // the hidden tasks, loaded while that tab shows
   editTask: null, // the id of the user task whose name and description are being edited
   showDone: false, // the home card's "done this week" rows are open
   detailFrom: 'home', // where a task page was opened from, so Back returns there
@@ -501,7 +504,23 @@ const memBar = h(
   h('button', { type: 'button', class: 'quiet back', onclick: () => show('home') }, icon('back'), 'Tasks'),
   h('h2', {}, 'All tasks'),
 );
-const memList = h('div', { class: 'view' }, memBar, memHead, epListEl);
+// Two lists under All tasks: the person's own tasks, and the hidden ones (activity that fit none of them).
+const memTabs = h(
+  'div',
+  { class: 'mem-tabs', role: 'tablist', 'aria-label': 'Which tasks to list' },
+  h('button', { type: 'button', role: 'tab', 'data-tab': 'mine', onclick: () => setMemTab('mine') }, 'Your tasks'),
+  h('button', { type: 'button', role: 'tab', 'data-tab': 'hidden', onclick: () => setMemTab('hidden') }, 'Hidden'),
+);
+const memList = h('div', { class: 'view' }, memBar, memTabs, memHead, epListEl);
+
+function setMemTab(tab) {
+  if (S.memTab === tab) return;
+  S.memTab = tab;
+  S.filter = '';
+  filterInput.value = '';
+  renderMemory();
+  if (tab === 'hidden') loadEpisodes();
+}
 const memDetail = h('div', { class: 'view', hidden: true });
 const viewMemory = h('section', { class: 'view', id: 'view-memory', 'aria-label': 'All tasks', hidden: true }, memList, memDetail);
 
@@ -622,6 +641,8 @@ function applyState(st) {
   // The empty chat screen says whether memory is empty and whether capture is
   // paused, so redraw it when either changes while it is showing.
   const memoryChanged = prev?.memory?.episodeCount !== st.memory?.episodeCount;
+  // Hidden notes are not announced: while the Hidden tab shows, look again whenever the model finishes a piece of work.
+  if (S.view === 'memory' && S.memTab === 'hidden' && prev?.work?.busy && !st.work?.busy) scheduleEpisodes();
   const pauseChanged = prev?.capture?.paused !== st.capture?.paused;
   if (prev && !chatEmpty.hidden && (memoryChanged || pauseChanged || prev.research?.auto !== st.research?.auto)) renderEmptyChat();
   if (prev) onResearchChange(prev, st);
@@ -2935,6 +2956,11 @@ async function loadEpisodes() {
     const list = await request('list-episodes', {}, { patience: 60_000 });
     S.episodes = Array.isArray(list) ? list : [];
     S.episodesError = false;
+    // The hidden list only while its tab is showing.
+    if (S.view === 'memory' && S.memTab === 'hidden') {
+      const hidden = await request('list-episodes', { hidden: true }, { patience: 60_000 });
+      S.hiddenEpisodes = Array.isArray(hidden) ? hidden : [];
+    }
   } catch {
     S.episodesError = S.episodes == null;
   } finally {
@@ -2954,13 +2980,19 @@ function renderMemory() {
 }
 
 function renderEpisodeList() {
-  const eps = S.episodes;
+  const onHidden = S.memTab === 'hidden';
+  const eps = onHidden ? S.hiddenEpisodes : S.episodes;
   const st = S.state;
+  for (const b of memTabs.children) b.setAttribute('aria-selected', String(b.dataset.tab === S.memTab));
   memHead.hidden = !eps || eps.length === 0;
   filterInput.hidden = !eps || eps.length < 6;
 
   if (eps == null) {
     put(epListEl, h('p', { class: 'loading' }, S.episodesError ? 'Memory couldn’t be loaded yet. Still trying.' : 'Loading memory…'));
+    return;
+  }
+  if (eps.length === 0 && onHidden) {
+    put(epListEl, h('div', { class: 'mem-empty' }, h('h2', {}, 'Nothing hidden'), h('p', {}, 'Activity that fits none of your tasks is kept here, out of the way.')));
     return;
   }
   if (eps.length === 0) {
@@ -2983,14 +3015,16 @@ function renderEpisodeList() {
     return;
   }
 
-  const notes = st?.memory?.burstCount ?? eps.reduce((n, e) => n + (e.burstCount || 0), 0);
+  const notes = (onHidden ? null : st?.memory?.burstCount) ?? eps.reduce((n, e) => n + (e.burstCount || 0), 0);
   const q = S.filter.trim().toLowerCase();
   const shown = q
     ? eps.filter((e) => `${str(e.title)} ${str(e.about)} ${(e.sites ?? []).join(' ')}`.toLowerCase().includes(q))
     : eps;
   memSummary.textContent = q
     ? `${shown.length} of ${plural(eps.length, 'task')}`
-    : `${plural(eps.length, 'task')} · ${plural(notes, 'note')}`;
+    : onHidden
+      ? `${plural(eps.length, 'hidden task')} · ${plural(notes, 'note')}`
+      : `${plural(eps.length, 'task')} · ${plural(notes, 'note')}`;
 
   const focusId = document.activeElement?.dataset?.ep;
   const list = h(
@@ -3154,6 +3188,7 @@ function renderDetail() {
       'div',
       { class: 'detail' },
       h('h2', { class: 'detail-title', tabindex: '-1' }, str(d.title) || 'Untitled task'),
+      d.hidden && h('p', { class: 'detail-hidden' }, d.user ? 'You removed this task. Its notes are kept here.' : 'Hidden: this activity fit none of your tasks.'),
       d.active && h('p', { class: 'active-mark' }, 'Active in the last 30 minutes'),
       submittedTag(d, 'p', 'detail-tags'),
       d.user && S.editTask !== d.id && d.desc && h('p', { class: 'detail-desc' }, str(d.desc)),
@@ -3163,14 +3198,19 @@ function renderDetail() {
       h(
         'div',
         { class: 'detail-actions' },
-        h(
-          'button',
-          { type: 'button', class: 'primary', disabled: askDisabled, title: askDisabled ? (modelReady() ? 'Finish the current request first' : 'The on-device model isn’t ready') : null, onclick: () => askAbout(d.title) },
-          icon('ask', 'sm'),
-          'Ask about this',
-        ),
-        d.user && S.editTask !== d.id && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-edit', onclick: () => editTask(d.id) }, 'Edit'),
-        d.user && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-remove', title: 'Takes it off your list. Its notes are kept, and adding the same name brings it back.', onclick: () => removeTask(d.id) }, 'Remove task'),
+        // Ask answers from the person's own tasks only, so a hidden one cannot be asked about.
+        !d.hidden &&
+          h(
+            'button',
+            { type: 'button', class: 'primary', disabled: askDisabled, title: askDisabled ? (modelReady() ? 'Finish the current request first' : 'The on-device model isn’t ready') : null, onclick: () => askAbout(d.title) },
+            icon('ask', 'sm'),
+            'Ask about this',
+          ),
+        d.user && d.hidden && h('button', { type: 'button', class: 'primary', 'data-fk': 'task-restore', onclick: () => restoreTask(d) }, 'Put back on my list'),
+        !d.user && d.hidden && h('button', { type: 'button', class: 'primary', 'data-fk': 'task-promote', title: 'Adds it to your tasks with its notes. You can rename it afterwards.', onclick: () => promoteTask(d.id) }, 'Make this a task'),
+        d.hidden && mergePicker(d),
+        d.user && !d.hidden && S.editTask !== d.id && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-edit', onclick: () => editTask(d.id) }, 'Edit'),
+        d.user && !d.hidden && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-remove', title: 'Takes it off your list. Its notes are kept, and adding the same name brings it back.', onclick: () => removeTask(d.id) }, 'Remove task'),
       ),
       researchSection(d),
       pages.length > 0 &&
@@ -3232,6 +3272,59 @@ async function saveTask(ev, id) {
   }
   S.editTask = null;
   await Promise.all([loadDetail(id, { quiet: true }), loadEpisodes()]);
+}
+
+// A hidden task becomes one of the person's, and its name opens for editing (the model wrote it).
+async function promoteTask(id) {
+  try {
+    const r = await request('promote-task', { id });
+    if (!r?.ok) return;
+  } catch {
+    return;
+  }
+  S.memTab = 'mine';
+  S.editTask = id;
+  await Promise.all([loadDetail(id, { quiet: true }), loadEpisodes()]);
+  memDetail.querySelector('[data-fk="edit-title"]')?.select();
+}
+
+// Moving a hidden task's notes and history into one of the person's tasks: pick the task, then Merge.
+function mergePicker(d) {
+  const tasks = (S.episodes ?? []).filter((e) => e.id !== d.id);
+  if (!tasks.length) return null;
+  const pick = h(
+    'select',
+    { class: 'merge-pick', 'data-fk': 'merge-pick', 'aria-label': 'Merge into one of your tasks', onchange: () => (go.disabled = !pick.value) },
+    h('option', { value: '' }, 'Merge into…'),
+    tasks.map((e) => h('option', { value: String(e.id) }, str(e.title) || 'Untitled task')),
+  );
+  if (S.mergeInto?.from === d.id && tasks.some((e) => e.id === S.mergeInto.into)) pick.value = String(S.mergeInto.into);
+  const go = h('button', { type: 'button', 'data-fk': 'merge-go', disabled: !pick.value, title: 'Moves its notes and pages into that task. This can’t be undone.', onclick: () => mergeTask(d.id, Number(pick.value)) }, 'Merge');
+  pick.addEventListener('change', () => (S.mergeInto = pick.value ? { from: d.id, into: Number(pick.value) } : null)); // kept across redraws
+  return h('span', { class: 'merge-row' }, pick, go);
+}
+
+async function mergeTask(id, into) {
+  try {
+    const r = await request('merge-task', { id, into }, { patience: 90_000 });
+    if (!r?.ok) return;
+  } catch {
+    return;
+  }
+  S.mergeInto = null;
+  S.memTab = 'mine';
+  await loadEpisodes();
+  openEpisode(into, 'memory'); // the task it went into, with the notes of both
+}
+
+// A removed task comes back under its own name, with its notes.
+async function restoreTask(d) {
+  try {
+    await request('add-task', { title: d.title });
+  } catch {
+    return;
+  }
+  await Promise.all([loadDetail(d.id, { quiet: true }), loadEpisodes()]);
 }
 
 async function removeTask(id) {

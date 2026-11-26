@@ -20,7 +20,7 @@
 // at the cap.
 
 import { cutBursts, DEFAULTS, isActivity, isSwitch, isIdleLine } from '../../capture-test/extension/bursts.js';
-import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf, isUserTask, newUserTask, userTaskText } from '../../capture-test/extension/note-two.js';
+import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf, isUserTask, newUserTask, userTaskText, mergeEpisodes } from '../../capture-test/extension/note-two.js';
 import { ModelNotReady } from '../../capture-test/extension/note-session.js';
 
 export const SETTLE_MS = 6_000;
@@ -497,6 +497,56 @@ export function createPipeline({
     }).then(Boolean);
   }
 
+  /**
+   * Makes a hidden task one of the person's: it keeps its notes, pages and (model-written) title,
+   * which is theirs to change from then on. Returns true when `id` is a hidden task.
+   */
+  function promoteTask(id) {
+    if (!started) return Promise.resolve(false);
+    return editTasks((eps) => {
+      const ep = eps.find((e) => e.id === Number(id));
+      if (!ep || isUserTask(ep)) return null;
+      ep.user = true;
+      delete ep.removed;
+      delete ep.standing; // no longer the Email or Calendar bucket: the next such burst starts a new one
+      ep.title = userTaskText({ title: ep.title }).title || 'Untitled task';
+      ep.desc ||= '';
+      return true;
+    }).then(Boolean);
+  }
+
+  /**
+   * Moves a hidden task's notes, pages and history into one of the person's tasks, by their own
+   * choice. The hidden task is gone afterwards and this cannot be undone. It waits for a burst
+   * that is being filed, since that burst may be going into either. Returns true when done.
+   */
+  async function mergeTask(fromId, intoId) {
+    if (!started) return false;
+    const gen = generation;
+    while (loop) await loop.catch(() => {});
+    if (gen !== generation) return false;
+    const from = episodes.find((e) => e.id === Number(fromId));
+    const into = episodes.find((e) => e.id === Number(intoId));
+    if (!from || !into || from === into || isUserTask(from) || !isUserTask(into)) return false;
+    const merged = mergeEpisodes(into, from, { side: false });
+    episodes[episodes.indexOf(into)] = merged;
+    episodes.splice(episodes.indexOf(from), 1);
+    const repointed = [];
+    for (const f of filed) {
+      if (f.episodeId !== from.id) continue;
+      f.episodeId = merged.id;
+      repointed.push(f);
+      if (f.ok) two.assigned.set(f.seq, merged.id);
+    }
+    if (meta.prevEpisode === from.id) meta.prevEpisode = merged.id;
+    await store.saveBurst({ meta: serialMeta(), episodes, bursts: repointed });
+    try {
+      onMerge({ from: from.id, into: merged.id });
+    } catch {}
+    changed();
+    return true;
+  }
+
   async function clear() {
     generation++;
     await store.clear();
@@ -534,6 +584,8 @@ export function createPipeline({
     addTask,
     updateTask,
     removeTask,
+    promoteTask,
+    mergeTask,
     nextBurst,
     front,
     /** An episode's places that can identify it (not generic, not transit), by the place book in use now. */

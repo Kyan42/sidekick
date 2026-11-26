@@ -13,10 +13,12 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | type | fields | reply |
 |---|---|---|
 | `get-state` | | `State` |
-| `list-episodes` | | `EpisodeSummary[]`, most recently active first: the person's own tasks only (hidden tasks are left out) |
+| `list-episodes` | optional `hidden` (boolean) | `EpisodeSummary[]`, most recently active first: the person's own tasks only (hidden tasks are left out). With `hidden: true`, the hidden tasks only (the panel's Hidden tab), including tasks the person removed (`user: true`) |
 | `add-task` | `title`, optional `desc` | `{ ok, id }`. Adds a task the person named, with no notes yet. `ok: false`, `id: null` when the title is empty. A live task with the same title (ignoring case) is returned as it is; a removed one comes back with its notes |
 | `update-task` | `id`, optional `title`, optional `desc` | `{ ok }`: changes a user task's name or description |
 | `remove-task` | `id` | `{ ok }`: takes a user task off the list. Its notes are kept, as a hidden task |
+| `promote-task` | `id` | `{ ok }`: makes a hidden task one of the person's tasks, with its notes, pages and title (theirs to change from then on) |
+| `merge-task` | `id`, `into` | `{ ok }`: moves hidden task `id`'s notes, pages and history into user task `into`. The hidden task's id is gone for good, as after a look-back merge, and this cannot be undone. It answers after any burst being filed has finished |
 | `get-episode` | `id` | `EpisodeDetail` or `null` |
 | `ask` | `conversationId`, `requestId`, `text`, optional `episodeId` | `{ ok: true }` at once; progress arrives as `agent-step` messages: one `search` step from `code` naming the tasks looked at, then the `answer`. With `episodeId` the chat answers about that episode |
 | `reply` | `conversationId`, `requestId`, `text` | `{ ok: true, ignored: true }`: nothing waits for a reply any more (kept so an older panel still works). When the chat needs to know which task is meant it asks in its answer, and the person's reply is a new `ask` |
@@ -148,7 +150,7 @@ type NoteItem = {
 type EpisodeSummary = {
   id: number; title: string; about: string;
   user: boolean;          // a task the person added: `title` and `desc` are theirs, never rewritten by the model (`about` still is)
-  hidden: boolean;        // not one of the person's tasks. Always false in `list-episodes`; `get-episode` still answers for a hidden id
+  hidden: boolean;        // not one of the person's tasks. False in `list-episodes` unless it was asked for the hidden ones; `get-episode` answers for a hidden id
   desc: string;           // the person's own description of a user task, '' when none
   firstT: number; lastT: number; burstCount: number;
   sites: string[];        // up to 4 hosts
@@ -193,7 +195,7 @@ type DebugExport = {
 
 ## Rules both sides rely on
 
-- **The person's tasks.** Sidekick does not create visible tasks. The person adds them (`add-task`: a title of up to 80 characters and an optional description of up to 300), and each burst is filed into one of them or into a hidden task. Hidden tasks are filed and joined exactly like any other episode (by page, by link, by the model's yes/no question) but are never listed, counted in `memory.episodeCount`, announced with `note`, reminded about, researched, or answered from by the chat; only `export-debug` shows them. How filing uses the list (all in `note-two.js`):
+- **The person's tasks.** Sidekick does not create visible tasks. The person adds them (`add-task`: a title of up to 80 characters and an optional description of up to 300), and each burst is filed into one of them or into a hidden task. Hidden tasks are filed and joined exactly like any other episode (by page, by link, by the model's yes/no question) but are never listed with the person's tasks, counted in `memory.episodeCount`, announced with `note`, reminded about, researched, or answered from by the chat. The panel shows them only under All tasks, in a separate Hidden tab (`list-episodes` with `hidden: true`), where they can be read but not asked about. How filing uses the list (all in `note-two.js`):
   - When code cannot place a burst by page or link, the model is asked about every user task first (at most 8), then the ranked hidden tasks. A user task that says yes wins and nothing more is asked. No yes means a new hidden task.
   - The description is given to the model wherever the title is: the yes/no question and the writer of `about`.
   - Email and Calendar are not tasks of their own. A burst on inbox or calendar pages only is asked against the user tasks; with no yes it goes to the hidden standing Email or Calendar episode. When one does match a user task, neither the page nor its tab carries that task on, so a later inbox check is asked afresh.

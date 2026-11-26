@@ -210,6 +210,36 @@ test('removing a task hides it and keeps its log; adding the same title brings i
   assert.equal(await p.removeTask(999), false);
 });
 
+test('a hidden task can be made a task, or merged into one, by the person', async () => {
+  const { p, burst, store } = await makePipeline();
+  const id = await p.addTask({ title: 'Fellowship application' });
+  await burst(0, 1, 'Fellowship form');
+  await burst(200, 2, 'Cat videos');
+  await burst(400, 3, 'Train timetable');
+  const [cats, dogs] = p.filed().slice(1).map((b) => b.episodeId);
+  assert.equal(new Set([id, cats, dogs]).size, 3);
+
+  // Made a task: same id, notes and title; now one of theirs.
+  assert.equal(await p.promoteTask(cats), true);
+  const s = p.summaries().find((x) => x.id === cats);
+  assert.deepEqual([s.user, s.hidden, s.burstCount], [true, false, 1]);
+  assert.equal(await p.promoteTask(cats), false, 'already a task');
+  assert.equal(await p.updateTask(cats, { title: 'Cat research' }), true);
+
+  // Merged: its note and page move into the task, and it is gone.
+  assert.equal(await p.mergeTask(dogs, id), true);
+  assert.equal(task(p, dogs), undefined);
+  assert.equal(task(p, id).bursts.length, 2);
+  assert.deepEqual(p.filed().map((b) => b.episodeId), [id, cats, id]);
+  assert.deepEqual((await store.load()).bursts.map((b) => b.episodeId), [id, cats, id]);
+  await burst(600, 3, 'Train timetable');
+  assert.equal(p.filed().at(-1).how, 'place');
+  assert.equal(p.filed().at(-1).episodeId, id, 'its page now files into the task');
+
+  assert.equal(await p.mergeTask(cats, id), false, 'only a hidden task can be merged away');
+  assert.equal(await p.mergeTask(999, id), false);
+});
+
 test('the core shows only the person’s tasks; the task in front is none while on a hidden one', async () => {
   const { generate } = recordingGenerate();
   const clock = { now: T0 };
@@ -245,6 +275,9 @@ test('the core shows only the person’s tasks; the task in front is none while 
   assert.equal(sent.filter((m) => m.type === 'note').length, 0, 'a hidden note is not announced');
   assert.equal((await ask({ type: 'list-episodes' })).length, 1);
   assert.equal(s.memory.burstCount, 0, 'nor are their notes');
+  const hidden = await ask({ type: 'list-episodes', hidden: true });
+  assert.deepEqual(hidden.map((e) => [e.hidden, e.user, e.burstCount]), [[true, false, 1]], 'the Hidden tab lists them, and only them');
+  assert.equal((await ask({ type: 'get-episode', id: hidden[0].id })).notes.length, 1);
 
   await burst(200, 2, 'Fellowship form');
   s = await ask({ type: 'get-state' });
@@ -256,5 +289,6 @@ test('the core shows only the person’s tasks; the task in front is none while 
   assert.deepEqual(await ask({ type: 'remove-task', id }), { ok: true });
   list = await ask({ type: 'list-episodes' });
   assert.equal(list.length, 0);
+  assert.ok((await ask({ type: 'list-episodes', hidden: true })).some((e) => e.id === id && e.user), 'a removed task is listed with the hidden ones');
   assert.equal((await ask({ type: 'get-state' })).current, null);
 });
