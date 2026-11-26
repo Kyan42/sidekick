@@ -149,10 +149,11 @@ function whyText(rec) {
     const where = l.via === 'opened' ? `tab ${l.tab ?? '?'}, opened from tab ${l.openerTab ?? '?'}` : `tab ${l.tab ?? '?'}`;
     return `Followed a link: ${where}${l.from ? `, from ${l.from}` : ''}`;
   }
+  if (rec.how === 'standing') return 'Only inbox or calendar pages: the standing episode';
   return '';
 }
 
-const HOW_LABELS = { place: 'same page as before', link: 'followed a link', match: 'model matched', new: 'new episode' };
+const HOW_LABELS = { place: 'same page as before', link: 'followed a link', standing: 'email or calendar', match: 'model matched', new: 'new episode' };
 
 function renderControls() {
   const running = !!state.running;
@@ -248,7 +249,7 @@ function renderSummary() {
   ];
   if (s.two) {
     items.push(
-      stat('Assigned', `${s.byHow.place} same page`, `${s.byHow.link} followed a link, ${s.byHow.match} model matched, ${s.byHow.new} new`),
+      stat('Assigned', `${s.byHow.place} same page`, `${s.byHow.link} followed a link, ${s.byHow.match} model matched, ${s.byHow.new} new, ${s.byHow.standing} email or calendar`),
       stat(
         'Model calls',
         s.callsPerBurst == null ? '-' : `${s.callsPerBurst.toFixed(1)} per burst`,
@@ -298,7 +299,7 @@ function makeCard(rec, run, withLabel) {
     el('span', { text: `ended: ${rec.endReason}` }),
   );
   if (rec.ms != null) head.append(el('span', { text: secs(rec.ms) }));
-  if (rec.how) head.append(el('span', { class: `tag how-${rec.how}`, text: HOW_LABELS[rec.how] }));
+  if (rec.how) head.append(el('span', { class: `tag how-${rec.how}`, text: HOW_LABELS[rec.how] || rec.how }));
   if (rec.tabs > 1) head.append(el('span', { class: 'tag', text: `${rec.tabs} tabs` }));
   if (rec.trimmed) head.append(el('span', { class: 'tag warn', text: `trimmed ${rec.trimmed}` }));
   head.append(el('span', { class: 'idx', text: `#${rec.index + 1}` }));

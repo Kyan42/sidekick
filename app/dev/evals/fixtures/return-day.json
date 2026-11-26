@@ -1,0 +1,1540 @@
+{
+ "exportedAt": 1773140910000,
+ "extensionVersion": null,
+ "events": [
+  {
+   "id": "rd-001",
+   "t": 1773133200000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-002",
+   "t": 1773133202000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-003",
+   "t": 1773133210000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "typed",
+   "text": "typed \"Six by four feet\" into textbox: Size",
+   "frame": ""
+  },
+  {
+   "id": "rd-004",
+   "t": 1773133220000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Save",
+   "frame": ""
+  },
+  {
+   "id": "rd-005",
+   "t": 1773133260000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Add row",
+   "frame": ""
+  },
+  {
+   "id": "rd-006",
+   "t": 1773133270000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "typed",
+   "text": "typed \"Felt roof\" into textbox: Roof",
+   "frame": ""
+  },
+  {
+   "id": "rd-007",
+   "t": 1773133285000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Save",
+   "frame": ""
+  },
+  {
+   "id": "rd-008",
+   "t": 1773133350000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-009",
+   "t": 1773133352000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-010",
+   "t": 1773133360000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "typed",
+   "text": "typed \"Sam Fielding\" into textbox: Full name",
+   "frame": ""
+  },
+  {
+   "id": "rd-011",
+   "t": 1773133375000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "chose",
+   "text": "chose \"Road bike\" in combobox: Bike type",
+   "frame": ""
+  },
+  {
+   "id": "rd-012",
+   "t": 1773133385000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "click",
+   "text": "clicked button: Continue",
+   "frame": ""
+  },
+  {
+   "id": "rd-013",
+   "t": 1773133420000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "chose",
+   "text": "chose \"1200\" in combobox: Bike value",
+   "frame": ""
+  },
+  {
+   "id": "rd-014",
+   "t": 1773133428000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "click",
+   "text": "clicked button: Continue",
+   "frame": ""
+  },
+  {
+   "id": "rd-015",
+   "t": 1773133440000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-016",
+   "t": 1773133442000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-017",
+   "t": 1773133450000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "click",
+   "text": "clicked link: Treated pine",
+   "frame": ""
+  },
+  {
+   "id": "rd-018",
+   "t": 1773133458000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "selected",
+   "text": "selected \"4.20 per metre\"",
+   "frame": ""
+  },
+  {
+   "id": "rd-019",
+   "t": 1773133500000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-020",
+   "t": 1773133502000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-021",
+   "t": 1773133510000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "click",
+   "text": "clicked link: Greens",
+   "frame": ""
+  },
+  {
+   "id": "rd-022",
+   "t": 1773133518000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "click",
+   "text": "clicked button: Order sample",
+   "frame": ""
+  },
+  {
+   "id": "rd-023",
+   "t": 1773133600000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-024",
+   "t": 1773133605000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "copied",
+   "text": "copied \"Treated pine 4.20\"",
+   "frame": ""
+  },
+  {
+   "id": "rd-025",
+   "t": 1773133610000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-026",
+   "t": 1773133615000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "pasted",
+   "text": "pasted \"Treated pine 4.20\" into textbox: Notes",
+   "frame": ""
+  },
+  {
+   "id": "rd-027",
+   "t": 1773133620000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-028",
+   "t": 1773133625000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "copied",
+   "text": "copied \"Larch 5.10\"",
+   "frame": ""
+  },
+  {
+   "id": "rd-029",
+   "t": 1773133630000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-030",
+   "t": 1773133635000,
+   "tabId": 7706,
+   "title": "Paint chart - Brush & Co",
+   "url": "brushco.example.com/chart",
+   "kind": "pasted",
+   "text": "pasted \"Larch 5.10\" into textbox: Notes",
+   "frame": ""
+  },
+  {
+   "id": "rd-031",
+   "t": 1773133700000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-032",
+   "t": 1773133702000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-033",
+   "t": 1773133710000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Saturday",
+   "frame": ""
+  },
+  {
+   "id": "rd-034",
+   "t": 1773134700000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-035",
+   "t": 1773134702000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-036",
+   "t": 1773134710000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Sunday",
+   "frame": ""
+  },
+  {
+   "id": "rd-037",
+   "t": 1773135600000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-038",
+   "t": 1773135610000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Edit",
+   "frame": ""
+  },
+  {
+   "id": "rd-039",
+   "t": 1773135620000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "typed",
+   "text": "typed \"Two windows\" into textbox: Notes",
+   "frame": ""
+  },
+  {
+   "id": "rd-040",
+   "t": 1773135640000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Save",
+   "frame": ""
+  },
+  {
+   "id": "rd-041",
+   "t": 1773135700000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-042",
+   "t": 1773135710000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "typed",
+   "text": "typed \"BN1 1AA\" into textbox: Postcode",
+   "frame": ""
+  },
+  {
+   "id": "rd-043",
+   "t": 1773135725000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "click",
+   "text": "clicked button: Get price",
+   "frame": ""
+  },
+  {
+   "id": "rd-044",
+   "t": 1773135730000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "submitted",
+   "text": "submitted form: Quote (6 fields)",
+   "frame": ""
+  },
+  {
+   "id": "rd-045",
+   "t": 1773135800000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-046",
+   "t": 1773135810000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Next week",
+   "frame": ""
+  },
+  {
+   "id": "rd-047",
+   "t": 1773137200000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-048",
+   "t": 1773137210000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "click",
+   "text": "clicked link: Larch",
+   "frame": ""
+  },
+  {
+   "id": "rd-049",
+   "t": 1773137220000,
+   "tabId": 7705,
+   "title": "Timber prices - Oakfield Yard",
+   "url": "oakfield.example.com/timber",
+   "kind": "selected",
+   "text": "selected \"5.10 per metre\"",
+   "frame": ""
+  },
+  {
+   "id": "rd-050",
+   "t": 1773137300000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-051",
+   "t": 1773137310000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Radar",
+   "frame": ""
+  },
+  {
+   "id": "rd-055",
+   "t": 1773138700000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-056",
+   "t": 1773138702000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-057",
+   "t": 1773138710000,
+   "tabId": 7702,
+   "title": "Bike cover quote - Coverly",
+   "url": "coverly.example.com/quote/bike",
+   "kind": "click",
+   "text": "clicked link: Policy summary",
+   "frame": ""
+  },
+  {
+   "id": "rd-058",
+   "t": 1773138800000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-059",
+   "t": 1773138810000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Tides",
+   "frame": ""
+  },
+  {
+   "id": "rd-052",
+   "t": 1773139200000,
+   "tabId": 7701,
+   "title": "",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "nav",
+   "text": "went to notes.example.com/d/shed-plans",
+   "frame": ""
+  },
+  {
+   "id": "rd-053",
+   "t": 1773139202000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "page",
+   "text": "read page: about 200 words",
+   "frame": ""
+  },
+  {
+   "id": "rd-054",
+   "t": 1773139210000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Wind",
+   "frame": ""
+  },
+  {
+   "id": "rd-060",
+   "t": 1773140200000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-061",
+   "t": 1773140210000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Edit",
+   "frame": ""
+  },
+  {
+   "id": "rd-062",
+   "t": 1773140230000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "typed",
+   "text": "typed \"Door on the left\" into textbox: Notes",
+   "frame": ""
+  },
+  {
+   "id": "rd-063",
+   "t": 1773140260000,
+   "tabId": 7701,
+   "title": "Shed plans - Notes",
+   "url": "notes.example.com/d/shed-plans",
+   "kind": "click",
+   "text": "clicked button: Save",
+   "frame": ""
+  },
+  {
+   "id": "rd-064",
+   "t": 1773140300000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "rd-065",
+   "t": 1773140310000,
+   "tabId": 7703,
+   "title": "Weather this week - Daily News",
+   "url": "news.example.com/weather",
+   "kind": "click",
+   "text": "clicked link: Pollen",
+   "frame": ""
+  }
+ ],
+ "meta": {
+  "version": 1,
+  "watermark": {
+   "id": "rd-065",
+   "t": 1773140310000
+  },
+  "nextSeq": 20,
+  "prevEpisode": 5,
+  "tabNums": [
+   [
+    7701,
+    1
+   ],
+   [
+    7702,
+    2
+   ],
+   [
+    7705,
+    3
+   ],
+   [
+    7706,
+    4
+   ],
+   [
+    7703,
+    5
+   ]
+  ],
+  "urlTitles": {
+   "notes.example.com/d/shed-plans": [
+    "Shed plans - Notes"
+   ],
+   "coverly.example.com/quote/bike": [
+    "Bike cover quote - Coverly"
+   ],
+   "oakfield.example.com/timber": [
+    "Timber prices - Oakfield Yard"
+   ],
+   "brushco.example.com/chart": [
+    "Paint chart - Brush & Co"
+   ],
+   "news.example.com/weather": [
+    "Weather this week - Daily News"
+   ]
+  }
+ },
+ "episodes": [
+  {
+   "id": 1,
+   "title": "Task on Shed plans - Notes",
+   "about": "The person is working with Shed plans - Notes.",
+   "firstT": 1773133200000,
+   "lastT": 1773140260000,
+   "siteCounts": {
+    "notes.example.com": 12
+   },
+   "sites": [
+    "notes.example.com"
+   ],
+   "places": {
+    "Shed plans - Notes": 5
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {
+    "Size": 1,
+    "Roof": 1,
+    "Notes": 2
+   },
+   "notes": [
+    "The person typed, clicked on Shed plans - Notes.",
+    "The person typed, clicked on Shed plans - Notes.",
+    "The person typed, clicked on Shed plans - Notes.",
+    "The person typed, clicked on Shed plans - Notes.",
+    "The person clicked on Shed plans - Notes."
+   ],
+   "lastNote": "The person clicked on Shed plans - Notes.",
+   "bursts": [
+    0,
+    1,
+    9,
+    17,
+    18
+   ],
+   "descriptions": [
+    {
+     "atBurst": 0,
+     "size": 1,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Shed plans - Notes",
+     "about": "The person is working with Shed plans - Notes."
+    },
+    {
+     "atBurst": 9,
+     "size": 3,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Shed plans - Notes",
+     "about": "The person is working with Shed plans - Notes."
+    }
+   ],
+   "inputs": 4,
+   "lastInputT": 1773140230000,
+   "submittedT": null
+  },
+  {
+   "id": 2,
+   "title": "Task on Bike cover quote - Coverly",
+   "about": "The person is working with Bike cover quote - Coverly.",
+   "firstT": 1773133350000,
+   "lastT": 1773138710000,
+   "siteCounts": {
+    "coverly.example.com": 11
+   },
+   "sites": [
+    "coverly.example.com"
+   ],
+   "places": {
+    "Bike cover quote - Coverly": 4
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {
+    "Full name": 1,
+    "Bike type": 1,
+    "Bike value": 1,
+    "Postcode": 1
+   },
+   "notes": [
+    "The person typed, clicked, chose on Bike cover quote - Coverly.",
+    "The person clicked, chose on Bike cover quote - Coverly.",
+    "The person typed, clicked, submitted on Bike cover quote - Coverly.",
+    "The person clicked on Bike cover quote - Coverly."
+   ],
+   "lastNote": "The person clicked on Bike cover quote - Coverly.",
+   "bursts": [
+    2,
+    3,
+    10,
+    14
+   ],
+   "descriptions": [
+    {
+     "atBurst": 2,
+     "size": 1,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Bike cover quote - Coverly",
+     "about": "The person is working with Bike cover quote - Coverly."
+    },
+    {
+     "atBurst": 10,
+     "size": 3,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Bike cover quote - Coverly",
+     "about": "The person is working with Bike cover quote - Coverly."
+    }
+   ],
+   "inputs": 4,
+   "lastInputT": 1773135710000,
+   "submittedT": 1773135730000
+  },
+  {
+   "id": 3,
+   "title": "Task on Timber prices - Oakfield Yard",
+   "about": "The person is working with Timber prices - Oakfield Yard, Paint chart - Brush & Co.",
+   "firstT": 1773133440000,
+   "lastT": 1773137220000,
+   "siteCounts": {
+    "oakfield.example.com": 7,
+    "brushco.example.com": 2
+   },
+   "sites": [
+    "oakfield.example.com",
+    "brushco.example.com"
+   ],
+   "places": {
+    "Timber prices - Oakfield Yard": 3,
+    "Paint chart - Brush & Co": 1
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {
+    "Notes": 2
+   },
+   "notes": [
+    "The person clicked, selected on Timber prices - Oakfield Yard.",
+    "The person copied, pasted on Timber prices - Oakfield Yard.",
+    "The person clicked, selected on Timber prices - Oakfield Yard."
+   ],
+   "lastNote": "The person clicked, selected on Timber prices - Oakfield Yard.",
+   "bursts": [
+    4,
+    6,
+    12
+   ],
+   "descriptions": [
+    {
+     "atBurst": 4,
+     "size": 1,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Timber prices - Oakfield Yard",
+     "about": "The person is working with Timber prices - Oakfield Yard."
+    },
+    {
+     "atBurst": 12,
+     "size": 3,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Timber prices - Oakfield Yard",
+     "about": "The person is working with Timber prices - Oakfield Yard, Paint chart - Brush & Co."
+    }
+   ],
+   "inputs": 2,
+   "lastInputT": 1773133635000,
+   "submittedT": null
+  },
+  {
+   "id": 4,
+   "title": "Task on Paint chart - Brush & Co",
+   "about": "The person is working with Paint chart - Brush & Co.",
+   "firstT": 1773133500000,
+   "lastT": 1773133518000,
+   "siteCounts": {
+    "brushco.example.com": 3
+   },
+   "sites": [
+    "brushco.example.com"
+   ],
+   "places": {
+    "Paint chart - Brush & Co": 1
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {},
+   "notes": [
+    "The person clicked on Paint chart - Brush & Co."
+   ],
+   "lastNote": "The person clicked on Paint chart - Brush & Co.",
+   "bursts": [
+    5
+   ],
+   "descriptions": [
+    {
+     "atBurst": 5,
+     "size": 1,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Paint chart - Brush & Co",
+     "about": "The person is working with Paint chart - Brush & Co."
+    }
+   ],
+   "inputs": 0,
+   "lastInputT": null,
+   "submittedT": null
+  },
+  {
+   "id": 5,
+   "title": "Task on Weather this week - Daily News",
+   "about": "The person is working with Weather this week - Daily News.",
+   "firstT": 1773133700000,
+   "lastT": 1773140310000,
+   "siteCounts": {
+    "news.example.com": 8
+   },
+   "sites": [
+    "news.example.com"
+   ],
+   "places": {
+    "Weather this week - Daily News": 7
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {},
+   "notes": [
+    "The person clicked on Weather this week - Daily News.",
+    "The person clicked on Bike cover quote - Coverly.",
+    "The person clicked on Weather this week - Daily News.",
+    "The person clicked on Weather this week - Daily News.",
+    "The person clicked on Weather this week - Daily News.",
+    "The person clicked on Weather this week - Daily News.",
+    "The person clicked on Weather this week - Daily News."
+   ],
+   "lastNote": "The person clicked on Weather this week - Daily News.",
+   "bursts": [
+    7,
+    8,
+    11,
+    13,
+    15,
+    16,
+    19
+   ],
+   "descriptions": [
+    {
+     "atBurst": 7,
+     "size": 1,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Weather this week - Daily News",
+     "about": "The person is working with Weather this week - Daily News."
+    },
+    {
+     "atBurst": 11,
+     "size": 3,
+     "ok": true,
+     "ms": 1,
+     "title": "Task on Weather this week - Daily News",
+     "about": "The person is working with Weather this week - Daily News."
+    }
+   ],
+   "inputs": 0,
+   "lastInputT": null,
+   "submittedT": null
+  }
+ ],
+ "bursts": [
+  {
+   "seq": 0,
+   "firstId": "rd-001",
+   "lastId": "rd-004",
+   "startT": 1773133200000,
+   "endT": 1773133220000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-001",
+    "rd-002",
+    "rd-003",
+    "rd-004"
+   ],
+   "activityIds": [
+    "rd-003",
+    "rd-004"
+   ],
+   "tabIds": [
+    7701
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "new",
+   "subject": "Work on Shed plans - Notes",
+   "note": "The person typed, clicked on Shed plans - Notes.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 3
+  },
+  {
+   "seq": 1,
+   "firstId": "rd-005",
+   "lastId": "rd-007",
+   "startT": 1773133260000,
+   "endT": 1773133285000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-005",
+    "rd-006",
+    "rd-007"
+   ],
+   "activityIds": [
+    "rd-005",
+    "rd-006",
+    "rd-007"
+   ],
+   "tabIds": [
+    7701
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Work on Shed plans - Notes",
+   "note": "The person typed, clicked on Shed plans - Notes.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 2,
+   "firstId": "rd-008",
+   "lastId": "rd-012",
+   "startT": 1773133350000,
+   "endT": 1773133385000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-008",
+    "rd-009",
+    "rd-010",
+    "rd-011",
+    "rd-012"
+   ],
+   "activityIds": [
+    "rd-010",
+    "rd-011",
+    "rd-012"
+   ],
+   "tabIds": [
+    7702
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "new",
+   "subject": "Work on Bike cover quote - Coverly",
+   "note": "The person typed, clicked, chose on Bike cover quote - Coverly.",
+   "error": null,
+   "calls": 3,
+   "modelMs": 3
+  },
+  {
+   "seq": 3,
+   "firstId": "rd-013",
+   "lastId": "rd-014",
+   "startT": 1773133420000,
+   "endT": 1773133428000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "rd-013",
+    "rd-014"
+   ],
+   "activityIds": [
+    "rd-013",
+    "rd-014"
+   ],
+   "tabIds": [
+    7702
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Work on Bike cover quote - Coverly",
+   "note": "The person clicked, chose on Bike cover quote - Coverly.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 4,
+   "firstId": "rd-015",
+   "lastId": "rd-018",
+   "startT": 1773133440000,
+   "endT": 1773133458000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-015",
+    "rd-016",
+    "rd-017",
+    "rd-018"
+   ],
+   "activityIds": [
+    "rd-017",
+    "rd-018"
+   ],
+   "tabIds": [
+    7705
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "new",
+   "subject": "Work on Timber prices - Oakfield Yard",
+   "note": "The person clicked, selected on Timber prices - Oakfield Yard.",
+   "error": null,
+   "calls": 3,
+   "modelMs": 3
+  },
+  {
+   "seq": 5,
+   "firstId": "rd-019",
+   "lastId": "rd-022",
+   "startT": 1773133500000,
+   "endT": 1773133518000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-019",
+    "rd-020",
+    "rd-021",
+    "rd-022"
+   ],
+   "activityIds": [
+    "rd-021",
+    "rd-022"
+   ],
+   "tabIds": [
+    7706
+   ],
+   "ok": true,
+   "episodeId": 4,
+   "how": "new",
+   "subject": "Work on Paint chart - Brush & Co",
+   "note": "The person clicked on Paint chart - Brush & Co.",
+   "error": null,
+   "calls": 3,
+   "modelMs": 3
+  },
+  {
+   "seq": 6,
+   "firstId": "rd-023",
+   "lastId": "rd-030",
+   "startT": 1773133600000,
+   "endT": 1773133635000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-023",
+    "rd-024",
+    "rd-025",
+    "rd-026",
+    "rd-027",
+    "rd-028",
+    "rd-029",
+    "rd-030"
+   ],
+   "activityIds": [
+    "rd-024",
+    "rd-026",
+    "rd-028",
+    "rd-030"
+   ],
+   "tabIds": [
+    7705,
+    7706
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "match",
+   "subject": "Work on Timber prices - Oakfield Yard",
+   "note": "The person copied, pasted on Timber prices - Oakfield Yard.",
+   "error": null,
+   "calls": 4,
+   "modelMs": 4
+  },
+  {
+   "seq": 7,
+   "firstId": "rd-031",
+   "lastId": "rd-033",
+   "startT": 1773133700000,
+   "endT": 1773133710000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-031",
+    "rd-032",
+    "rd-033"
+   ],
+   "activityIds": [
+    "rd-033"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "new",
+   "subject": "Work on Weather this week - Daily News",
+   "note": "The person clicked on Weather this week - Daily News.",
+   "error": null,
+   "calls": 3,
+   "modelMs": 3
+  },
+  {
+   "seq": 8,
+   "firstId": "rd-034",
+   "lastId": "rd-036",
+   "startT": 1773134700000,
+   "endT": 1773134710000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-034",
+    "rd-035",
+    "rd-036"
+   ],
+   "activityIds": [
+    "rd-036"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "place",
+   "subject": "Work on Bike cover quote - Coverly",
+   "note": "The person clicked on Bike cover quote - Coverly.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 9,
+   "firstId": "rd-037",
+   "lastId": "rd-040",
+   "startT": 1773135600000,
+   "endT": 1773135640000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-037",
+    "rd-038",
+    "rd-039",
+    "rd-040"
+   ],
+   "activityIds": [
+    "rd-038",
+    "rd-039",
+    "rd-040"
+   ],
+   "tabIds": [
+    7701
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Work on Shed plans - Notes",
+   "note": "The person typed, clicked on Shed plans - Notes.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2
+  },
+  {
+   "seq": 10,
+   "firstId": "rd-041",
+   "lastId": "rd-044",
+   "startT": 1773135700000,
+   "endT": 1773135730000,
+   "endReason": "submit",
+   "eventIds": [
+    "rd-041",
+    "rd-042",
+    "rd-043",
+    "rd-044"
+   ],
+   "activityIds": [
+    "rd-042",
+    "rd-043",
+    "rd-044"
+   ],
+   "tabIds": [
+    7702
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Work on Bike cover quote - Coverly",
+   "note": "The person typed, clicked, submitted on Bike cover quote - Coverly.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2
+  },
+  {
+   "seq": 11,
+   "firstId": "rd-045",
+   "lastId": "rd-046",
+   "startT": 1773135800000,
+   "endT": 1773135810000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-045",
+    "rd-046"
+   ],
+   "activityIds": [
+    "rd-046"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "place",
+   "subject": "Work on Weather this week - Daily News",
+   "note": "The person clicked on Weather this week - Daily News.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2
+  },
+  {
+   "seq": 12,
+   "firstId": "rd-047",
+   "lastId": "rd-049",
+   "startT": 1773137200000,
+   "endT": 1773137220000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-047",
+    "rd-048",
+    "rd-049"
+   ],
+   "activityIds": [
+    "rd-048",
+    "rd-049"
+   ],
+   "tabIds": [
+    7705
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "place",
+   "subject": "Work on Timber prices - Oakfield Yard",
+   "note": "The person clicked, selected on Timber prices - Oakfield Yard.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2
+  },
+  {
+   "seq": 13,
+   "firstId": "rd-050",
+   "lastId": "rd-051",
+   "startT": 1773137300000,
+   "endT": 1773137310000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-050",
+    "rd-051"
+   ],
+   "activityIds": [
+    "rd-051"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "place",
+   "subject": "Work on Weather this week - Daily News",
+   "note": "The person clicked on Weather this week - Daily News.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 14,
+   "firstId": "rd-055",
+   "lastId": "rd-057",
+   "startT": 1773138700000,
+   "endT": 1773138710000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-055",
+    "rd-056",
+    "rd-057"
+   ],
+   "activityIds": [
+    "rd-057"
+   ],
+   "tabIds": [
+    7702
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Work on Bike cover quote - Coverly",
+   "note": "The person clicked on Bike cover quote - Coverly.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 15,
+   "firstId": "rd-058",
+   "lastId": "rd-059",
+   "startT": 1773138800000,
+   "endT": 1773138810000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-058",
+    "rd-059"
+   ],
+   "activityIds": [
+    "rd-059"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "place",
+   "subject": "Work on Weather this week - Daily News",
+   "note": "The person clicked on Weather this week - Daily News.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 16,
+   "firstId": "rd-054",
+   "lastId": "rd-054",
+   "startT": 1773139210000,
+   "endT": 1773139210000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-054"
+   ],
+   "activityIds": [
+    "rd-054"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "place",
+   "subject": "Work on Weather this week - Daily News",
+   "note": "The person clicked on Weather this week - Daily News.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 17,
+   "firstId": "rd-060",
+   "lastId": "rd-062",
+   "startT": 1773140200000,
+   "endT": 1773140230000,
+   "endReason": "idle",
+   "eventIds": [
+    "rd-060",
+    "rd-061",
+    "rd-062"
+   ],
+   "activityIds": [
+    "rd-061",
+    "rd-062"
+   ],
+   "tabIds": [
+    7701
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Work on Shed plans - Notes",
+   "note": "The person typed, clicked on Shed plans - Notes.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 18,
+   "firstId": "rd-063",
+   "lastId": "rd-063",
+   "startT": 1773140260000,
+   "endT": 1773140260000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-063"
+   ],
+   "activityIds": [
+    "rd-063"
+   ],
+   "tabIds": [
+    7701
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Work on Shed plans - Notes",
+   "note": "The person clicked on Shed plans - Notes.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  },
+  {
+   "seq": 19,
+   "firstId": "rd-064",
+   "lastId": "rd-065",
+   "startT": 1773140300000,
+   "endT": 1773140310000,
+   "endReason": "end of log",
+   "eventIds": [
+    "rd-064",
+    "rd-065"
+   ],
+   "activityIds": [
+    "rd-065"
+   ],
+   "tabIds": [
+    7703
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "place",
+   "subject": "Work on Weather this week - Daily News",
+   "note": "The person clicked on Weather this week - Daily News.",
+   "error": null,
+   "calls": 1,
+   "modelMs": 1
+  }
+ ]
+}

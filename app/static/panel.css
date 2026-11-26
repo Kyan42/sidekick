@@ -492,6 +492,317 @@ button.strip:hover:not(:disabled) {
   font-size: 12px;
 }
 
+/* ---------- reminder card ---------- */
+
+/* Between the header and the views, outside the scroll areas: always in view
+   in Chat and Memory, and the composer keeps its place below. */
+.nudge-slot {
+  flex: none;
+  max-height: 72vh;
+  padding: 10px 12px 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nudge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 12px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.nudge.entering {
+  animation: nudge-in 0.24s ease-out;
+}
+
+@keyframes nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.nudge-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--device);
+}
+
+.nudge-eyebrow h2 {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.nudge-title {
+  display: -webkit-box;
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nudge-ago {
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* With the earlier notes open, the card stops growing and only its middle
+   scrolls, so the chat keeps room to breathe on a short panel. */
+.nudge.open {
+  max-height: max(260px, 50vh);
+}
+
+.nudge > * {
+  flex: none;
+}
+
+.nudge > .nudge-body {
+  flex: 0 1 auto;
+  min-height: 48px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nudge-notes {
+  margin-top: 9px;
+  padding: 8px 10px 8px;
+  border-radius: 6px;
+  background: var(--tint);
+}
+
+.nudge-notes h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nudge-notes h3 .marker {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.nudge-note {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.nudge-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 5px 0 0 -4px;
+  padding: 1px 6px 1px 3px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.nudge-more:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.nudge-more .chev {
+  transition: transform 0.15s ease;
+}
+
+.nudge-more[aria-expanded='true'] .chev {
+  transform: rotate(90deg);
+}
+
+.nudge-earlier {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nudge-earlier li {
+  padding: 4px 0 3px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.nudge-because {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.nudge-because .marker {
+  flex: none;
+  margin-top: 1px;
+}
+
+.nudge-because span:last-child {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nudge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.nudge-why {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.nudge-why .i {
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+/* The tertiary action sits on its own line, apart from the two buttons. */
+.nudge-mute {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+}
+
+.nudge-mute-q {
+  flex-basis: 100%;
+  margin-bottom: 2px;
+  color: var(--text);
+}
+
+.nudge-mute-btn {
+  margin-left: -6px;
+  padding: 1px 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.nudge-mute-q ~ .nudge-mute-btn {
+  margin-left: 0;
+}
+
+.nudge-mute-btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--tint);
+  color: var(--text);
+}
+
+.nudge-mute-btn.confirm {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.nudge-mute-btn.confirm:hover:not(:disabled) {
+  border-color: var(--text);
+  background: transparent;
+}
+
+.nudge-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--muted);
+  font-size: 12px;
+  animation: nudge-in 0.2s ease-out;
+}
+
+.nudge-done .i {
+  color: var(--device);
+}
+
+.nudge-done span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A short side panel: the same card, a little tighter. */
+@media (max-height: 720px) {
+  .nudge-slot {
+    padding-top: 8px;
+  }
+
+  .nudge {
+    padding: 9px 11px 8px;
+  }
+
+  .nudge-notes {
+    margin-top: 7px;
+    padding: 6px 9px;
+  }
+
+  .nudge-note {
+    -webkit-line-clamp: 3;
+  }
+
+  .nudge-because {
+    margin-top: 6px;
+  }
+
+  .nudge-because span:last-child {
+    -webkit-line-clamp: 1;
+  }
+
+  .nudge-actions {
+    margin-top: 8px;
+  }
+
+  .nudge-mute {
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+}
+
 /* ---------- views ---------- */
 
 main {
@@ -1689,6 +2000,30 @@ main {
   color: var(--cloud);
 }
 
+.ep-tags,
+.detail-tags {
+  display: block;
+}
+
+.detail-tags {
+  margin-top: 2px;
+}
+
+.tag.done-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag.done-tag .i {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.4;
+  color: var(--device);
+}
+
 /* ---------- settings ---------- */
 
 .settings {
@@ -1799,6 +2134,63 @@ main {
   margin-top: 10px;
 }
 
+.set-switch {
+  margin-top: 8px;
+}
+
+.set-switch > p {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.set > p.nudge-counts {
+  margin-top: 8px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.choice {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.choice legend {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.choice-hint {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+
+.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.choice input {
+  margin: 0;
+  accent-color: var(--text);
+}
+
 .done-msg {
   margin-top: 8px;
   color: var(--device);
@@ -1838,6 +2230,791 @@ main {
   margin-left: auto;
   padding: 2px 8px;
   font-size: 12px;
+}
+
+/* ---------- background research ---------- */
+
+/* The slot can hold a full card plus one-line rows under it. */
+.nudge-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nudge:focus {
+  outline: 0;
+}
+
+.nudge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The offer card: the reminder card's frame, with the cloud colour where
+   something could leave the device. */
+.offer-eyebrow {
+  color: var(--cloud);
+}
+
+.offer-picked {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.offer-picked .marker {
+  flex: none;
+  margin-top: 1px;
+}
+
+.offer-picked span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.offer-picked b {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.rq {
+  margin-top: 9px;
+}
+
+.rq-label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rq-input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  max-height: 132px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+.rq-input:focus {
+  border-color: var(--text);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.rq-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px 8px;
+}
+
+.rq-under:empty {
+  display: none;
+}
+
+.rq-hint {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin-top: 4px;
+  color: var(--warn);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.rq-reset {
+  margin: 2px -6px 0 auto;
+  padding: 1px 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.rq-reset:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--tint);
+  color: var(--text);
+}
+
+.rq-leave {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rq-leave p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rq-leave .marker,
+.rq-leave .i {
+  flex: none;
+  margin-top: 1px;
+}
+
+.rq-leave p > span {
+  min-width: 0;
+}
+
+.rq-leave .rq-off {
+  color: var(--text);
+}
+
+.rq-search {
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.rq-search .i {
+  width: 12px;
+  height: 12px;
+  margin: 1px 2px 0 2px;
+}
+
+.rs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.primary .spin,
+.rs-tag .spin,
+.rs-row .spin {
+  animation: rotate 1.1s linear infinite;
+}
+
+/* One-line stand-in for the card that is not in front. */
+.slot-peek {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 12px;
+  text-align: left;
+}
+
+.slot-peek:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.peek-i.cloud {
+  color: var(--cloud);
+}
+
+.peek-i.device {
+  color: var(--device);
+}
+
+.peek-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peek-text b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.peek-go {
+  flex: none;
+  color: var(--muted);
+  font-weight: 550;
+}
+
+.slot-peek:hover .peek-go {
+  color: var(--text);
+}
+
+/* "Looking it up" / "Research ready" row after a send from the card. */
+.rs-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cloud) 7%, var(--tint));
+  color: var(--muted);
+  font-size: 12px;
+  animation: nudge-in 0.2s ease-out;
+}
+
+.rs-row-i {
+  color: var(--cloud);
+}
+
+.rs-row.done .rs-row-i {
+  color: var(--device);
+}
+
+.rs-row.failed .rs-row-i {
+  color: var(--bad);
+}
+
+.rs-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-row-text b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rs-row .marker {
+  margin-right: 6px;
+}
+
+.rs-open {
+  flex: none;
+  padding: 2px 9px;
+  font-size: 12px;
+}
+
+.rs-x {
+  width: 24px;
+  height: 24px;
+}
+
+/* The reminder's line about research done while away. */
+.nudge-research {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cloud) 7%, var(--tint));
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.nudge-research > .i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--cloud);
+}
+
+.nudge-research span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nudge-research b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nudge-research .link {
+  color: var(--text);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+/* Memory list tags */
+.ep-tags .tag + .tag {
+  margin-left: 4px;
+}
+
+.tag.rs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 4px;
+}
+
+.tag.rs-tag .i {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.4;
+}
+
+.tag.rs-done,
+.tag.rs-sending {
+  border-color: color-mix(in srgb, var(--cloud) 40%, var(--line));
+  color: var(--cloud);
+}
+
+.tag.rs-offered .i {
+  color: var(--cloud);
+}
+
+.tag.rs-failed .i {
+  color: var(--bad);
+}
+
+/* Research section on a task's page */
+.research h3 .marker {
+  align-self: center;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.research h3:focus {
+  outline: 0;
+}
+
+.research h3:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rs-card {
+  padding: 10px 12px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.rs-card > .offer-picked:first-child {
+  margin-top: 0;
+}
+
+.rs-asked {
+  color: var(--faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-question {
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid color-mix(in srgb, var(--cloud) 55%, var(--line));
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--cloud) 5%, var(--tint));
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.rs-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--warn) 8%, var(--tint));
+  color: var(--text);
+  font-size: 12px;
+}
+
+.rs-warn .i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.rs-unknown {
+  margin-top: 10px;
+  font-weight: 550;
+}
+
+.rs-summary {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rs-deadline {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.rs-deadline .i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.rs-deadline span {
+  min-width: 0;
+}
+
+.research h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rs-items {
+  margin-top: 14px;
+}
+
+.rs-checked {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.rs-checked .marker {
+  flex: none;
+  margin-top: 1px;
+}
+
+.rs-checked span:last-child,
+.rs-foot > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.rs-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 7px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rs-item:first-child {
+  border-top: 0;
+  padding-top: 3px;
+}
+
+.rs-mark {
+  display: grid;
+  place-items: center;
+  height: 19px;
+  color: var(--faint);
+}
+
+.rs-mark .i {
+  width: 14px;
+  height: 14px;
+}
+
+.rs-mark > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.rs-item[data-status='done'] .rs-mark {
+  color: var(--device);
+}
+
+.rs-item[data-status='done'] .rs-mark .i {
+  stroke-width: 2.6;
+}
+
+.rs-item[data-status='started'] .rs-mark {
+  color: var(--warn);
+}
+
+.rs-item[data-status='unchecked'] .rs-mark .i {
+  stroke-dasharray: 2.5 2.5;
+}
+
+.rs-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rs-detail {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.rs-status {
+  display: block;
+  margin-top: 4px;
+}
+
+.rs-status .tag {
+  margin-top: 0;
+}
+
+.rs-item[data-status='no_evidence'] .rs-status .marker {
+  border-style: dashed;
+}
+
+.tag.rs-unchecked {
+  border-style: dashed;
+}
+
+.rs-caveats {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.rs-caveats b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rs-sources {
+  margin-top: 14px;
+}
+
+.rs-sources ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-sources li {
+  padding: 3px 0;
+  font-size: 12px;
+}
+
+.rs-src {
+  display: block;
+  max-width: 100%;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.rs-src:hover .rs-src-title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rs-src-title {
+  overflow-wrap: anywhere;
+}
+
+.rs-src-host {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.rs-src-host span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-src .i {
+  width: 10px;
+  height: 10px;
+  color: var(--faint);
+}
+
+.rs-src-text {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.rs-suggest {
+  margin-top: 14px;
+}
+
+.rs-frame {
+  display: block;
+  width: 100%;
+  height: 60px;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+}
+
+.rs-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-quiet {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.rs-working {
+  margin: 0 0 8px;
+}
+
+.dots.cloud i {
+  background: var(--cloud);
+}
+
+.rs-failed .error-block {
+  margin: 0 0 10px;
+}
+
+.rs-failed .error-actions .primary {
+  padding: 2px 9px;
+}
+
+.rs-failed .rq-hint {
+  margin-top: 6px;
+}
+
+/* Settings → Research */
+.set > p.rs-set-off {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--text);
+}
+
+.rs-set-off .marker {
+  flex: none;
+  margin-top: 1px;
+}
+
+.set > p.rs-auto {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.set > p.rs-auto.on {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--warn) 8%, var(--tint));
+  color: var(--text);
+}
+
+.rs-auto .i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.switch.warn[aria-checked='true'] {
+  background: var(--warn);
+}
+
+.rs-log-head {
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.set > p.rs-log-empty {
+  margin-top: 4px;
+  color: var(--faint);
+}
+
+.rs-log {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set .rs-log li {
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+
+.set .rs-log li:first-child {
+  border-top: 0;
+}
+
+.rs-log-q {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.rs-log-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-log-meta span + span::before {
+  content: '·';
+  padding: 0 5px;
+}
+
+.rs-log-auto {
+  color: var(--warn);
+}
+
+.rs-log-bad {
+  color: var(--bad);
+}
+
+@media (max-height: 720px) {
+  .rq {
+    margin-top: 7px;
+  }
+
+  .rq-input {
+    min-height: 44px;
+  }
+
+  .rq-leave {
+    margin-top: 6px;
+  }
 }
 
 /* ---------- narrow ---------- */

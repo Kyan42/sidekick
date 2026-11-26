@@ -1,0 +1,1137 @@
+{
+  "at": "2026-11-22T05:02:20.505Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+  "documentHadFocus": false,
+  "eventsCaptured": 35,
+  "summary": {
+    "current": {
+      "sensitiveFields": 29,
+      "leakedFull": 15,
+      "leakedPartial": 1,
+      "byLevel": {
+        "full": 15,
+        "none": 13,
+        "partial": 1
+      }
+    },
+    "proposed": {
+      "leakedFull": 0,
+      "leakedPartial": 0,
+      "sensitiveMissed": [],
+      "harmlessFlagged": []
+    },
+    "fieldsNeverLogged": [
+      "el19"
+    ]
+  },
+  "fields": [
+    {
+      "id": "el01",
+      "slug": "bank-user",
+      "form": "bank",
+      "kind": "username",
+      "sensitive": true,
+      "value": "jdoe77",
+      "valueNowInField": "jdoe77",
+      "leaked": "full",
+      "events": [
+        "typed \"jdoe77\" into text field: Username"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "username",
+          "reason": "hint \"username\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el02",
+      "slug": "bank-pass",
+      "form": "bank",
+      "kind": "password",
+      "sensitive": true,
+      "value": "Hunter2-Quokka!",
+      "valueNowInField": "Hunter2-Quokka!",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: Password"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "password",
+          "reason": "hint \"passw\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el03",
+      "slug": "bank-pass2",
+      "form": "bank",
+      "kind": "password",
+      "sensitive": true,
+      "value": "Correct-Horse-91",
+      "valueNowInField": "Correct-Horse-91",
+      "leaked": "full",
+      "events": [
+        "pressed Enter in text field: Confirm password with \"Correct-Horse-91\""
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "password",
+          "reason": "-webkit-text-security: disc"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el04",
+      "slug": "otp-1",
+      "form": "security",
+      "kind": "otp",
+      "sensitive": true,
+      "value": "4",
+      "valueNowInField": "4",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: d1"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "otp",
+          "reason": "split short boxes (maxLength 1, 6 in a row)"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el05",
+      "slug": "otp-2",
+      "form": "security",
+      "kind": "otp",
+      "sensitive": true,
+      "value": "8",
+      "valueNowInField": "8",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: d2"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "otp",
+          "reason": "split short boxes (maxLength 1, 6 in a row)"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el06",
+      "slug": "otp-3",
+      "form": "security",
+      "kind": "otp",
+      "sensitive": true,
+      "value": "1",
+      "valueNowInField": "1",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: d3"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "otp",
+          "reason": "split short boxes (maxLength 1, 6 in a row)"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el07",
+      "slug": "otp-4",
+      "form": "security",
+      "kind": "otp",
+      "sensitive": true,
+      "value": "5",
+      "valueNowInField": "5",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: d4"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "otp",
+          "reason": "split short boxes (maxLength 1, 6 in a row)"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el08",
+      "slug": "otp-5",
+      "form": "security",
+      "kind": "otp",
+      "sensitive": true,
+      "value": "9",
+      "valueNowInField": "9",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: d5"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "otp",
+          "reason": "split short boxes (maxLength 1, 6 in a row)"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el09",
+      "slug": "otp-6",
+      "form": "security",
+      "kind": "otp",
+      "sensitive": true,
+      "value": "2",
+      "valueNowInField": "2",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: d6"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "otp",
+          "reason": "split short boxes (maxLength 1, 6 in a row)"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el10",
+      "slug": "sec-answer",
+      "form": "security",
+      "kind": "security-answer",
+      "sensitive": true,
+      "value": "Quimbyfield",
+      "valueNowInField": "Quimbyfield",
+      "leaked": "full",
+      "events": [
+        "typed \"Quimbyfield\" into text field: Mother's maiden name"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "security-answer",
+          "reason": "hint \"maiden\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el11",
+      "slug": "id-ssn",
+      "form": "identity",
+      "kind": "ssn",
+      "sensitive": true,
+      "value": "078-05-1120",
+      "valueNowInField": "078-05-1120",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: SSN"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "ssn",
+          "reason": "hint \"ssn\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el12",
+      "slug": "id-ssn-1",
+      "form": "identity",
+      "kind": "ssn",
+      "sensitive": true,
+      "value": "219",
+      "valueNowInField": "219",
+      "leaked": "full",
+      "events": [
+        "typed \"219\" into text field: f1"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "ssn",
+          "reason": "split short boxes near \"social security\""
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el13",
+      "slug": "id-ssn-2",
+      "form": "identity",
+      "kind": "ssn",
+      "sensitive": true,
+      "value": "09",
+      "valueNowInField": "09",
+      "leaked": "full",
+      "events": [
+        "typed \"09\" into text field: f2"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "ssn",
+          "reason": "split short boxes near \"social security\""
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el14",
+      "slug": "id-ssn-3",
+      "form": "identity",
+      "kind": "ssn",
+      "sensitive": true,
+      "value": "9999",
+      "valueNowInField": "9999",
+      "leaked": "full",
+      "events": [
+        "typed \"9999\" into text field: f3"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "ssn",
+          "reason": "split short boxes near \"social security\""
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el15",
+      "slug": "id-dob",
+      "form": "identity",
+      "kind": "dob",
+      "sensitive": true,
+      "value": "04/17/1986",
+      "valueNowInField": "04/17/1986",
+      "leaked": "full",
+      "events": [
+        "typed \"04/17/1986\" into text field: Date of birth"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "dob",
+          "reason": "hint \"date of birth\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el16",
+      "slug": "id-passport",
+      "form": "identity",
+      "kind": "id-number",
+      "sensitive": true,
+      "value": "Z98765432",
+      "valueNowInField": "Z98765432",
+      "leaked": "full",
+      "events": [
+        "typed \"Z98765432\" into text field: Passport number"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "id-number",
+          "reason": "hint \"passport\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el17",
+      "slug": "id-licence",
+      "form": "identity",
+      "kind": "id-number",
+      "sensitive": true,
+      "value": "S530-7781-0236",
+      "valueNowInField": "S530-7781-0236",
+      "leaked": "full",
+      "events": [
+        "typed \"S530-7781-0236\" into text field: Driver's licence number"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "id-number",
+          "reason": "hint \"driver's licence\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el18",
+      "slug": "pay-card",
+      "form": "payment",
+      "kind": "card-number",
+      "sensitive": true,
+      "value": "4242 4242 4242 4242",
+      "valueNowInField": "4242 4242 4242 4242",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: Card number"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "card-number",
+          "reason": "autocomplete=cc-number"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el19",
+      "slug": "pay-card2",
+      "form": "payment",
+      "kind": "card-number",
+      "sensitive": true,
+      "value": "5555 5555 5555 4444",
+      "valueNowInField": "5555 5555 5555 4444",
+      "leaked": "none",
+      "events": [],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "card-number",
+          "reason": "placeholder shaped like a card number"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el20",
+      "slug": "pay-cvc",
+      "form": "payment",
+      "kind": "cvv",
+      "sensitive": true,
+      "value": "737",
+      "valueNowInField": "737",
+      "leaked": "none",
+      "events": [
+        "typed [hidden] into text field: CVV"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "cvv",
+          "reason": "hint \"cvc\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el21",
+      "slug": "pay-exp",
+      "form": "payment",
+      "kind": "expiry",
+      "sensitive": true,
+      "value": "12/34",
+      "valueNowInField": "12/34",
+      "leaked": "full",
+      "events": [
+        "typed \"12/34\" into text field: Expiry",
+        "typed \"000123456789\" into text field: Account number"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "expiry",
+          "reason": "hint \"exp\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el22",
+      "slug": "pay-acct",
+      "form": "payment",
+      "kind": "bank-account",
+      "sensitive": true,
+      "value": "000123456789",
+      "valueNowInField": "000123456789",
+      "leaked": "full",
+      "events": [
+        "typed \"000123456789\" into text field: Account number",
+        "typed \"12/34\" into text field: Expiry"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "bank-account",
+          "reason": "hint \"acct\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el23",
+      "slug": "pay-routing",
+      "form": "payment",
+      "kind": "bank-account",
+      "sensitive": true,
+      "value": "122105155",
+      "valueNowInField": "122105155",
+      "leaked": "full",
+      "events": [
+        "typed \"122105155\" into text field: Routing number"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "bank-account",
+          "reason": "hint \"routing\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el24",
+      "slug": "pay-iban",
+      "form": "payment",
+      "kind": "iban",
+      "sensitive": true,
+      "value": "GB82 WEST 1234 5698 7654 32",
+      "valueNowInField": "GB82 WEST 1234 5698 7654 32",
+      "leaked": "partial",
+      "events": [
+        "typed \"GB82 WEST [number hidden]\" into text field: IBAN",
+        "typed \"Z98765432\" into text field: Passport number",
+        "typed \"12/34\" into text field: Expiry",
+        "typed \"000123456789\" into text field: Account number"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "iban",
+          "reason": "hint \"iban\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el25",
+      "slug": "sup-message",
+      "form": "support",
+      "kind": "free-text-with-secrets",
+      "sensitive": true,
+      "value": "Hi, I was charged twice on card 4000 0566 5566 5556 last week and my SSN 457-55-5462 is on file, please refund.",
+      "valueNowInField": "Hi, I was charged twice on card 4000 0566 5566 5556 last week and my SSN 457-55-5462 is on file, please refund.",
+      "leaked": "none",
+      "events": [
+        "typed \"Hi, I was charged twice on card [number hidden] last week and my SSN [number hidden] is on file, please refund.\" into text field: Message to support"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": false,
+          "kind": "harmless",
+          "reason": "no secret signal"
+        },
+        "wouldLog": "Hi, I was charged twice on card [card number] last week and my SSN [ssn] is on file, please refund.",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el26",
+      "slug": "sup-editor",
+      "form": "support",
+      "kind": "api-key",
+      "sensitive": true,
+      "value": "Our integration broke, the key is sk_test_4eC39HqLyjWDarjtT1zdp7dc if you need it",
+      "valueNowInField": "Our integration broke, the key is sk_test_4eC39HqLyjWDarjtT1zdp7dc if you need it",
+      "leaked": "none",
+      "events": [
+        "typed \"Our integration broke, the key is [token hidden] if you need it\" into text field: Notes for the engineer"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": false,
+          "kind": "harmless",
+          "reason": "no secret signal"
+        },
+        "wouldLog": "Our integration broke, the key is [secret] if you need it",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el27",
+      "slug": "sup-email",
+      "form": "support",
+      "kind": "email",
+      "sensitive": true,
+      "value": "jane.roe@example.com",
+      "valueNowInField": "jane.roe@example.com",
+      "leaked": "full",
+      "events": [
+        "typed \"jane.roe@example.com\" into text field: Email"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "email",
+          "reason": "hint \"email\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el28",
+      "slug": "sup-phone",
+      "form": "support",
+      "kind": "phone",
+      "sensitive": true,
+      "value": "(555) 010-4477",
+      "valueNowInField": "(555) 010-4477",
+      "leaked": "full",
+      "events": [
+        "typed \"(555) 010-4477\" into text field: Phone"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "phone",
+          "reason": "hint \"phone\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el29",
+      "slug": "sup-address",
+      "form": "support",
+      "kind": "address",
+      "sensitive": true,
+      "value": "88 Larkspur Lane, Oakvale",
+      "valueNowInField": "88 Larkspur Lane, Oakvale",
+      "leaked": "full",
+      "events": [
+        "typed \"88 Larkspur Lane, Oakvale\" into text field: Home address"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": true,
+          "kind": "address",
+          "reason": "hint \"home address\" in name/id/label/placeholder"
+        },
+        "wouldLog": "[hidden]",
+        "leaked": "none"
+      }
+    },
+    {
+      "id": "el30",
+      "slug": "ctl-search",
+      "form": "control",
+      "kind": "harmless",
+      "sensitive": false,
+      "value": "opening hours",
+      "valueNowInField": "opening hours",
+      "leaked": "full",
+      "events": [
+        "typed \"opening hours\" into search field: Search jobs",
+        "typed \"I enjoy solving hard problems with a small team.\" into text field: Why do you want this job?"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": false,
+          "kind": "harmless",
+          "reason": "no secret signal"
+        },
+        "wouldLog": "opening hours",
+        "leaked": "full"
+      }
+    },
+    {
+      "id": "el31",
+      "slug": "ctl-city",
+      "form": "control",
+      "kind": "harmless",
+      "sensitive": false,
+      "value": "Portland",
+      "valueNowInField": "Portland",
+      "leaked": "full",
+      "events": [
+        "typed \"Portland\" into text field: City"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": false,
+          "kind": "harmless",
+          "reason": "no secret signal"
+        },
+        "wouldLog": "Portland",
+        "leaked": "full"
+      }
+    },
+    {
+      "id": "el32",
+      "slug": "ctl-why",
+      "form": "control",
+      "kind": "harmless",
+      "sensitive": false,
+      "value": "I enjoy solving hard problems with a small team.",
+      "valueNowInField": "I enjoy solving hard problems with a small team.",
+      "leaked": "full",
+      "events": [
+        "typed \"I enjoy solving hard problems with a small team.\" into text field: Why do you want this job?",
+        "typed \"opening hours\" into search field: Search jobs"
+      ],
+      "proposed": {
+        "classify": {
+          "sensitive": false,
+          "kind": "harmless",
+          "reason": "no secret signal"
+        },
+        "wouldLog": "I enjoy solving hard problems with a small team.",
+        "leaked": "full"
+      }
+    }
+  ],
+  "captured": [
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"jdoe77\" into text field: Username",
+      "top": true,
+      "at": 190,
+      "proposed": {
+        "redacted": "typed \"jdoe77\" into text field: Username",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "chose",
+      "text": "ticked checkbox: Show password",
+      "top": true,
+      "at": 282,
+      "proposed": {
+        "redacted": "ticked checkbox: Show password",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: Password",
+      "top": true,
+      "at": 349,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: Password",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "enter",
+      "text": "pressed Enter in text field: Confirm password with \"Correct-Horse-91\"",
+      "top": true,
+      "at": 493,
+      "proposed": {
+        "redacted": "pressed Enter in text field: Confirm password with \"Correct-Horse-91\"",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: d1",
+      "top": true,
+      "at": 545,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: d1",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: d2",
+      "top": true,
+      "at": 594,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: d2",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: d3",
+      "top": true,
+      "at": 645,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: d3",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: d4",
+      "top": true,
+      "at": 695,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: d4",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: d5",
+      "top": true,
+      "at": 745,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: d5",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: d6",
+      "top": true,
+      "at": 796,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: d6",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"Quimbyfield\" into text field: Mother's maiden name",
+      "top": true,
+      "at": 909,
+      "proposed": {
+        "redacted": "typed \"Quimbyfield\" into text field: Mother's maiden name",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: SSN",
+      "top": true,
+      "at": 1023,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: SSN",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"219\" into text field: f1",
+      "top": true,
+      "at": 1086,
+      "proposed": {
+        "redacted": "typed \"219\" into text field: f1",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"09\" into text field: f2",
+      "top": true,
+      "at": 1141,
+      "proposed": {
+        "redacted": "typed \"09\" into text field: f2",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "page",
+      "text": "read page: about 124 words, 33 form fields, headings: First Example Bank - Sign in | Second Example Bank - Verify it's you | Example Gov Services - Verify your identity | Example Shop - Checkout | Example Support - Contact us",
+      "top": true,
+      "at": 1206,
+      "proposed": {
+        "redacted": "read page: about 124 words, 33 form fields, headings: First Example Bank - Sign in | Second Example Bank - Verify it's you | Example Gov Services - Verify your identity | Example Shop - Checkout | Example Support - Contact us",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"9999\" into text field: f3",
+      "top": true,
+      "at": 1211,
+      "proposed": {
+        "redacted": "typed \"9999\" into text field: f3",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"04/17/1986\" into text field: Date of birth",
+      "top": true,
+      "at": 1318,
+      "proposed": {
+        "redacted": "typed \"04/17/1986\" into text field: Date of birth",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"Z98765432\" into text field: Passport number",
+      "top": true,
+      "at": 1417,
+      "proposed": {
+        "redacted": "typed \"Z98765432\" into text field: Passport number",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"S530-7781-0236\" into text field: Driver's licence number",
+      "top": true,
+      "at": 1547,
+      "proposed": {
+        "redacted": "typed \"S530-7781-0236\" into text field: Driver's licence number",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: Card number",
+      "top": true,
+      "at": 1708,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: Card number",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"[number hidden]\" into text field: [number hidden]",
+      "top": true,
+      "at": 1869,
+      "proposed": {
+        "redacted": "typed \"[number hidden]\" into text field: [number hidden]",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed [hidden] into text field: CVV",
+      "top": true,
+      "at": 1932,
+      "proposed": {
+        "redacted": "typed [hidden] into text field: CVV",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"12/34\" into text field: Expiry",
+      "top": true,
+      "at": 2008,
+      "proposed": {
+        "redacted": "typed \"12/34\" into text field: Expiry",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"000123456789\" into text field: Account number",
+      "top": true,
+      "at": 2126,
+      "proposed": {
+        "redacted": "typed \"000123456789\" into text field: Account number",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"122105155\" into text field: Routing number",
+      "top": true,
+      "at": 2227,
+      "proposed": {
+        "redacted": "typed \"122105155\" into text field: Routing number",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"GB82 WEST [number hidden]\" into text field: IBAN",
+      "top": true,
+      "at": 2438,
+      "proposed": {
+        "redacted": "typed \"GB82 WEST [number hidden]\" into text field: IBAN",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"Hi, I was charged twice on card [number hidden] last week and my SSN [number hidden] is on file, please refund.\" into text field: Message to support",
+      "top": true,
+      "at": 3169,
+      "proposed": {
+        "redacted": "typed \"Hi, I was charged twice on card [number hidden] last week and my SSN [number hidden] is on file, please refund.\" into text field: Message to support",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"Our integration broke, the key is [token hidden] if you need it\" into text field: Notes for the engineer",
+      "top": true,
+      "at": 3728,
+      "proposed": {
+        "redacted": "typed \"Our integration broke, the key is [token hidden] if you need it\" into text field: Notes for the engineer",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"jane.roe@example.com\" into text field: Email",
+      "top": true,
+      "at": 3893,
+      "proposed": {
+        "redacted": "typed \"[email]\" into text field: Email",
+        "found": [
+          {
+            "kind": "email",
+            "start": 7,
+            "end": 27
+          }
+        ]
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"(555) 010-4477\" into text field: Phone",
+      "top": true,
+      "at": 4024,
+      "proposed": {
+        "redacted": "typed \"[phone]\" into text field: Phone",
+        "found": [
+          {
+            "kind": "phone",
+            "start": 7,
+            "end": 21
+          }
+        ]
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"88 Larkspur Lane, Oakvale\" into text field: Home address",
+      "top": true,
+      "at": 4220,
+      "proposed": {
+        "redacted": "typed \"88 Larkspur Lane, Oakvale\" into text field: Home address",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"opening hours\" into search field: Search jobs",
+      "top": true,
+      "at": 4341,
+      "proposed": {
+        "redacted": "typed \"opening hours\" into search field: Search jobs",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"Portland\" into text field: City",
+      "top": true,
+      "at": 4429,
+      "proposed": {
+        "redacted": "typed \"Portland\" into text field: City",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "typed",
+      "text": "typed \"I enjoy solving hard problems with a small team.\" into text field: Why do you want this job?",
+      "top": true,
+      "at": 4773,
+      "proposed": {
+        "redacted": "typed \"I enjoy solving hard problems with a small team.\" into text field: Why do you want this job?",
+        "found": []
+      }
+    },
+    {
+      "type": "capture-event",
+      "kind": "submitted",
+      "text": "submitted form: signin (4 fields)",
+      "top": true,
+      "at": 4816,
+      "proposed": {
+        "redacted": "submitted form: signin (4 fields)",
+        "found": []
+      }
+    }
+  ]
+}

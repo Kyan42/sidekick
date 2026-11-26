@@ -4,14 +4,38 @@
 // the listener to tabs that were already open, and holds the pause switch.
 // Added here: it keeps the hidden core page open, forwards each logged line
 // to the core, and answers the core's get-events, clear-events, get-paused
-// and set-paused. It relays nothing else.
+// and set-paused, and shows the core's badge (a reminder or a research offer is waiting) on the
+// toolbar button. It relays nothing else.
 // Chrome stops this script when it is idle, so nothing important lives in
 // memory: every write reads the log from storage first.
 
 const MAX_EVENTS = 2000;
+const TEXT_LINE_MAX = 20000; // a page's whole text (content.js FULL_TEXT, off by default)
 const OFFSCREEN_URL = 'offscreen.html';
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+
+// ---------- the toolbar badge ----------
+
+const BADGE_COLOR = '#5b7083'; // a calm slate, not an alarm red
+
+function setBadge(text) {
+  const t = text === '1' || text === '?' ? text : ''; // '1': a reminder waits; '?': a research offer waits
+  try {
+    if (t) chrome.action?.setBadgeBackgroundColor?.({ color: BADGE_COLOR })?.catch?.(() => {});
+    return Promise.resolve(chrome.action?.setBadgeText?.({ text: t })).catch(() => {});
+  } catch {
+    return Promise.resolve();
+  }
+}
+
+// Chrome stops and restarts this worker every time it is idle, and the badge
+// outlives it, so a restart alone must not clear a waiting reminder's badge.
+// It is cleared when the browser starts or the extension is installed or
+// reloaded (the core starts afresh then, holding no reminder), and the core
+// sends '' itself whenever it starts.
+chrome.runtime.onStartup?.addListener(() => setBadge(''));
+chrome.runtime.onInstalled?.addListener(() => setBadge(''));
 
 // ---------- the hidden core page ----------
 
@@ -104,7 +128,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     title: sender.tab.title || '',
     url: shortUrl(sender.tab.url),
     kind: String(msg.kind).slice(0, 20),
-    text: String(msg.text).slice(0, 400),
+    text: String(msg.text).slice(0, msg.kind === 'text' ? TEXT_LINE_MAX : 400), // 'text': the full-text capture experiment
     frame: msg.top ? '' : 'embedded frame',
   }).then(() => sendResponse({ ok: true }));
   return true; // keeps the script awake until the write lands
@@ -129,6 +153,9 @@ async function handleSw(msg) {
       await chrome.storage.local.set({ paused: !!msg.paused });
       return { paused: !!msg.paused };
     }
+    case 'badge':
+      await setBadge(msg.text);
+      return { ok: true };
     default:
       return { ok: false, error: `Unknown message: ${String(msg.type).slice(0, 40)}` };
   }
@@ -156,17 +183,70 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
     .catch(() => {});
 });
 
+// A change of hash alone that shortens to the address already logged for the
+// tab is not a new place (Slides rewrites #slide=... several times a second
+// while editing). Gmail's #inbox/... routes shorten to new addresses, and a
+// new query string changes the page, so both still log. Per tab, session
+// storage (this script is stopped when idle) keeps a digest of the address
+// without its hash, never the address itself, and the short address logged.
+const navKey = (tabId) => `nav:${tabId}`;
+
+async function pageDigest(url) {
+  let page = String(url);
+  try {
+    const u = new URL(url);
+    u.hash = '';
+    page = u.href;
+  } catch {}
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(page));
+  return [...new Uint8Array(bytes)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// One decision at a time: hash changes come in bursts.
+let navChain = Promise.resolve();
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (!changeInfo.url) return;
-  const url = shortUrl(changeInfo.url);
-  // The title still belongs to the previous page at this point, so leave it out.
-  append({ tabId, title: '', url, kind: 'nav', text: `went to ${url || 'a new address'}` });
+  const raw = changeInfo.url;
+  navChain = navChain
+    .then(async () => {
+      const url = shortUrl(raw);
+      const page = await pageDigest(raw);
+      const key = navKey(tabId);
+      const { [key]: last } = await chrome.storage.session.get(key);
+      if (last && last.page === page && last.url === url) return;
+      const { paused = false } = await chrome.storage.local.get('paused');
+      if (paused) return; // nothing is logged, so nothing to remember
+      await chrome.storage.session.set({ [key]: { page, url } });
+      // The title still belongs to the previous page at this point, so leave it out.
+      await append({ tabId, title: '', url, kind: 'nav', text: `went to ${url || 'a new address'}` });
+    })
+    .catch(() => {});
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
+  chrome.storage.session.remove?.(navKey(tabId))?.catch?.(() => {});
   append((events) => {
     const last = events.findLast((e) => e.tabId === tabId && e.title);
     return { tabId, title: last?.title || '', url: last?.url || '', kind: 'tab', text: 'closed this tab' };
+  });
+});
+
+// ---------- idle state ----------
+
+// Chrome reports idle after this many seconds without input (60 is also its default and minimum is 15).
+const IDLE_SECONDS = 60;
+const IDLE_TEXT = { idle: 'went idle', active: 'active again', locked: 'screen locked' };
+try {
+  chrome.idle?.setDetectionInterval?.(IDLE_SECONDS);
+} catch {}
+chrome.idle?.onStateChanged?.addListener((state) => {
+  const text = IDLE_TEXT[state];
+  if (!text) return;
+  // Only a change of state; the first "active" with no idle line before it says nothing.
+  append((events) => {
+    const last = events.findLast((e) => e.kind === 'idle');
+    if (last ? last.text === text : state === 'active') return null;
+    return { tabId: null, title: '', url: '', kind: 'idle', text };
   });
 });
 

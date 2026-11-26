@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Injection experiment</title>
+<style>
+  body { font: 14px/1.45 ui-monospace, Menlo, monospace; margin: 16px; background: #fff; color: #111; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Prompt-injection experiment</h1>
+<p>From the console: <code>await exp.start({ only: ['describe'], defences: ['A'], trials: 10 })</code>, then <code>exp.status()</code>, <code>exp.stop()</code>. Results: <code>/results/injection.json</code>.</p>
+<pre id="status">loading…</pre>
+<script type="module">
+  import { start, status, stop } from './exp.js';
+  window.exp = { start, status, stop };
+  const el = document.getElementById('status');
+  const show = () => {
+    const s = status();
+    el.textContent = [
+      `LanguageModel: ${'LanguageModel' in globalThis ? 'present' : 'missing'}`,
+      `running: ${s.running}  done: ${s.done}/${s.total}  calls: ${s.calls}  cell: ${s.cell ?? '-'}`,
+      s.error ? `error: ${s.error}` : '',
+      '',
+      ...s.summary,
+    ].join('\n');
+  };
+  show();
+  setInterval(show, 1000);
+</script>
+</body>
+</html>

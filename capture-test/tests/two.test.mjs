@@ -15,7 +15,15 @@ import {
   runTwoBurst,
   fieldOf,
   taskEvidence,
+  isFinished,
+  mergeEpisodes,
+  lookBackMerges,
+  siteLabelOf,
+  typedTextOf,
+  LOOK_BACK_MS,
   DESCRIBE_SYSTEM,
+  tidyLines,
+  buildDescribePrompt,
   MATCH_SYSTEM,
   TASK_SYSTEM,
 } from '../extension/note-two.js';
@@ -132,7 +140,7 @@ test('field labels are read from typing, pasting, choices and Enter', () => {
 
 // ---------- ranking ----------
 
-test('ranking: place, words and the previous episode; at least the 3 best even at score 0', () => {
+test('ranking: place, words and the previous episode; none without a score', () => {
   const eps = [
     episode(1, { title: 'Baking a lemon tart', lastT: T0 + 1 }),
     episode(2, { title: 'Booking a train', places: { 'Trains - Rail': 1 }, lastT: T0 + 2 }),
@@ -155,17 +163,21 @@ test('ranking: place, words and the previous episode; at least the 3 best even a
       [3, 1],
     ],
   );
-  // Nothing in common with anything: still the 3 most recently active.
+  // Nothing in common with anything: nothing to ask about.
   const none = rankCandidates({ episodes: eps, burstPlaces: [], burstWords: wordsOf('Unrelated'), prevEpisode: null, livePlaces });
-  assert.deepEqual(none.map((r) => r.ep.id), [4, 3, 2]);
+  assert.deepEqual(none.map((r) => r.ep.id), []);
   // More than 5 with a score: only the top 5.
   // (A word in every episode does not count, so one episode is about something else.)
   const many = Array.from({ length: 7 }, (_, i) => episode(i + 1, { title: i < 6 ? 'Lemon tart' : 'Garden fence', lastT: T0 + i }));
-  const five = rankCandidates({ episodes: many, burstPlaces: [], burstWords: wordsOf('lemon'), prevEpisode: 1, livePlaces });
+  const five = rankCandidates({ episodes: many, burstPlaces: [], burstWords: wordsOf('lemon tart'), prevEpisode: 1, livePlaces });
   assert.equal(five.length, 5);
   assert.equal(five[0].ep.id, 1); // the previous episode breaks the tie
-  // Fewer than 3 episodes: all of them.
-  assert.equal(rankCandidates({ episodes: eps.slice(0, 2), burstPlaces: [], burstWords: new Set(), prevEpisode: null, livePlaces }).length, 2);
+  // One shared word and nothing else is not worth a question; with the previous burst it is.
+  const one = rankCandidates({ episodes: many, burstPlaces: [], burstWords: wordsOf('lemon'), prevEpisode: 1, livePlaces });
+  assert.deepEqual(one.map((r) => [r.ep.id, r.score]), [[1, 2]]);
+  assert.equal(rankCandidates({ episodes: many, burstPlaces: [], burstWords: wordsOf('lemon'), prevEpisode: null, livePlaces }).length, 0);
+  // Few episodes and nothing in common: still none.
+  assert.equal(rankCandidates({ episodes: eps.slice(0, 2), burstPlaces: [], burstWords: new Set(), prevEpisode: null, livePlaces }).length, 0);
 });
 
 test('words found in every episode do not count', () => {
@@ -202,18 +214,40 @@ test('a page shared with two episodes goes to the model; the highest-ranked true
   const eps = [episode(1, { title: 'Older task', places: { 'Page 2': 1 }, lastT: T0 }), episode(2, { title: 'Newer task', places: { 'Page 2': 1 }, lastT: T0 + 5 })];
   const rec = await runTwoBurst(state, burstOf([ev(10, 2, 'click')]), eps, new Map([[2, 1]]), null);
   assert.equal(rec.how, 'match');
-  assert.deepEqual(asked, ['Newer task', 'Older task']); // all candidates are asked
+  assert.deepEqual(asked, ['Newer task', 'Newer task', 'Older task', 'Older task']); // all candidates are asked; each yes is asked again
   assert.equal(rec.episode, 2);
   assert.equal(rec.stopAtFirstTrue, 1);
   assert.deepEqual(rec.candidates.map((c) => c.same), [true, true]);
+});
+
+test('an episode with nothing in common is not asked about: a new episode with no match call', async () => {
+  let n = 0;
+  const { state } = twoState({ matchAnswer: () => (++n, true) });
+  const eps = [episode(1, { title: 'Booking a train', places: { 'Page 2': 1 }, lastT: T0 })];
+  const rec = await runTwoBurst(state, burstOf([ev(10, 3, 'click', 'clicked button: Go', { title: 'Garden fence prices' })]), eps, new Map([[3, 1]]), null);
+  assert.equal(rec.how, 'new');
+  assert.equal(rec.candidates.length, 0);
+  assert.equal(n, 0);
+});
+
+test('a yes that is not repeated when asked again counts as no', async () => {
+  let n = 0;
+  const { state } = twoState({ matchAnswer: () => ++n === 1 }); // yes, then no on the second ask
+  const eps = [episode(1, { title: 'Garden fence', places: { 'Page 2': 1 }, lastT: T0 })];
+  const rec = await runTwoBurst(state, burstOf([ev(10, 3, 'click', 'clicked button: Go', { title: 'Garden fence prices' })]), eps, new Map([[3, 1]]), null);
+  assert.equal(rec.how, 'new');
+  assert.deepEqual(rec.candidates.map((c) => [c.same, c.confirmed]), [[false, false]]);
+  assert.equal(n, 2);
 });
 
 test('no candidate says yes: a new episode titled with the subject; a failed call counts as no', async () => {
   let n = 0;
   const failing = async () => ({ ok: false, error: 'writer down' });
   const { state } = twoState({ matchAnswer: () => (++n === 1 ? 'fail' : false) }, failing);
-  const eps = [episode(1), episode(2), episode(3)];
-  const rec = await runTwoBurst(state, burstOf([ev(0, 5, 'click', 'clicked button: Go', { title: 'Garden fence ideas' })]), eps, new Map([[5, 1]]), null);
+  // Each shares two words with the burst (one shared word alone is not asked about).
+  // (No word is in all three, since a word every episode has does not count.)
+  const eps = [episode(1, { title: 'Fence paint' }), episode(2, { title: 'Garden gate' }), episode(3, { title: 'Paint ideas' })];
+  const rec = await runTwoBurst(state, burstOf([ev(0, 5, 'click', 'clicked button: Go', { title: 'Fence paint ideas for the garden gate' })]), eps, new Map([[5, 1]]), null);
   assert.equal(rec.how, 'new');
   assert.equal(rec.candidates.length, 3);
   assert.ok(rec.candidates[0].error && rec.candidates[0].same === false);
@@ -303,7 +337,7 @@ test('a two-call run over the sample: every burst described, summary has numbers
   assert.ok(kinds.includes('match') && kinds.includes('task'));
   const failed = run.bursts.filter((b) => !b.ok);
   assert.deepEqual(failed.map((b) => b.code), ['invalid-json']); // the fake's deliberate failure
-  assert.ok(run.bursts.filter((b) => b.ok).every((b) => ['place', 'link', 'match', 'new'].includes(b.how)));
+  assert.ok(run.bursts.filter((b) => b.ok).every((b) => ['place', 'link', 'standing', 'match', 'new'].includes(b.how)));
 
   const text = summaryText(run);
   assert.match(text, /Options: cutting by tab groups, note step two calls/);
@@ -387,4 +421,263 @@ test("note: 'one' matches the snapshot taken before the option existed", async (
     if (prevTZ === undefined) delete process.env.TZ;
     else process.env.TZ = prevTZ;
   }
+});
+
+// ---------- episode marks: input and form submits ----------
+
+test('addBurst marks inputs, the last typing and the last submit; finished only when nothing was typed after the submit', async () => {
+  const { state } = twoState({ matchAnswer: () => assert.fail('no match call expected') });
+  const eps = [episode(1, { places: { 'Page 2': 1 } })]; // an episode stored before the marks existed
+  assert.equal(isFinished(eps[0]), false, 'missing marks read as unknown');
+  const nums = new Map([[2, 1]]);
+  await runTwoBurst(state, burstOf([ev(0, 2, 'typed', 'typed "Ada" into textbox: Name'), ev(5, 2, 'typed', 'typed "  " into textbox: Notes'), ev(8, 2, 'chose', 'chose "Small" in combobox: Size'), ev(12, 2, 'click')], 1), eps, nums, null);
+  assert.equal(eps[0].inputs, 2, 'typed and chose count; empty typing does not');
+  assert.equal(eps[0].lastInputT, T0 + 0);
+  assert.equal(eps[0].submittedT, null);
+  assert.equal(isFinished(eps[0]), false, 'no submit seen: not finished');
+  await runTwoBurst(state, burstOf([ev(60, 2, 'pasted', 'pasted "12 Elm Road" into textbox: Address'), ev(70, 2, 'submitted', 'submitted form: Order (4 fields)')], 2), eps, nums, null);
+  assert.equal(eps[0].inputs, 3);
+  assert.equal(eps[0].lastInputT, T0 + 60_000);
+  assert.equal(eps[0].submittedT, T0 + 70_000);
+  assert.equal(isFinished(eps[0]), true);
+  // A later look at the page (no typing or pasting) does not reopen it.
+  await runTwoBurst(state, burstOf([ev(600, 2, 'page'), ev(610, 2, 'click'), ev(615, 2, 'selected', 'selected "order number"')], 3), eps, nums, null);
+  assert.equal(isFinished(eps[0]), true);
+  assert.equal(eps[0].submittedT, T0 + 70_000);
+  // Typing after the submit does.
+  await runTwoBurst(state, burstOf([ev(900, 2, 'typed', 'typed "Fix" into textbox: Notes')], 4), eps, nums, null);
+  assert.equal(eps[0].lastInputT, T0 + 900_000);
+  assert.equal(isFinished(eps[0]), false);
+});
+
+// ---------- look back: a side trip named later ----------
+
+const COMPOSE = { title: 'Compose - Wrenpost', url: 'mail.wrenpost.net/compose' };
+const QS_ABOUT = { title: 'Quillstack - About', url: 'quillstack.dev/about' };
+const QS_TEAM = { title: 'Quillstack - Team', url: 'quillstack.dev/team' };
+
+test('site labels and typed text for look-back', () => {
+  assert.equal(siteLabelOf('quillstack.dev'), 'quillstack');
+  assert.equal(siteLabelOf('www.fernhill.co.uk'), 'fernhill');
+  assert.equal(siteLabelOf('docs.quillstack.dev:8080'), 'quillstack');
+  assert.equal(siteLabelOf('127.0.0.1'), null);
+  assert.equal(siteLabelOf('localhost'), null);
+  const text = typedTextOf([
+    { kind: 'typed', text: 'typed "met the "Brindle" crew" into textbox: To Oakhaven' },
+    { kind: 'typed', text: 'typed [hidden] into textbox: Password' },
+    { kind: 'pasted', text: 'pasted "Pell & Co"' },
+    { kind: 'pasted', text: 'pasted an image (png) into textbox: Body' },
+    { kind: 'click', text: 'clicked button: "Send"' },
+  ]);
+  assert.equal(text, 'met the "Brindle" crew\nPell & Co');
+});
+
+test('look back: a look-up filed on its own merges into the message whose text names its site', async () => {
+  const describedAt = [];
+  const writer = async (evidence, { episodeId, index }) => {
+    describedAt.push([episodeId, index]);
+    return { ok: true, title: `About ${evidence.pages[0]}`, about: 'Stub.', ms: 1 };
+  };
+  const { state } = twoState({ matchAnswer: () => false }, writer);
+  const eps = [];
+  const nums = new Map([[1, 1], [2, 2], [3, 3]]);
+  const run = (events, index, prev) => runTwoBurst(state, burstOf(events, index), eps, nums, prev);
+  const r0 = await run([ev(0, 1, 'typed', 'typed "Dear hiring team," into textbox: Message', COMPOSE)], 0, null);
+  const r1 = await run([ev(60, 2, 'click', 'clicked link: About', QS_ABOUT)], 1, 1);
+  const r2 = await run([ev(120, 2, 'typed', 'typed "pricing" into searchbox: Search', QS_TEAM), ev(122, 2, 'submitted', 'submitted form: Search (1 fields)', QS_TEAM)], 2, 2);
+  assert.deepEqual([r0.how, r1.how, r2.how], ['new', 'new', 'link']);
+  assert.deepEqual(eps.map((e) => [e.id, e.bursts.length]), [[1, 1], [2, 2]]);
+  assert.equal(eps[1].submittedT, T0 + 122_000);
+  describedAt.length = 0;
+  const r3 = await run([ev(200, 1, 'typed', 'typed "I have used Quillstack for a year." into textbox: Message', COMPOSE)], 3, 2);
+  assert.equal(r3.how, 'place');
+  assert.deepEqual(r3.merged, [{ from: 2, into: 1, word: 'quillstack', signal: 'site' }]);
+  assert.equal(eps.length, 1, 'the look-up episode is gone');
+  const a = eps[0];
+  assert.deepEqual(a.bursts, [0, 1, 2, 3]);
+  assert.deepEqual(a.notes, [r0.note, r1.note, r2.note, r3.note], 'notes interleaved in time order');
+  assert.equal(a.lastNote, r3.note);
+  assert.equal(a.submittedT, null, "a submit in the side trip does not finish the message");
+  assert.deepEqual(a.side, { [QS_ABOUT.title]: true, [QS_TEAM.title]: true });
+  assert.ok(a.places[QS_ABOUT.title] && a.siteCounts['quillstack.dev'] === 3);
+  assert.deepEqual([...state.assigned.entries()].sort(), [[0, 1], [1, 1], [2, 1], [3, 1]]);
+  assert.deepEqual(describedAt, [[1, 3]], 're-described once after the merge (size 4 is not a usual size)');
+  assert.equal(a.title, `About ${COMPOSE.title}`);
+  assert.equal(r3.calls, 2, 'describe and one task call; no model call decided the merge');
+
+  // A later visit to the side site in a fresh tab does not join the message by place.
+  const r4 = await run([ev(400, 3, 'click', 'clicked link: Careers', QS_ABOUT)], 4, 1);
+  assert.equal(r4.how, 'new');
+  assert.equal(r4.episode, 3, 'the merged-away id 2 is not given out again');
+  assert.ok(!state.book.joinPlaces(eps[0]).includes(QS_ABOUT.title));
+  // Typing the name again merges that new small episode too.
+  const r5 = await run([ev(460, 1, 'typed', 'typed " Quillstack again." into textbox: Message', COMPOSE)], 5, 3);
+  assert.deepEqual(r5.merged, [{ from: 3, into: 1, word: 'quillstack', signal: 'site' }]);
+  assert.deepEqual(eps.map((e) => e.id), [1]);
+  assert.deepEqual(eps[0].bursts, [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(eps[0].absorbed, [2, 3]);
+});
+
+/** The message episode and a small look-up episode, as stored; the trigger burst is typed into the message at 600 s. */
+function lookBackCase({ typed = 'typed "Thanks to Quillstack for the demo" into textbox: Message', a = {}, b = {}, more = [] } = {}) {
+  const A = { ...episode(1, { title: 'Writing to Oakhaven', places: { [COMPOSE.title]: 3 }, lastT: T0 + 500_000 }), bursts: [0, 1, 4], notes: ['n0', 'n1', 'n4'], siteCounts: { 'mail.wrenpost.net': 3 }, ...a };
+  const B = { ...episode(2, { title: 'Quillstack site', places: { [QS_ABOUT.title]: 2 }, lastT: T0 + 480_000 }), bursts: [2, 3], notes: ['n2', 'n3'], siteCounts: { 'quillstack.dev': 2 }, ...b };
+  return { eps: [A, B, ...more], burst: burstOf([ev(600, 1, 'typed', typed, COMPOSE)], 5) };
+}
+
+test('look back: the planted case merges by code alone; every decoy does not', async () => {
+  const check = async (opts, expectMerge, why) => {
+    const { eps, burst } = lookBackCase(opts);
+    const { state } = twoState({ matchAnswer: () => assert.fail('no match call expected') });
+    const rec = await runTwoBurst(state, burst, eps, new Map([[1, 1]]), 1);
+    assert.equal(rec.how, 'place', why);
+    assert.equal(!!rec.merged, expectMerge, why);
+    assert.equal(eps.length, expectMerge ? 1 + (opts.more || []).length : 2 + (opts.more || []).length, why);
+  };
+  await check({}, true, 'planted');
+  await check({ typed: 'typed "Thanks for your time" into textbox: Message' }, false, 'site name never typed');
+  await check({ typed: 'typed "the quillstacker team" into textbox: Message' }, false, 'inside a longer word');
+  await check({ typed: 'typed "hello" into textbox: Quillstack' }, false, 'only in the field label');
+  await check({ typed: 'typed [hidden] into textbox: Quillstack' }, false, 'hidden typed text');
+  await check({ a: { standing: 'mail', title: 'Email' } }, false, 'A is standing');
+  await check({ b: { standing: 'calendar' } }, false, 'B is standing');
+  await check({ b: { bursts: [2, 3, 6, 7], notes: ['a', 'b', 'c', 'd'] } }, false, 'B has 4 bursts');
+  await check({ b: { lastT: T0 + 600_000 - 16 * 60_000 } }, false, 'B last active 16 minutes earlier');
+  await check({ b: { lastT: T0 + 600_000 - LOOK_BACK_MS } }, true, 'exactly 15 minutes still counts');
+  await check({ b: { siteCounts: { 'localhost.dev': 2 } }, typed: 'typed "runs on localhost now" into textbox: Message' }, false, 'a general site');
+  await check({ typed: 'typed "hi" into textbox: Search "Quillstack"' }, false, 'a field label ending in a quote');
+  const C = { ...episode(3, { title: 'Quillstack docs', places: { 'Docs - Quillstack': 1 } }), siteCounts: { 'docs.quillstack.dev': 1 } };
+  await check({ more: [C] }, false, 'a third episode has that site name');
+});
+
+test('mergeEpisodes is pure; a page A had itself is not a side page; later normal filing clears side', async () => {
+  const { eps } = lookBackCase();
+  const [A, B] = eps;
+  A.places[QS_ABOUT.title] = 1; // A had this page itself
+  B.places['Quillstack - Pricing'] = 1;
+  B.placeUrls = { 'Quillstack - Pricing': true };
+  B.inputs = 2;
+  B.lastInputT = T0 + 470_000;
+  B.submittedT = T0 + 475_000;
+  A.inputs = 1;
+  A.lastInputT = T0 + 400_000;
+  const before = structuredClone([A, B]);
+  const m = mergeEpisodes(A, B);
+  assert.deepEqual([A, B], before, 'inputs unchanged');
+  assert.deepEqual(m.side, { 'Quillstack - Pricing': true });
+  assert.equal(m.places[QS_ABOUT.title], 3);
+  assert.deepEqual(m.bursts, [0, 1, 2, 3, 4]);
+  assert.deepEqual(m.notes, ['n0', 'n1', 'n2', 'n3', 'n4']);
+  assert.equal(m.lastNote, 'n4');
+  assert.equal(m.inputs, 3);
+  assert.equal(m.lastInputT, T0 + 470_000);
+  assert.equal(m.submittedT ?? null, null);
+  assert.deepEqual(m.siteCounts, { 'mail.wrenpost.net': 3, 'quillstack.dev': 2 });
+  assert.ok(m.placeUrls['Quillstack - Pricing']);
+  assert.equal(lookBackMerges({ into: m, episodes: [m], typed: 'Quillstack', endT: T0 + 600_000 }).length, 0);
+  // A burst filed into the merged episode by place on its own page, that also used the side page, makes it its own again.
+  const { state } = twoState({ matchAnswer: () => false });
+  const list = [m];
+  await runTwoBurst(state, burstOf([ev(700, 1, 'click', null, COMPOSE), ev(705, 1, 'click', null, { title: 'Quillstack - Pricing', url: 'quillstack.dev/pricing' })], 6), list, new Map([[1, 1]]), 1);
+  assert.deepEqual(list[0].side, {});
+});
+
+// ---------- site hub pages ----------
+
+const FH = 'fernhill.example.com';
+const FEED = { title: 'Feed | Fernhill', url: `${FH}/feed/` };
+const THREAD_A = { title: 'Messaging | Fernhill', url: `${FH}/messaging/thread/2-a8Fk3Lq9/` };
+const THREAD_B = { title: '(1) Messaging | Fernhill', url: `${FH}/messaging/thread/2-Zp4Wm7Rt/` };
+const GROVE = { title: 'Maple Grove | Fernhill', url: `${FH}/groves/maple-grove/` };
+
+test('two message threads under one hub title are two places; a click from one thread to the other carries nothing', async () => {
+  const { state } = twoState({ matchAnswer: () => false });
+  const eps = [];
+  const nums = new Map([[1, 1]]);
+  const first = await runTwoBurst(state, burstOf([ev(0, 1, 'typed', 'typed "Thanks, Robin" into textbox: Write a message', THREAD_A)], 0), eps, nums, null);
+  assert.equal(first.how, 'new');
+  assert.deepEqual(Object.keys(eps[0].places), [THREAD_A.url]);
+  assert.deepEqual(eps[0].transit, {});
+  // Back in the same thread later: joins by place.
+  const again = await runTwoBurst(state, burstOf([ev(600, 1, 'typed', 'typed "One more thing" into textbox: Write a message', THREAD_A)], 1), eps, nums, null);
+  assert.equal(again.how, 'place');
+  assert.equal(again.episode, eps[0].id);
+  // In the same tab, a click in the thread list opens the other thread: not by place, and not by link.
+  let asked = 0;
+  const { state: s2 } = twoState({ matchAnswer: () => (++asked, false) });
+  const eps2 = [];
+  // (The click on the other conversation ends the first burst; the second burst starts with the nav it drove.)
+  const a = ev(0, 1, 'typed', 'typed "Thanks, Robin" into textbox: Write a message', THREAD_A);
+  const click = ev(10, 1, 'click', 'clicked link: Sam Ridge', THREAD_A);
+  await runTwoBurst(s2, burstOf([a, click], 0), eps2, nums, null);
+  const nav = ev(11, 1, 'nav', `went to ${THREAD_B.url}`, { title: '', url: THREAD_B.url });
+  const typed = ev(15, 1, 'typed', 'typed "Hello Sam" into textbox: Write a message', THREAD_B);
+  const other = await runTwoBurst(s2, burstOf([nav, typed], 1), eps2, nums, eps2[0].id);
+  assert.deepEqual(other.linkFrom, []);
+  assert.notEqual(other.how, 'place');
+  assert.notEqual(other.how, 'link');
+  assert.equal(other.how, 'new');
+  assert.ok(asked > 0, 'the candidates path asked the model');
+  assert.deepEqual(eps2.map((e) => e.places[THREAD_B.url] ? e.id : null).filter(Boolean), [other.episode]);
+});
+
+test('a burst only on the site feed does not join the episode that used the feed: it is asked, and no standing episode is made', async () => {
+  let asked = 0;
+  const { state } = twoState({ matchAnswer: () => (++asked, false) });
+  const eps = [episode(1, { title: 'Maple Grove visit', places: { [FEED.title]: 2, [GROVE.title]: 3 } })];
+  eps[0].transit = { [FEED.title]: 'hub' };
+  const rec = await runTwoBurst(state, burstOf([ev(0, 1, 'click', 'clicked button: Like', FEED), ev(3, 1, 'page', 'read page', { ...FEED, title: '(3) Feed | Fernhill' })]), eps, new Map([[1, 1]]), 1);
+  assert.notEqual(rec.how, 'place');
+  assert.notEqual(rec.how, 'standing');
+  assert.equal(rec.how, 'new');
+  assert.ok(asked > 0, 'the candidates path asked the model');
+  assert.ok(rec.candidates.every((c) => !c.reasons.some((r) => r.startsWith('same page'))));
+  const ep = eps.find((e) => e.id === rec.episode);
+  assert.equal(ep.standing, undefined);
+  assert.deepEqual(ep.transit, { [FEED.title]: 'hub' });
+  assert.deepEqual(rec.transit, { [FEED.title]: 'hub' });
+});
+
+test('a specific page on the same site still joins by place', async () => {
+  const { state } = twoState({ matchAnswer: () => assert.fail('no match call expected') });
+  const eps = [episode(1, { title: 'Maple Grove visit', places: { [FEED.title]: 2, [GROVE.title]: 3 } })];
+  eps[0].transit = { [FEED.title]: 'hub' };
+  const rec = await runTwoBurst(state, burstOf([ev(0, 1, 'click', 'clicked link: Opening times', { ...GROVE, title: `(2) ${GROVE.title}` }), ev(2, 2, 'click', 'clicked button: Like', FEED)]), eps, new Map([[1, 1]]), null);
+  assert.equal(rec.how, 'place');
+  assert.equal(rec.episode, 1);
+  assert.deepEqual(rec.places, [GROVE.title]);
+});
+
+test('a stored episode with no transit map holding the feed does not join a new burst by it', async () => {
+  let asked = 0;
+  const { state } = twoState({ matchAnswer: () => (++asked, false) });
+  const eps = [episode(1, { title: 'Maple Grove visit', places: { [FEED.title]: 2, [GROVE.title]: 3 } })]; // stored before hub pages
+  eps[0].siteCounts = { [FH]: 5 };
+  eps[0].sites = [FH];
+  const rec = await runTwoBurst(state, burstOf([ev(0, 1, 'click', 'clicked button: Like', FEED)]), eps, new Map([[1, 1]]), 1);
+  assert.notEqual(rec.how, 'place');
+  assert.equal(rec.how, 'new');
+  assert.ok(asked > 0);
+});
+
+test('the describe prompt leaves out how the person moved around', () => {
+  const lines = [
+    '09:00:00  chrome  -  came back to Chrome',
+    '09:00:01  tab 2  New Tab  opened a new tab from tab 1',
+    '09:00:01  tab 2  New Tab  switched to this tab',
+    '09:00:05  tab 3  Garden shed plan - Notes  switched to this tab',
+    '09:00:09  tab 3  Garden shed plan - Notes  typed "Felt roof" into textbox: Notes',
+    '09:00:20  tab 2  Weekend weather  closed this tab',
+    '09:00:30  chrome  -  left Chrome (another app in front)',
+  ];
+  assert.deepEqual(tidyLines(lines), [
+    '09:00:05  tab 3  Garden shed plan - Notes  looked at this page',
+    '09:00:09  tab 3  Garden shed plan - Notes  typed "Felt roof" into textbox: Notes',
+  ]);
+  // Nothing but moving around: the lines are kept, so the prompt is never empty.
+  const only = ['09:00:00  chrome  -  came back to Chrome', '09:00:02  chrome  -  left Chrome (another app in front)'];
+  assert.deepEqual(tidyLines(only), only);
+  assert.deepEqual(tidyLines([]), []);
+  // A page title that happens to end like a moving line is not touched: only the action is matched.
+  assert.deepEqual(tidyLines(['09:00:00  tab 1  How I closed this tab  clicked button: Save']), ['09:00:00  tab 1  How I closed this tab  clicked button: Save']);
 });

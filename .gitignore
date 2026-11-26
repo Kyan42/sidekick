@@ -5,6 +5,8 @@ capture-test/private/
 node_modules/
 app/extension/
 capture-test/dev/spike-bundle.js
+app/dev/real-gen.bundle.js
+app/dev/cloud-gen.bundle.js
 
 # Local machine files
 .DS_Store
@@ -14,3 +16,10 @@ capture-test/dev/spike-bundle.js
 # Probe scripts whose test questions name real tasks from the captured sessions.
 capture-test/dev/probe-agent-loop.js
 capture-test/dev/spike-run.js
+
+# Firebase project settings and anything App Check related. Kept local.
+app/firebase-config.json
+firebase-debug.log
+*.debug-token
+.env
+.env.*

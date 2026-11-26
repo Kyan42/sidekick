@@ -48,7 +48,8 @@ export function renderLine(event, nums) {
     const n = nums?.get(Number(id));
     return n ? `opened a new tab from tab ${n}` : 'opened a new tab';
   });
-  return `${clock(event.t)}  ${tab}  ${where}  ${clip(text, TEXT_CLIP)}`;
+  // A page's whole text (the full-text capture experiment) is shown unclipped.
+  return `${clock(event.t)}  ${tab}  ${where}  ${event.kind === 'text' ? clip(text, Infinity) : clip(text, TEXT_CLIP)}`;
 }
 
 /** Hosts in a list of events, most frequent first. */
@@ -169,8 +170,10 @@ function switchRunLine(run, nums) {
  * (same tab and text) is dropped. The stored events are not changed.
  */
 export function renderBurst(burst, nums, { compact = false } = {}) {
-  if (!compact) return burst.events.map((e) => renderLine(e, nums));
-  const events = burst.events.filter((e) => !isEmptyTyped(e));
+  // Idle-state lines never reach the model (the cutter already leaves them out).
+  const shown = burst.events.filter((e) => e.kind !== 'idle');
+  if (!compact) return shown.map((e) => renderLine(e, nums));
+  const events = shown.filter((e) => !isEmptyTyped(e));
   const items = []; // { line, key }
   for (let i = 0; i < events.length; i++) {
     const e = events[i];

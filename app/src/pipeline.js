@@ -9,19 +9,23 @@
 //     of the next burst are also at least SETTLE_MS old (the cutter decides
 //     where a burst ends by looking up to 5 s past the line that closes it,
 //     not past the burst's own end);
-//   - if it is the last burst: nothing at all has been logged for the idle gap.
+//   - if it is the last burst: nothing at all has been logged for the idle gap;
+//   - if it ended with "left Chrome": the person could still come back to the
+//     same tab and continue it, so it also waits until a later line has shown
+//     they did not (that line SETTLE_MS old) or the leave is LEAVE_MS old.
 // Not yet filed: its last line comes after the watermark (the last line of the
 // last filed burst, by id, or by time if that line has left the log), and none
 // of its activity lines belongs to a filed burst. Progress is never tracked by
 // burst index: the cutter renumbers on every cut and the log loses old lines
 // at the cap.
 
-import { cutBursts, DEFAULTS, isActivity, isSwitch } from '../../capture-test/extension/bursts.js';
-import { createTwoState, runTwoBurst, placeOf } from '../../capture-test/extension/note-two.js';
+import { cutBursts, DEFAULTS, isActivity, isSwitch, isIdleLine } from '../../capture-test/extension/bursts.js';
+import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf } from '../../capture-test/extension/note-two.js';
 import { ModelNotReady } from '../../capture-test/extension/note-session.js';
 
 export const SETTLE_MS = 6_000;
 export const IDLE_MS = DEFAULTS.idleMs; // 30 s
+export const LEAVE_MS = DEFAULTS.leaveMs; // 60 s: see settled()
 export const MAX_EVENTS = 2000;
 export const TICK_MS = 5_000;
 export const RETRY_MS = 1_500; // pause before the one retry of a failed describe call
@@ -42,9 +46,9 @@ const topKeys = (counts, n) =>
     .slice(0, n)
     .map(([k]) => k);
 
-/** Page titles of an episode, most used first: places that are titles, not stored addresses. */
+/** Page titles of an episode, most used first: places that are titles, not stored addresses, nor a site's hub pages. */
 export function pageTitles(ep, n = 8) {
-  const titled = Object.fromEntries(Object.entries(ep.places || {}).filter(([k]) => !(ep.placeUrls || {})[k]));
+  const titled = Object.fromEntries(Object.entries(ep.places || {}).filter(([k]) => !(ep.placeUrls || {})[k] && storedTransitOf(ep, k) !== 'hub'));
   return topKeys(titled, n);
 }
 
@@ -69,6 +73,8 @@ export function episodeSummary(ep, now) {
     burstCount: (ep.bursts || []).length,
     sites: (ep.sites || []).slice(0, 4),
     active: now - ep.lastT < ACTIVE_MS,
+    submittedT: ep.submittedT ?? null,
+    finished: isFinished(ep),
   };
 }
 
@@ -89,6 +95,7 @@ export function episodeDetail(ep, filed, now) {
  *   store: store.js's interface
  *   onNote(NoteItem) after a burst is filed into an episode and saved
  *   onChange() after anything visible changes (events, memory)
+ *   onMerge({ from, into }) after a look-back merge removed episode `from` into `into` and it was saved
  */
 export function createPipeline({
   LM,
@@ -97,6 +104,7 @@ export function createPipeline({
   isPaused = () => false,
   onNote = () => {},
   onChange = () => {},
+  onMerge = () => {},
   maxEvents = MAX_EVENTS,
   settleMs = SETTLE_MS,
   idleMs = IDLE_MS,
@@ -223,13 +231,23 @@ export function createPipeline({
 
   function settled(burst, i, bursts, pos, now) {
     if (now - burst.endT < settleMs) return false;
+    // A burst closed by leaving Chrome would still grow if the person came
+    // back to the same tab within leaveMs. The cut is final once a line has
+    // shown they did not (a sticking switch is known to stick settleMs after
+    // it), or, with no such line yet, once the leave is leaveMs old.
+    if (burst.endReason === 'left Chrome' && burst.leave) {
+      const { t, decidedT } = burst.leave;
+      if (decidedT != null ? now - decidedT < settleMs : now - t <= LEAVE_MS) return false;
+    }
     if (i < bursts.length - 1) {
       // The line that closed it is a kept line at or before the next burst's
       // start; the line right after it may be a dropped background load.
       const next = events[lastPos(burst, pos) + 1];
       return now - bursts[i + 1].startT >= settleMs && (!next || now - next.t >= settleMs);
     }
-    const lastT = events.length ? events[events.length - 1].t : -Infinity;
+    // Idle-state lines are not activity and belong to no burst: they do not hold the last burst open.
+    const last = events.findLast((e) => !isIdleLine(e));
+    const lastT = last ? last.t : -Infinity;
     return now - lastT >= idleMs;
   }
 
@@ -293,6 +311,8 @@ export function createPipeline({
       if (gen !== generation) return 'cleared';
       episodes = snapshot;
       two.assigned.delete(seq);
+      // A look-back merge re-points the merged episode's bursts before the task call, which can throw: undo that too.
+      for (const f of filed) if (f.ok) two.assigned.set(f.seq, f.episodeId);
       if (e instanceof ModelNotReady) return 'not-ready';
       console.warn('sidekick: filing a burst failed', e);
       record = { ok: false, episode: null, how: null, subject: null, note: '', error: `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 160)}` };
@@ -303,6 +323,9 @@ export function createPipeline({
     recordPairs(b.endT);
     const tabIds = [];
     for (const e of burst.events) if (e.tabId != null && (isActivity(e) || e.kind === 'page') && !tabIds.includes(e.tabId)) tabIds.push(e.tabId);
+    // The page the burst's last piece of activity was on: where this note happened.
+    let pageLine = null;
+    for (const e of burst.events) if (isActivity(e) && e.title && (!pageLine || (pos.get(e) ?? -1) > (pos.get(pageLine) ?? -1))) pageLine = e;
     const entry = {
       seq,
       firstId: burst.events[0].id,
@@ -318,18 +341,35 @@ export function createPipeline({
       how: record.ok ? record.how : null,
       subject: record.subject ?? null,
       note: record.note ?? '',
+      page: pageLine ? String(pageLine.title).slice(0, 200) : '',
       error: record.ok ? null : record.error || 'failed',
       calls: record.calls ?? 0,
       modelMs: record.modelMs ?? 0,
+      ...(record.ok && record.merged?.length ? { merged: record.merged } : {}), // look-back merges: [{ from, into, word, signal }]
     };
+    // A look-back merge: the stored bursts of the merged episode now belong to the one that absorbed it.
+    const repointed = [];
+    for (const m of entry.merged || []) {
+      for (const f of filed) {
+        if (f.episodeId !== m.from) continue;
+        f.episodeId = m.into;
+        if (!repointed.includes(f)) repointed.push(f);
+      }
+      if (meta.prevEpisode === m.from) meta.prevEpisode = m.into;
+    }
     meta.watermark = { id: lastEvent.id, t: lastEvent.t };
     meta.nextSeq = seq + 1;
     meta.prevEpisode = entry.ok ? entry.episodeId : null;
     filed.push(entry);
     for (const id of entry.activityIds) filedIds.add(id);
     if (!entry.ok) stats.failed++;
-    await store.saveBurst({ meta: serialMeta(), episodes, burst: entry });
+    await store.saveBurst({ meta: serialMeta(), episodes, burst: entry, ...(repointed.length ? { bursts: repointed } : {}) });
     if (gen !== generation) return 'cleared';
+    for (const m of entry.merged || []) {
+      try {
+        onMerge({ from: m.from, into: m.into });
+      } catch {}
+    }
     if (entry.ok) {
       try {
         onNote(noteItem(entry, episodes.find((x) => x.id === entry.episodeId)));
@@ -396,7 +436,7 @@ export function createPipeline({
     let episodeId = filed.findLast((b) => b.ok && (b.tabIds || []).includes(last.tabId))?.episodeId ?? null;
     if (episodeId == null && title) {
       const p = placeOf({ title, url: last.url });
-      const hits = p ? episodes.filter((ep) => (ep.places || {})[p.key]) : [];
+      const hits = p && !p.hub ? episodes.filter((ep) => (ep.places || {})[p.key]) : []; // a hub page names no task
       if (hits.length === 1) episodeId = hits[0].id;
     }
     const ep = episodes.find((x) => x.id === episodeId);
@@ -410,6 +450,8 @@ export function createPipeline({
     clear,
     nextBurst,
     front,
+    /** An episode's places that can identify it (not generic, not transit), by the place book in use now. */
+    joinPlaces: (ep) => two.book.joinPlaces(ep),
     stats,
     events: () => events,
     episodes: () => episodes,

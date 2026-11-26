@@ -208,18 +208,26 @@ test('a page read in the front tab is a place even without activity there; one i
 
 // ---------- the sample's Gmail case ----------
 
-test('the sample’s Gmail case: the job email burst still joins the expense Gmail episode, by place, with the tab’s link agreeing', async () => {
+test('the sample’s Gmail case: both Gmail bursts are on mail pages only and go to the standing Email episode', async () => {
   const cut = cutBursts(SAMPLE_EVENTS, { cut: 'groups' });
   const run = newRun({ source: 'sample', cut, settings: {}, modelStatus: 'available', chromeMajor: 158 });
   await runAll({ LM: createFakeLanguageModel({ delayMs: 0 }), run, bursts: cut.bursts, nums: tabNumbers(SAMPLE_EVENTS), events: SAMPLE_EVENTS });
   const gmailJob = run.bursts.find((b) => cut.bursts[b.index].events.some((e) => /Application received/.test(e.text)));
+  const gmailExpense = run.bursts.find((b) => cut.bursts[b.index].events.some((e) => /uber receipt/.test(e.text)));
   const tasks = new Set(cut.bursts[gmailJob.index].events.map((e) => SAMPLE_TASK_OF[e.id]).filter(Boolean));
   assert.deepEqual([...tasks], ['job']);
+  // Before transit pages, the job email joined the expense episode by the receipt
+  // page's title. Now the click on "Inbox" passes nothing on (a transit page), and
+  // the burst has only mail pages: it goes to the standing episode, as does the
+  // expense task's receipt search (look-ahead could give that one back; not done).
+  for (const b of [gmailJob, gmailExpense]) {
+    assert.equal(b.how, 'standing');
+    assert.deepEqual(b.linkFrom, []);
+  }
+  assert.equal(gmailJob.episode, gmailExpense.episode);
   const ep = run.episodes.find((e) => e.id === gmailJob.episode);
-  const epTasks = new Set(ep.bursts.flatMap((i) => cut.bursts[i].events.map((e) => SAMPLE_TASK_OF[e.id]).filter(Boolean)));
-  // The first click ("Inbox") was made on the receipt page the expense task used,
-  // and the tab carried the expense episode: both point the wrong way.
-  assert.equal(gmailJob.how, 'place');
-  assert.equal(gmailJob.linkAgreed, true);
-  assert.ok(epTasks.has('expense'));
+  assert.equal(ep.standing, 'mail');
+  assert.equal(ep.title, 'Email');
+  // No other episode holds a mail page as a place that joins.
+  for (const other of run.episodes.filter((e) => e !== ep)) assert.ok(Object.keys(other.places).every((p) => !/Gmail$/.test(p)), other.title);
 });

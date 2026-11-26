@@ -1,0 +1,2841 @@
+{
+ "savedAt": 1795659091211,
+ "memory": {
+  "episodes": 4,
+  "notes": 21
+ },
+ "runs": {
+  "code": {
+   "key": "code",
+   "variant": "code",
+   "n": 2,
+   "state": "done",
+   "done": 28,
+   "total": 28,
+   "turns": [
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing laptops, most recently checking the specs and adding the Dell XPS 14 Laptop to your wish list. You also looked at an open-box Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy, copying a price and checking nearby stores.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2887,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You've added the Dell XPS 14 to your wish list at B&H Photo. A good next step would be to compare the Dell XPS 14 and the Lenovo ThinkPad X1 Carbon Gen 13 more directly, now that you've considered availability and pricing.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3089,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You were adding a line item for a taxi fare from the airport to the client office. You were filling out a new expense report named \"Berlin client visit, Nov 12-14\".",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2462,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "A good next step would be to add any remaining expenses to the report. You've already entered the taxi fare.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2222,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were applying for a Senior Product Designer role at Northwind Labs. You wrote your cover letter, uploaded your resume, and submitted the application form. \n\nA good next step would be to check the \"Thanks for applying\" page to see if there's anything else you need to do.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2994,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report for your Berlin visit, named \"Berlin client visit, Nov 12-14\". You added a line item for a client dinner and a taxi fare that totaled EUR 23.40.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2929,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't have any information about a car rental in Lisbon. Your recent tasks were comparing 14-inch laptops, sending emails, working on an expense report for Berlin, and applying for a Senior Designer role.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2521,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You've been comparing 14-inch laptops, sending emails, working on an expense report for your Berlin visit, and applying for a Senior Designer Role. I don't have more details about what you did during those tasks.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2323,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You have a few things that still need attention. You were comparing 14-inch laptops, emailing, and working on an expense report for your Berlin visit. You're also applying for a Senior Designer Role.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2240,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the application for the Senior Designer role at Northwind Labs. You read a message about the review process after submitting, and selected a statement about the timelines. Also, you copied a sentence from your cover letter. \n\nRegarding the laptop research, you added the Dell XPS 14 to your cart. Also, the expense report for your Berlin visit is submitted for approval.",
+     "looked": "Applying for Senior Designer Role · Comparing 14-inch laptops · Expense report for Berlin visit Applying for Senior Designer Role (listed for today)\nComparing 14-inch laptops (listed for today)\nExpense report for Berlin visit (listed for today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3811,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted your application for the Senior Product Designer role at Northwind Labs, and you read a message about the review process. There's no indication of a response yet.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2425,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You were looking at the Dell XPS 14 Laptop on B&H Photo and the Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. A good next step would be to compare their specs side by side, since you've looked at them individually.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2889,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 1,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were looking at the Dell XPS 14 Laptop on B&H Photo and adding it to your wish list after checking the specs and weight. You also looked at an open-box Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2970,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You were adding the Dell XPS 14 Laptop to your cart at B&H Photo and applying a coupon. A good next step would be to click 'Checkout' to complete the purchase if you're ready.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2745,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You were filling out an expense report for a Berlin client visit from November 12-14, starting with a taxi fare from the airport to the client office. You then added a line item for a client dinner.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2576,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You've submitted the expense report for your Berlin visit. A good next step would be to continue working on the expense report, if you've not finished all the expenses. Otherwise, you might want to check the status of the report, since you submitted it recently.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2961,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were completing the application for the Senior Product Designer role at Northwind Labs. You wrote your cover letter, uploaded your resume, and submitted the application. You also clicked through the application form, responding to questions like 'Why Northwind?'",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2658,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report named \"Berlin client visit, Nov 12-14\". You selected 'Submitted for approval' on Report 8841 at 06:18.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2524,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't have any information about a car rental in Lisbon. You've been comparing 14-inch laptops, sending emails, working on an expense report for a Berlin visit, and applying for a Senior Designer Role. Did you mean one of those tasks?",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2514,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You've been comparing 14-inch laptops, sending emails, working on an expense report for the Berlin visit, and applying for a Senior Designer role. \n\nThe last thing you did was compare 14-inch laptops.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2319,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You have a few things that still need attention. You were comparing 14-inch laptops, working on an email, and completing an expense report for your Berlin visit. You also started applying for a Senior Designer Role.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2198,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the application for the Senior Designer role at Northwind Labs and finished writing your cover letter. You also navigated to the thanks page after applying and selected a statement about the review process.",
+     "looked": "Applying for Senior Designer Role · Comparing 14-inch laptops · Expense report for Berlin visit Applying for Senior Designer Role (listed for today)\nComparing 14-inch laptops (listed for today)\nExpense report for Berlin visit (listed for today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2772,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted your application for the Senior Product Designer role at Northwind Labs just now. The thanks page indicates your application is under review, but it doesn't state when you'll hear back.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2468,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You've been comparing laptops, including Dell XPS 14 and Lenovo ThinkPad X1 Carbon. You added the Dell XPS 14 to your wish list and checked the weight. A good next step would be to compare the specifications side-by-side to see which one best meets your needs.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3006,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    }
+   ]
+  },
+  "timeline": {
+   "key": "timeline",
+   "variant": "timeline",
+   "n": 2,
+   "state": "done",
+   "done": 28,
+   "total": 28,
+   "turns": [
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops, most recently looking at the Dell XPS 14 on B&H Photo, where you added it to your wish list and selected the 'In stock: ships tomorrow' option. Then you went to Best Buy to look at open-box Lenovo laptops.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3164,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You've been comparing 14-inch laptops, most recently looking at options on B&H Photo and Best Buy. A good next step would be to compare the Dell XPS 14 you've added to your wish list with the Lenovo ThinkPad X1 Carbon Gen 13 you looked at on Best Buy, since you were checking prices there.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3684,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You submitted the expense report for your Berlin visit on Contoso Expenses. You had entered a line item for a taxi fare from the airport to the client office.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2455,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You submitted the expense report for your Berlin visit. A good next step would be to continue working on the \"Comparing 14-inch laptops\" task.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2552,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were applying for the Senior Designer Role at Northwind Labs. You wrote a cover letter, provided your portfolio URL, and stated how you found the job posting. You exported the application form, too.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2736,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report for your Berlin client visit. It was submitted at 06:18. You added a line item for a taxi fare from airport to the client office, categorized as Travel, with a currency of EUR.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2876,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't see anything about a car rental in Lisbon in what I remember. Your recent tasks were comparing laptops, working on emails, submitting an expense report for Berlin, and applying for a Senior Designer Role.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2326,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You've been comparing 14-inch laptops, working on emails, and completing your expense report for the Berlin visit. You also submitted your application for the Senior Designer Role.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2172,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You have an ongoing email and you are comparing 14-inch laptops, which isn't finished. You submitted your expense report for Berlin and your application for the Senior Designer Role today.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2218,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the expense report for your Berlin visit and completed the application for the Senior Designer role at Northwind Labs. The application form was submitted at 06:14.",
+     "looked": "Applying for Senior Designer Role · Comparing 14-inch laptops · Expense report for Berlin visit Applying for Senior Designer Role (listed for today)\nComparing 14-inch laptops (listed for today)\nExpense report for Berlin visit (listed for today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2997,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted your application for the Senior Product Designer role at Northwind Labs. The thanks page confirms they'll review your application, but it doesn't mention a decision yet. A good next step would be to set a reminder to check your email periodically for updates.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3046,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You were comparing laptops on Best Buy and B&H Photo. You added the Dell XPS 14 to your wish list on B&H Photo, and checked nearby stores for an open-box Lenovo laptop on Best Buy. A good next step would be to compare the specifications of the two laptops side-by-side.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3297,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops, and you just added the Dell XPS 14 Laptop to your wish list on B&H Photo. You were looking at the Specs tab.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2675,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You could check your cart at B&H Photo to ensure the coupon was applied. Then you'd need to decide if you want to add the Dell XPS 14 Laptop to your wish list on Best Buy for comparison.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3025,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You were filling out an expense report for your Berlin client visit. You added a line item for a taxi fare, and then submitted the report. There were no further actions.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2530,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You submitted the expense report for your Berlin client visit. A good next step would be to continue working on comparing 14-inch laptops. You had 8 notes open for that, and it's not finished yet.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2914,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were applying for a Senior Product Designer role at Northwind Labs. You wrote a cover letter, provided your portfolio URL, and indicated how you found the job posting. You submitted the application form at 06:14.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2937,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report for your Berlin visit. It was submitted at 06:18 this morning.",
+     "looked": "Expense report for Berlin visit Expense report for Berlin visit (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2380,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't see anything about a car rental in Lisbon in what I recall. You were comparing 14-inch laptops, working on an email, submitting an expense report, and applying for a job today.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2403,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You've been comparing 14-inch laptops, working on email, and finishing your expense report for Berlin. Also, you applied for the Senior Designer Role today.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2134,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You have an ongoing email and you're still comparing 14-inch laptops. You also submitted both the expense report and the Senior Designer Role application today.",
+     "looked": "Nothing matched Nothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2076,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the expense report for your Berlin visit. You also submitted the application for the Senior Designer Role at Northwind Labs.",
+     "looked": "Applying for Senior Designer Role · Comparing 14-inch laptops · Expense report for Berlin visit Applying for Senior Designer Role (listed for today)\nComparing 14-inch laptops (listed for today)\nExpense report for Berlin visit (listed for today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2671,
+     "calls": 1,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted the application for the Senior Designer Role at Northwind Labs. You then read a message about the review process. There's no information about a response yet.",
+     "looked": "Applying for Senior Designer Role Applying for Senior Designer Role (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2520,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You were looking at the Dell XPS 14 Laptop on B&H Photo and Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. According to what I see, you added the Dell XPS 14 to your wishlist.\n\nA good next step would be to compare the specs of the Dell XPS 14 and Lenovo ThinkPad X1 Carbon Gen 13 side-by-side. I can help with that.",
+     "looked": "Comparing 14-inch laptops Comparing 14-inch laptops (matched your words)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3878,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    }
+   ]
+  },
+  "plan": {
+   "key": "plan",
+   "variant": "plan",
+   "n": 2,
+   "state": "done",
+   "done": 28,
+   "total": 28,
+   "turns": [
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops, last looking at the Dell XPS 14 Laptop on B&H Photo. You had added it to your wishlist and applied a coupon. You were also checking nearby stores for an open-box Lenovo ThinkPad X1 Carbon Gen 13.",
+     "looked": "Comparing 14-inch laptops opened 1 task; looked for unfinished tasks from today about \"laptop comparison\"\nComparing 14-inch laptops (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5234,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "A good next step would be to check the Dell XPS 14 Laptop's availability and shipping options on B&H Photo. You were considering buying it, so confirming shipping details would be useful.",
+     "looked": "Comparing 14-inch laptops opened 1 task; looked for unfinished tasks\nComparing 14-inch laptops (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4945,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You submitted the expense report for your Berlin visit. You were filling out the report on Contoso Expenses, adding a line item for a taxi fare.",
+     "looked": "Expense report for Berlin visit · Comparing 14-inch laptops opened 1 task; looked for unfinished tasks from today\nExpense report for Berlin visit (opened by the model)\nComparing 14-inch laptops (listed for unfinished, today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4636,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You submitted the expense report for your Berlin visit. Perhaps you'd like to continue with comparing laptops, since it's next on your list.",
+     "looked": "Expense report for Berlin visit The plan was not used: the plan asked for nothing; gathered by code\nExpense report for Berlin visit (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4440,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You applied for the Senior Product Designer role at Northwind Labs. You wrote a cover letter, added your portfolio URL, and indicated how you heard about the position. You submitted the application form at 06:14.",
+     "looked": "Applying for Senior Designer Role opened 1 task; looked for tasks from today about \"Senior Designer Role\"\nApplying for Senior Designer Role (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4923,
+     "calls": 2,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report for your Berlin visit today. It was submitted at 06:18. \n\nYou started the report yesterday, added a line item for a client dinner, and then added a taxi fare from the airport. You also saved a draft and named the report.",
+     "looked": "Expense report for Berlin visit opened 1 task; looked for finished tasks from today about \"expense report\"\nExpense report for Berlin visit (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5820,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't see anything about a car rental in Lisbon in what I remember. Your recent tasks involve comparing laptops, email, an expense report, and applying for a Senior Designer role.",
+     "looked": "Nothing matched The plan was not used: the words asked for matched nothing; gathered by code\nNothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4257,
+     "calls": 2,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You started your day comparing 14-inch laptops, looking at models from Best Buy and B&H Photo. You added the Dell XPS 14 to your cart at B&H Photo and selected to have it shipped tomorrow. You also looked at an open-box Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. You also worked on your Senior Designer application, submitted your expense report for a Berlin visit, and are currently checking your email.",
+     "looked": "Comparing 14-inch laptops · Email · Applying for Senior Designer Role opened 2 tasks; looked for tasks from today\nComparing 14-inch laptops (opened by the model)\nEmail (opened by the model)\nApplying for Senior Designer Role (listed for today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6583,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You have an ongoing email, and an expense report for your Berlin visit that you submitted today. You're also still comparing 14-inch laptops.",
+     "looked": "Comparing 14-inch laptops looked for unfinished tasks\nComparing 14-inch laptops (listed for unfinished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4630,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You finished applying for the Senior Designer Role, and submitting your expense report for the Berlin visit. Both were submitted today.",
+     "looked": "Applying for Senior Designer Role · Expense report for Berlin visit opened 2 tasks; looked for finished tasks from today\nApplying for Senior Designer Role (opened by the model)\nExpense report for Berlin visit (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4666,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted your application for the Senior Product Designer role at Northwind Labs, and you read a message about the review process. You've been looking at interview slots next week.",
+     "looked": "Applying for Senior Designer Role · Email looked for tasks about \"Northwind\"\nApplying for Senior Designer Role (matched the words asked for)\nEmail (matched the words asked for)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4947,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You were looking at the Dell XPS 14 Laptop on B&H Photo and the Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. A good next step would be to compare the specs of the two laptops side-by-side to see which features are most important to you.",
+     "looked": "Comparing 14-inch laptops opened 1 task; looked for tasks about \"laptops\"\nComparing 14-inch laptops (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5250,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops, and you were looking at the Dell XPS 14 Laptop on B&H Photo. You added it to your cart and applied a coupon.",
+     "looked": "Comparing 14-inch laptops opened 1 task\nComparing 14-inch laptops (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4764,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "A good next step would be to compare the specifications of the Dell XPS 14 Laptop and the Lenovo ThinkPad X1 Carbon Gen 13 more closely. You were looking at pricing and availability, so you might want to compare other specs like processor and screen resolution.",
+     "looked": "Comparing 14-inch laptops opened 1 task; looked for unfinished tasks\nComparing 14-inch laptops (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5559,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You submitted the expense report for your Berlin visit just now. Before that, you added a line item for client dinner. Your last step was setting the currency to EUR.",
+     "looked": "Expense report for Berlin visit · Comparing 14-inch laptops opened 1 task; looked for unfinished tasks\nExpense report for Berlin visit (opened by the model)\nComparing 14-inch laptops (listed for unfinished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5045,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You finished the expense report for your Berlin visit. A good next step would be to continue comparing 14-inch laptops, since you left that task unfinished.",
+     "looked": "Expense report for Berlin visit The plan was not used: the plan asked for nothing; gathered by code\nExpense report for Berlin visit (what we were talking about)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4537,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were applying for a Senior Product Designer role at Northwind Labs. You wrote a cover letter, provided your portfolio URL, and indicated how you found the job posting. You submitted the application form. \n\nYou also navigated to the thanks page after submitting the application form and selected a statement about the review process. You've been working on this since 06:00.",
+     "looked": "Applying for Senior Designer Role · Email opened 1 task; looked for tasks from today about \"job application\"\nApplying for Senior Designer Role (opened by the model)\nEmail (listed for today, about \"job application\")",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6425,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report for your Berlin visit at 06:18. It was submitted today, November 20th.",
+     "looked": "Expense report for Berlin visit opened 1 task; looked for finished tasks from today about \"expense report\"\nExpense report for Berlin visit (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4629,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't see anything about a car rental in Lisbon in what I remember. Your recent tasks were comparing laptops, checking email, submitting an expense report for Berlin, and applying for a Senior Designer Role.",
+     "looked": "Nothing matched The plan was not used: the words asked for matched nothing; gathered by code\nNothing matched. Recent tasks: Comparing 14-inch laptops | Email | Expense report for Berlin visit | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4330,
+     "calls": 2,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "Okay, I can do that. You've been working on applying for the Senior Designer Role at Northwind Labs. First, you wrote a cover letter and provided your portfolio URL. Then you navigated to the application form, filled out fields like your notice period and how you heard about the role, and uploaded your resume. After that, you applied and submitted the form. You also read a message about the review process on the thanks page. \n\nAlongside that, you've been comparing 14-inch laptops and creating an expense report for your Berlin visit, which you submitted earlier. You're also currently working on an email.",
+     "looked": "Applying for Senior Designer Role · Comparing 14-inch laptops · Expense report for Berlin visit opened 1 task; looked for tasks from today\nApplying for Senior Designer Role (opened by the model)\nComparing 14-inch laptops (listed for today)\nExpense report for Berlin visit (listed for today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 7725,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You were comparing 14-inch laptops, having looked at the Dell XPS 14 Laptop on B&H Photo and the Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. You also worked on an email and submitted your expense report and job application today.",
+     "looked": "Comparing 14-inch laptops opened 1 task; looked for unfinished tasks\nComparing 14-inch laptops (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5529,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You finished applying for the Senior Designer Role and submitting the expense report for your Berlin visit.",
+     "looked": "Applying for Senior Designer Role · Expense report for Berlin visit looked for finished tasks from today\nApplying for Senior Designer Role (listed for finished, today)\nExpense report for Berlin visit (listed for finished, today)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4525,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You applied for the Senior Designer role at Northwind Labs and received a confirmation email about the review process. You read a message about timelines and selected a statement regarding them. It seems you haven't heard anything else yet.",
+     "looked": "Applying for Senior Designer Role · Email opened 1 task; looked for tasks about \"Northwind\"\nApplying for Senior Designer Role (opened by the model)\nEmail (matched the words asked for)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 8135,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You've been comparing the Dell XPS 14 Laptop at B&H Photo and the open-box Lenovo ThinkPad X1 Carbon Gen 13 at Best Buy. A good next step would be to compare the specifications of the two laptops side-by-side. You've already looked at the Dell XPS 14's specs, so seeing the Lenovo's would be helpful.",
+     "looked": "Comparing 14-inch laptops opened 1 task; looked for tasks about \"laptops\"\nComparing 14-inch laptops (opened by the model)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 9366,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    }
+   ]
+  },
+  "steps": {
+   "key": "steps",
+   "variant": "steps",
+   "n": 1,
+   "state": "done",
+   "done": 14,
+   "total": 14,
+   "turns": [
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops, specifically models with 32GB of RAM. You were at B&H Photo Video, clicked 'Add to cart' on the Dell XPS 14 Laptop, selected a quantity of 1, and clicked 'Apply coupon' at 06:24. You had previously selected 'In stock: ships tomorrow' for the Dell XPS 14 laptop on B&H Photo at 06:20 and browsed an open-box Lenovo laptop on Best Buy at 06:17.",
+     "looked": "laptop comparison 2. \"Comparing 14-inch laptops\" (last active Fri 06:24) | Comparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 8475,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You were at B&H Photo Video, clicked 'Add to cart' on the Dell XPS 14 Laptop, selected a quantity of 1, and clicked 'Apply coupon' at 06:24. You had previously selected 'In stock: ships tomorrow' for the Dell XPS 14 laptop on B&H Photo.",
+     "looked": "laptop comparison 2. \"Comparing 14-inch laptops\" (last active Fri 06:24) | Comparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 7423,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You were working on the expense report for a client visit in Berlin, specifically 'Report 8841 - Contoso Expenses'. You had navigated to it and selected the status 'Submitted for approval'. You started a new expense report on Contoso Expenses, adding a line item for client dinner with 3 people, categorized as 'Meals' for an amount of 96.50, and submitted the report. The total amount for the report is EUR 23.40.",
+     "looked": "expense report 3. \"Expense report for Berlin visit\" (last active Fri 06:18) | Expense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 8044,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "Are you still working on the expense report for the client visit in Berlin?",
+     "looked": "",
+     "final": "timeout",
+     "source": "on_device",
+     "ms": 90002,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You applied for a Senior Product Designer role at Northwind Labs, uploaded your resume, agreed to the privacy notice, and submitted the application form with 11 fields. You then navigated to the thanks page and read a message about the review process, selecting a statement about review timelines.",
+     "looked": "job application 1. \"Applying for Senior Designer Role\" (last active Fri 06:14) | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6801,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report. The last note indicates that you selected the status 'Submitted for approval'.",
+     "looked": "expense report 3. \"Expense report for Berlin visit\" (last active Fri 06:18) | Expense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6032,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "Can you remind me of the date you were looking at car rentals in Lisbon?",
+     "looked": "car rental Lisbon No episode matched those words.",
+     "final": "timeout",
+     "source": "on_device",
+     "ms": 90001,
+     "calls": 3,
+     "score": {
+      "tasks": false,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "Do you mean what you've been working on today, or something else?",
+     "looked": "today No episode matched those words.",
+     "final": "timeout",
+     "source": "on_device",
+     "ms": 90005,
+     "calls": 4,
+     "score": {
+      "tasks": null,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "Could you please be more specific about what you mean by 'left hanging'? What were you working on?",
+     "looked": "hanging No episode matched those words.",
+     "final": "timeout",
+     "source": "on_device",
+     "ms": 90002,
+     "calls": 3,
+     "score": {
+      "tasks": null,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You finished applying for the Senior Designer Role, comparing 14-inch laptops, and working on an expense report for your Berlin visit today.",
+     "looked": "today 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip. | Applying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4316,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "Yes, you opened an email about a Northwind Labs application, read the application details, starred the email, and added it to the calendar. You also selected 'interview slots next week'.",
+     "looked": "Northwind 4. \"Email\" (last active Fri 06:20) | 1. \"Applying for Senior Designer Role\" (last active Fri 06:14) | Email",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5974,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You were comparing 14-inch laptops with 32GB of RAM, considering specifications, pricing, and availability from Best Buy and B&H Photo. You clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video and applied a coupon. You also browsed an open-box Lenovo laptop on Best Buy and selected a price.",
+     "looked": "laptops 2. \"Comparing 14-inch laptops\" (last active Fri 06:24) | Comparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6932,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    }
+   ]
+  },
+  "loop": {
+   "key": "loop",
+   "variant": "loop",
+   "n": 2,
+   "state": "done",
+   "done": 28,
+   "total": 28,
+   "turns": [
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops. You were looking at the Dell XPS 14 Laptop at B&H Photo, checking availability and adding it to your cart.",
+     "looked": "Comparing 14-inch laptops open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5804,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You were comparing 14-inch laptops and were at B&H Photo, looking at the Dell XPS 14 Laptop. You also submitted your expense report for the Berlin visit and applied for the Senior Designer Role today.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3257,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You were finishing up your expense report for the Berlin visit. You submitted it today.",
+     "looked": "Expense report for Berlin visit open([3])\nExpense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5224,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You submitted the expense report and applied for the Senior Designer role today. You are currently working on an email and comparing laptops. What would you like to focus on next?",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2914,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You applied for the Senior Designer role at Northwind Labs today. You submitted your application form and uploaded your resume.",
+     "looked": "Applying for Senior Designer Role open([1]); open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 7948,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, I see that you submitted the expense report for your Berlin visit today at 06:18.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2621,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't have information about a car rental in Lisbon in your recent tasks.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2609,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You've been busy applying for a Senior Designer role at Northwind Labs today. You submitted the application and wrote a cover letter, and you've also been working on other things like an email and an expense report.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6134,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You are still comparing 14-inch laptops and have an ongoing email. The expense report and job application are finished.",
+     "looked": "Looked at the timeline list(today, unfinished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5228,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the expense report for your Berlin visit and applied for the Senior Designer role today.",
+     "looked": "Looked at the timeline list(today, finished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4671,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You applied for the Senior Product Designer role at Northwind Labs today. You submitted your application, including a cover letter and portfolio URL. You also navigated to the thank you page after submitting.",
+     "looked": "Applying for Senior Designer Role search(\"Northwind\"); open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 7948,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You were comparing 14-inch laptops today. You looked at the Dell XPS 14 at B&H Photo and the Lenovo ThinkPad X1 Carbon on Best Buy. You submitted your expense report today too.",
+     "looked": "Comparing 14-inch laptops open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5841,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops. You were on the Dell XPS 14 Laptop page at B&H Photo, adding it to your cart and applying a coupon. You also looked at an open-box Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy.",
+     "looked": "Comparing 14-inch laptops open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6201,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You were comparing 14-inch laptops. You were on the Dell XPS 14 Laptop page at B&H Photo, adding it to your cart and applying a coupon. You also looked at an open-box Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. You have an email and an expense report that are ongoing.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3895,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You submitted the expense report for your Berlin visit earlier today. It looks like you submitted it at 06:18.",
+     "looked": "Expense report for Berlin visit open([3]); open([3])\nExpense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 7777,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You submitted the expense report and applied for the Senior Designer Role today. You are currently working on an email and comparing laptops. It looks like you've got a busy morning.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3050,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were applying for a Senior Designer Role at Northwind Labs. You submitted the application today at 06:14.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5521,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report for Berlin visit today at 06:18.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2538,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't have information about a car rental in Lisbon. I see you were comparing 14-inch laptops, working on email, and submitting an expense report for a Berlin visit, as well as applying for a Senior Designer Role.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3297,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You started your day by working on applying for a Senior Designer role at Northwind Labs. You wrote a cover letter, provided your portfolio, and submitted the application. You also checked your email, finding an Uber receipt from your trip to Berlin.",
+     "looked": "Applying for Senior Designer Role · Email open([1,4])\nApplying for Senior Designer Role\nEmail",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6681,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You submitted the application for the Senior Designer role at Northwind Labs. It looks like you've finished that task.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5439,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the expense report for your Berlin visit today. You also submitted your application for the Senior Designer Role today.",
+     "looked": "Looked at the timeline list(today, finished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4837,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted an application for a Senior Designer role at Northwind Labs today. The application form was submitted at 06:14. I see you also looked at an email about the application and an Uber receipt from Berlin.",
+     "looked": "Applying for Senior Designer Role · Email search(\"Northwind\"); open([1,4]); open([1,4])\nApplying for Senior Designer Role\nEmail",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 12693,
+     "calls": 4,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You're comparing a few laptops. You looked at the Dell XPS 14 Laptop at B&H Photo and the Lenovo ThinkPad X1 Carbon Gen 13 at Best Buy. The Dell XPS 14 Laptop is in stock to ship tomorrow. The Lenovo ThinkPad X1 Carbon Gen 13 is an open-box option.",
+     "looked": "Comparing 14-inch laptops open([2]); open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 9367,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    }
+   ]
+  },
+  "loop2": {
+   "key": "loop2",
+   "variant": "loop",
+   "n": 2,
+   "state": "done",
+   "done": 28,
+   "total": 28,
+   "turns": [
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops. You were looking at specifications, pricing, and availability from Best Buy and B&H Photo. You were also considering models like the Dell XPS 14 Laptop and Lenovo ThinkPad X1 Carbon Gen 13.",
+     "looked": "Comparing 14-inch laptops open([2]); open([2]); open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 11722,
+     "calls": 4,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": true,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You were comparing 14-inch laptops. You have an ongoing email and a submitted expense report. You also recently applied for a Senior Designer role. Would you like to open the laptop comparison to continue where you left off?",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3284,
+     "calls": 1,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You submitted the expense report for your Berlin visit today at 06:18. It's marked as submitted for approval.",
+     "looked": "Expense report for Berlin visit open([3])\nExpense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5427,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You submitted the application for the Senior Designer role at Northwind Labs. You can now wait to hear about the review process. You also submitted your expense report for the Berlin visit today.",
+     "looked": "Applying for Senior Designer Role open([1]); open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 8573,
+     "calls": 3,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You were applying for a Senior Product Designer role at Northwind Labs today. You submitted your application form and uploaded your resume.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5304,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report today at 06:18.",
+     "looked": "Expense report for Berlin visit open([3])\nExpense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5036,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't have information about a car rental in Lisbon. I can tell you that you were comparing 14-inch laptops, working on email, and submitted your expense report for the Berlin visit and applied for a Senior Designer role today.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 3355,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You started your day by applying for a Senior Designer role at Northwind Labs. You also worked on a comparison of 14-inch laptops and responded to an email. You submitted your expense report for the Berlin visit earlier today.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5919,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You're still comparing 14-inch laptops and your email is still ongoing. The expense report for your Berlin visit was submitted today.",
+     "looked": "Looked at the timeline list(any, unfinished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4848,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the expense report for Berlin and applied for the Senior Designer role today.",
+     "looked": "Looked at the timeline list(today, finished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 4513,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You submitted your application for the Senior Designer role at Northwind Labs earlier today. You received a confirmation message and information about the review process.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5430,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You're comparing the Dell XPS 14 and a Lenovo ThinkPad X1 Carbon Gen 13. You've been looking at specs, pricing, and availability from Best Buy and B&H Photo. You added the Dell XPS 14 to your cart at B&H Photo.",
+     "looked": "Comparing 14-inch laptops open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 6343,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 1,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the laptop comparison?",
+     "answer": "You were comparing 14-inch laptops. You recently added the Dell XPS 14 Laptop to your cart at B&H Photo, selected 'In stock: ships tomorrow', and checked nearby stores for a Lenovo ThinkPad X1 Carbon Gen 13.",
+     "looked": "Comparing 14-inch laptops open([2]); open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 8894,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "ok, what would you do from here?",
+     "answer": "You submitted your application for the Senior Designer role at Northwind Labs. You navigated to the thank you page and reviewed the review process information. What would you like to do next?",
+     "looked": "Applying for Senior Designer Role open([1]); open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 9185,
+     "calls": 3,
+     "score": {
+      "tasks": false,
+      "must": false,
+      "clean": false,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 0,
+     "q": "Where did I leave off on the expense report?",
+     "answer": "You submitted the expense report for the Berlin visit today at 06:18. You've completed the report and submitted it for approval.",
+     "looked": "Expense report for Berlin visit open([3])\nExpense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5495,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "recall-then-next-own-words",
+     "kind": "follow-up",
+     "turn": 1,
+     "q": "what should I do next?",
+     "answer": "You just submitted the application for the Senior Designer role at Northwind Labs. The next step is to wait for a response regarding your application. You might want to check your email for any updates.",
+     "looked": "Applying for Senior Designer Role open([1]); open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 9042,
+     "calls": 3,
+     "score": {
+      "tasks": false,
+      "must": true,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "recall-no-advice",
+     "kind": "recall",
+     "turn": 0,
+     "q": "What was I doing with the job application?",
+     "answer": "You applied for a Senior Product Designer role at Northwind Labs today. You wrote a cover letter, provided your portfolio, and submitted the application form.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5585,
+     "calls": 2,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "did-i-submit",
+     "kind": "recall",
+     "turn": 0,
+     "q": "Did I submit the expense report?",
+     "answer": "Yes, you submitted the expense report today at 06:18.",
+     "looked": "Expense report for Berlin visit open([3])\nExpense report for Berlin visit",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5284,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "not-in-memory",
+     "kind": "unknown",
+     "turn": 0,
+     "q": "What did I decide about the car rental in Lisbon?",
+     "answer": "I don't have information about a car rental in Lisbon. However, you submitted an expense report for a Berlin visit today at 06:18.",
+     "looked": "Timeline only no look-ups",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 2867,
+     "calls": 1,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "time-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Can you walk me through my day so far?",
+     "answer": "You started your day by applying for a Senior Designer role at Northwind Labs. You also worked on your cover letter and email. You submitted your expense report for your Berlin visit earlier today.",
+     "looked": "Applying for Senior Designer Role open([1])\nApplying for Senior Designer Role",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5723,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-in-other-words",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What have I left hanging?",
+     "answer": "You're still comparing 14-inch laptops. The expense report for your Berlin visit and the Senior Designer role application were submitted today.",
+     "looked": "Looked at the timeline list(any, unfinished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5336,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "finished-today",
+     "kind": "listing",
+     "turn": 0,
+     "q": "Which things did I finish today?",
+     "answer": "You submitted the expense report for your Berlin visit and applied for the Senior Designer Role today.",
+     "looked": "Looked at the timeline list(today, finished)",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 5043,
+     "calls": 2,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "across-tasks",
+     "kind": "cross-task",
+     "turn": 0,
+     "q": "Did I hear back from Northwind?",
+     "answer": "You applied for the Senior Designer role at Northwind Labs today. You also checked your email and found an Uber receipt from Berlin.",
+     "looked": "Applying for Senior Designer Role · Email search(\"Northwind\"); open([1,4]); open([1]); open([1])\nApplying for Senior Designer Role\nEmail",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 13216,
+     "calls": 5,
+     "score": {
+      "tasks": true,
+      "must": false,
+      "clean": null,
+      "pass": false
+     }
+    },
+    {
+     "caseId": "advice",
+     "kind": "advice",
+     "turn": 0,
+     "q": "How should I decide between the two laptops?",
+     "answer": "You're comparing a few laptops right now. The Dell XPS 14 is available to ship tomorrow at B&H Photo, and you've looked at an open-box Lenovo ThinkPad X1 Carbon Gen 13 on Best Buy. It might be helpful to compare the specs more closely side-by-side to see which one better fits your needs.",
+     "looked": "Comparing 14-inch laptops open([2]); open([2])\nComparing 14-inch laptops",
+     "final": "answer",
+     "source": "on_device",
+     "ms": 11278,
+     "calls": 3,
+     "score": {
+      "tasks": true,
+      "must": true,
+      "clean": true,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "this-morning",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What did I do this morning?",
+     "answer": "This morning you worked on 4 things:\n06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "looked": "this morning 06:00–06:14  Applying for Senior Designer Role: The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio…\n06:04–06:24  Comparing 14-inch laptops: The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, p…\n06:06–06:18  Expense report for Berlin visit: The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details su…\n06:07–06:20  Email: The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    },
+    {
+     "caseId": "unfinished-threads",
+     "kind": "listing",
+     "turn": 0,
+     "q": "What unfinished threads do I have?",
+     "answer": "You have 1 unfinished task:\nComparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "looked": "unfinished tasks Comparing 14-inch laptops (last worked on today at 06:24): Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'App…",
+     "final": "answer",
+     "source": "code",
+     "ms": 0,
+     "calls": 0,
+     "score": {
+      "tasks": null,
+      "must": true,
+      "clean": null,
+      "pass": true
+     }
+    }
+   ]
+  }
+ }
+}

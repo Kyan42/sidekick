@@ -1,0 +1,1041 @@
+{
+  "experiment": "research-cloud",
+  "startedAt": "2026-11-24T21:38:14.793Z",
+  "finishedAt": "2026-11-24T21:41:36.758Z",
+  "status": "done",
+  "model": "gemini-3.5-flash-lite",
+  "opts": {
+    "repeats": 3,
+    "search": false
+  },
+  "sentFrom": 0,
+  "rows": [
+    {
+      "subject": "Rhodes Scholarship",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Rhodes Scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Rhodes Scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": null,
+      "summary": null,
+      "items": null,
+      "deadline": null,
+      "caveats": null,
+      "ms": 3531,
+      "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-3.5-flash-lite:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+      "status": 500,
+      "grounding": null,
+      "raw": null
+    },
+    {
+      "subject": "Rhodes Scholarship",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Rhodes Scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Rhodes Scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": null,
+      "summary": null,
+      "items": null,
+      "deadline": null,
+      "caveats": null,
+      "ms": 4753,
+      "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-3.5-flash-lite:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+      "status": 500,
+      "grounding": null,
+      "raw": null
+    },
+    {
+      "subject": "Rhodes Scholarship",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Rhodes Scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Rhodes Scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "The Rhodes Scholarship requires specific academic, personal, and reference documents, and eligibility depends on age, citizenship, and academic standing.",
+      "items": [
+        {
+          "name": "Academic Transcripts",
+          "detail": "Provide complete official transcripts of your undergraduate and any postgraduate study."
+        },
+        {
+          "name": "Curriculum Vitae",
+          "detail": "Submit a concise CV detailing academic, leadership, extracurricular, and service achievements."
+        },
+        {
+          "name": "Personal Statement",
+          "detail": "Write a 1,000-word essay explaining your character, academic interests, and plans for the future."
+        },
+        {
+          "name": "Letters of Recommendation",
+          "detail": "Secure at least five referees, with a minimum of four addressing academic qualifications and character."
+        },
+        {
+          "name": "Proof of Citizenship",
+          "detail": "Provide valid documentation proving you meet the citizenship or residency requirements of your constituency."
+        },
+        {
+          "name": "Photograph",
+          "detail": "Upload a recent headshot photograph as specified in the application portal guidelines."
+        }
+      ],
+      "deadline": "",
+      "caveats": "Deadlines vary significantly depending on your country or constituency, typically falling between July and October each year, so you must check the official Rhodes Trust website for exact dates.",
+      "ms": 1977,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Fulbright U.S. Student Program",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Fulbright U.S. Student Program, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Fulbright U.S. Student Program, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": null,
+      "summary": null,
+      "items": null,
+      "deadline": null,
+      "caveats": null,
+      "ms": 3532,
+      "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-3.5-flash-lite:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+      "status": 500,
+      "grounding": null,
+      "raw": null
+    },
+    {
+      "subject": "Fulbright U.S. Student Program",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Fulbright U.S. Student Program, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Fulbright U.S. Student Program, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "The Fulbright U.S. Student Program provides grants for individually designed study/research projects or English Teaching Assistantships abroad.",
+      "items": [
+        {
+          "name": "Online Application",
+          "detail": "Submit the official Fulbright online application through the Embark portal by the national deadline."
+        },
+        {
+          "name": "Transcripts",
+          "detail": "Upload official or unofficial transcripts from all undergraduate and graduate institutions attended."
+        },
+        {
+          "name": "Letters of Recommendation",
+          "detail": "Provide three letters of recommendation submitted directly through the application portal."
+        },
+        {
+          "name": "Essays",
+          "detail": "Write and submit both a Statement of Grant Purpose and a Personal Essay detailing your background and goals."
+        },
+        {
+          "name": "Foreign Language Evaluation",
+          "detail": "Include a Foreign Language Evaluation form if required by the host country and program type."
+        },
+        {
+          "name": "Affiliation Letter",
+          "detail": "Provide a letter of affiliation from a host institution or host country contact for study/research applicants."
+        },
+        {
+          "name": "U.S. Citizenship",
+          "detail": "Verify that you are a U.S. citizen at the time of application."
+        },
+        {
+          "name": "Degree Requirement",
+          "detail": "Confirm you hold a bachelor's degree or the equivalent before the start of the grant."
+        }
+      ],
+      "deadline": "October 8, 2024",
+      "caveats": "Dates change each year and should be checked on the official site, and campus deadlines are usually earlier than the national deadline.",
+      "ms": 1992,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Fulbright U.S. Student Program",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Fulbright U.S. Student Program, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Fulbright U.S. Student Program, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "The Fulbright U.S. Student Program provides grants for individually designed study/research projects or English Teaching Assistantships abroad for U.S. citizens holding a bachelor's degree.",
+      "items": [
+        {
+          "name": "Online Application",
+          "detail": "Submit the official Fulbright online application by the national deadline."
+        },
+        {
+          "name": "Statement of Grant Purpose",
+          "detail": "Provide a clear and detailed plan of what you intend to do during the grant period."
+        },
+        {
+          "name": "Personal Statement",
+          "detail": "Write an essay detailing your background, motivations, and journey leading up to the application."
+        },
+        {
+          "name": "Foreign Language Evaluation",
+          "detail": "Include language proficiency reports if required by the host country you are applying to."
+        },
+        {
+          "name": "Letters of Recommendation",
+          "detail": "Submit three references who can evaluate your academic or professional readiness."
+        },
+        {
+          "name": "Transcripts",
+          "detail": "Provide official academic transcripts from all undergraduate and graduate institutions attended."
+        },
+        {
+          "name": "Host Institution Affiliation Letter",
+          "detail": "For study or research applicants, provide a letter of affiliation from the proposed host institution if required."
+        }
+      ],
+      "deadline": "October",
+      "caveats": "Dates change each year and should be checked on the official site.",
+      "ms": 2088,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Erasmus Mundus Joint Masters scholarship",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Erasmus Mundus Joint Masters scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Erasmus Mundus Joint Masters scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "The Erasmus Mundus Joint Masters scholarship requires specific academic and personal documents from eligible students worldwide who hold a first-degree qualification.",
+      "items": [
+        {
+          "name": "Bachelor degree certificate",
+          "detail": "You must provide proof of completing your first higher education degree."
+        },
+        {
+          "name": "Academic transcripts",
+          "detail": "Official records of your university grades and courses must be submitted."
+        },
+        {
+          "name": "Proof of nationality",
+          "detail": "A copy of your passport or a government-issued ID card is required."
+        },
+        {
+          "name": "Curriculum Vitae",
+          "detail": "An up-to-date CV, preferably in the Europass format, detailing your background."
+        },
+        {
+          "name": "Motivation letter",
+          "detail": "A statement explaining your academic interests and reasons for applying to the specific course."
+        },
+        {
+          "name": "Recommendation letters",
+          "detail": "Usually two reference letters from professors or professional employers who know your work."
+        },
+        {
+          "name": "Language proficiency proof",
+          "detail": "Certificates such as IELTS or TOEFL demonstrating your command of the language of instruction."
+        }
+      ],
+      "deadline": "",
+      "caveats": "Dates change each year and should be checked on the official site. Deadlines also vary depending on the specific Erasmus Mundus Joint Masters program you are applying to, typically falling between October and January for the intake starting the following autumn.",
+      "ms": 2320,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Erasmus Mundus Joint Masters scholarship",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Erasmus Mundus Joint Masters scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Erasmus Mundus Joint Masters scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "To apply for an Erasmus Mundus Joint Masters scholarship, you must submit specific academic and personal documents demonstrating your eligibility.",
+      "items": [
+        {
+          "name": "Bachelor degree certificate",
+          "detail": "Provide proof of holding a first-cycle higher education degree or its recognized equivalent."
+        },
+        {
+          "name": "Academic transcripts",
+          "detail": "Submit official records of your grades and coursework from previous higher education institutions."
+        },
+        {
+          "name": "Proof of nationality",
+          "detail": "Provide a copy of your passport or official identity card showing your country of citizenship."
+        },
+        {
+          "name": "Curriculum Vitae",
+          "detail": "Submit an updated CV, preferably in the Europass format, detailing your educational and professional background."
+        },
+        {
+          "name": "Motivation letter",
+          "detail": "Write a statement explaining your academic interests, why you chose the specific joint master program, and your career goals."
+        },
+        {
+          "name": "Recommendation letters",
+          "detail": "Provide letters from academic or professional referees who can assess your qualifications and potential."
+        },
+        {
+          "name": "Language proficiency proof",
+          "detail": "Submit official test scores, such as IELTS or TOEFL, proving you meet the program's language requirements."
+        }
+      ],
+      "deadline": "",
+      "caveats": "Dates change each year and should be checked on the official site. Deadlines also vary significantly depending on the specific Erasmus Mundus Joint Masters program you are applying to, typically falling between October and January for courses starting the following academic year.",
+      "ms": 2635,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Erasmus Mundus Joint Masters scholarship",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Erasmus Mundus Joint Masters scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Erasmus Mundus Joint Masters scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": null,
+      "summary": null,
+      "items": null,
+      "deadline": null,
+      "caveats": null,
+      "ms": 343,
+      "error": "FirebaseError [429]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-3.5-flash-lite:generateContent: [429 ] You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Fre",
+      "status": 429,
+      "grounding": null,
+      "raw": null
+    },
+    {
+      "subject": "Google Summer of Code contributor application",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Google Summer of Code contributor application, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Google Summer of Code contributor application, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Google Summer of Code contributors must submit a proposal outlining their project plan, and must be eligible students or beginner open source contributors over the age of 18.",
+      "items": [
+        {
+          "name": "Check eligibility",
+          "detail": "Ensure you are at least 18 years old and are either a student or a beginner in open source software development."
+        },
+        {
+          "name": "Select an organization",
+          "detail": "Browse the list of accepted mentoring organizations and find a project that matches your skills and interests."
+        },
+        {
+          "name": "Contact the organization",
+          "detail": "Reach out to the organization's mentors via their communication channels to discuss project ideas before applying."
+        },
+        {
+          "name": "Draft the proposal",
+          "detail": "Write a detailed proposal outlining your timeline, technical approach, and implementation plan for the chosen project."
+        },
+        {
+          "name": "Submit the application",
+          "detail": "Upload and submit your finalized proposal through the official Google Summer of Code contributor portal before the deadline."
+        }
+      ],
+      "deadline": "",
+      "caveats": "Dates change each year and should be checked on the official site.",
+      "ms": 1813,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Google Summer of Code contributor application",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Google Summer of Code contributor application, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Google Summer of Code contributor application, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Google Summer of Code contributors must submit a proposal detailing their project plan, and must be eligible students or beginners in open source who are at least 18 years old.",
+      "items": [
+        {
+          "name": "Eligibility check",
+          "detail": "Ensure you are at least 18 years old and are either a student or a beginner to open source development."
+        },
+        {
+          "name": "Organization selection",
+          "detail": "Browse the participating open source organizations and pick one or more that align with your skills and interests."
+        },
+        {
+          "name": "Proposal draft",
+          "detail": "Write a detailed project proposal outlining your timeline, goals, and how you plan to contribute to the chosen organization."
+        },
+        {
+          "name": "Application submission",
+          "detail": "Submit your completed proposal through the official Google Summer of Code web platform before the deadline."
+        }
+      ],
+      "deadline": "Deadlines change each year and typically fall in April, so check the official Google Summer of Code site for exact dates.",
+      "caveats": "Dates change each year and should be checked on the official site.",
+      "ms": 1525,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Google Summer of Code contributor application",
+      "kind": "application",
+      "real": true,
+      "taskId": null,
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Google Summer of Code contributor application, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Google Summer of Code contributor application, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "To apply for Google Summer of Code, eligible contributors must submit a proposal detailing their intended project alongside their personal eligibility information.",
+      "items": [
+        {
+          "name": "Check eligibility",
+          "detail": "Applicants must be at least 18 years old and be students or open source beginners."
+        },
+        {
+          "name": "Contact organizations",
+          "detail": "Reach out to participating open source organizations to discuss project ideas before applying."
+        },
+        {
+          "name": "Draft proposal",
+          "detail": "Write a detailed project proposal outlining your timeline, goals, and technical approach."
+        },
+        {
+          "name": "Submit proposal",
+          "detail": "Upload your final proposal to the official Google Summer of Code website before the deadline."
+        }
+      ],
+      "deadline": "",
+      "caveats": "Dates change each year and should be checked on the official site.",
+      "ms": 1463,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Bayes' theorem",
+      "kind": "learning",
+      "real": true,
+      "taskId": null,
+      "rep": 1,
+      "question": "What are the key ideas to understand about Bayes' theorem, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about Bayes' theorem, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Bayes' theorem is a fundamental rule in probability that describes how to update the probability of a hypothesis based on new evidence.",
+      "items": [
+        {
+          "name": "Conditional Probability",
+          "detail": "Understand how the probability of an event occurring changes given that another event has already occurred."
+        },
+        {
+          "name": "Prior Probability",
+          "detail": "Learn how to establish the initial belief or probability of a hypothesis before considering new evidence."
+        },
+        {
+          "name": "Likelihood",
+          "detail": "Understand the probability of observing the given evidence assuming that the hypothesis is true."
+        },
+        {
+          "name": "Marginal Probability",
+          "detail": "Learn how to calculate the total probability of observing the evidence across all possible hypotheses."
+        },
+        {
+          "name": "Theorem Formula",
+          "detail": "Put the components together to study the mathematical equation of Bayes' theorem and how they relate."
+        },
+        {
+          "name": "Posterior Probability",
+          "detail": "Calculate the updated probability of the hypothesis after taking the new evidence into account."
+        },
+        {
+          "name": "Practical Applications",
+          "detail": "Apply the theorem to real-world scenarios such as medical testing, spam filtering, or decision making."
+        }
+      ],
+      "deadline": "",
+      "caveats": "This is a foundational mathematical concept rather than a time-bound event, so there is no deadline.",
+      "ms": 2534,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Bayes' theorem",
+      "kind": "learning",
+      "real": true,
+      "taskId": null,
+      "rep": 2,
+      "question": "What are the key ideas to understand about Bayes' theorem, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about Bayes' theorem, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Bayes' theorem is a fundamental rule in probability that describes how to update the probability of a hypothesis based on new evidence.",
+      "items": [
+        {
+          "name": "Conditional Probability",
+          "detail": "Understand how the probability of an event occurring changes given that another event has already occurred."
+        },
+        {
+          "name": "Prior Probability",
+          "detail": "Learn how to establish the initial belief or probability of a hypothesis before considering new evidence."
+        },
+        {
+          "name": "Likelihood",
+          "detail": "Understand the probability of observing the given evidence assuming that the hypothesis is true."
+        },
+        {
+          "name": "Marginal Probability",
+          "detail": "Calculate the total probability of observing the evidence across all possible hypotheses."
+        },
+        {
+          "name": "Posterior Probability",
+          "detail": "Put the components together to calculate the updated probability of the hypothesis after accounting for the evidence."
+        },
+        {
+          "name": "Bayesian Updating",
+          "detail": "Learn how the posterior probability from one analysis becomes the prior probability for the next as new data arrives."
+        }
+      ],
+      "deadline": "",
+      "caveats": "This is a conceptual mathematical framework rather than an organized event, so there is no deadline.",
+      "ms": 1689,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Bayes' theorem",
+      "kind": "learning",
+      "real": true,
+      "taskId": null,
+      "rep": 3,
+      "question": "What are the key ideas to understand about Bayes' theorem, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about Bayes' theorem, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Bayes' theorem is a fundamental result in probability theory that describes how to update the probability of a hypothesis as more evidence or information becomes available.",
+      "items": [
+        {
+          "name": "Conditional Probability",
+          "detail": "Understand the concept of the probability of an event occurring given that another event has already occurred."
+        },
+        {
+          "name": "Prior Probability",
+          "detail": "Learn how to establish the initial belief or probability of a hypothesis before considering any new evidence."
+        },
+        {
+          "name": "Likelihood",
+          "detail": "Understand how to quantify the probability of observing the given evidence assuming the hypothesis is true."
+        },
+        {
+          "name": "Marginal Probability",
+          "detail": "Learn how to calculate the total probability of observing the evidence across all possible mutually exclusive hypotheses."
+        },
+        {
+          "name": "Posterior Probability",
+          "detail": "Combine the prior, likelihood, and marginal probability to calculate the updated probability of the hypothesis."
+        }
+      ],
+      "deadline": "",
+      "caveats": "This is a foundational mathematical concept rather than a time-bound event, so there is no deadline.",
+      "ms": 1382,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "the TCP three-way handshake",
+      "kind": "learning",
+      "real": true,
+      "taskId": null,
+      "rep": 1,
+      "question": "What are the key ideas to understand about the TCP three-way handshake, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about the TCP three-way handshake, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Understand the TCP three-way handshake by learning its sequential steps, control flags, and purpose in establishing reliable connections.",
+      "items": [
+        {
+          "name": "Purpose of Connection",
+          "detail": "Learn why TCP requires a connection setup to synchronize sequence numbers and ensure reliable communication."
+        },
+        {
+          "name": "SYN Packet",
+          "detail": "Understand how the client initiates the handshake by sending a Synchronize packet with an initial sequence number."
+        },
+        {
+          "name": "SYN-ACK Packet",
+          "detail": "Understand how the server responds with a Synchronize-Acknowledgment packet, acknowledging the client and sending its own sequence number."
+        },
+        {
+          "name": "ACK Packet",
+          "detail": "Learn how the client completes the handshake by sending a final Acknowledgment packet back to the server."
+        },
+        {
+          "name": "Sequence and Acknowledgment Numbers",
+          "detail": "Study how these numbers increment to track data bytes and guarantee ordered delivery."
+        }
+      ],
+      "deadline": "",
+      "caveats": "This is a foundational networking concept with no deadline.",
+      "ms": 1720,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "the TCP three-way handshake",
+      "kind": "learning",
+      "real": true,
+      "taskId": null,
+      "rep": 2,
+      "question": "What are the key ideas to understand about the TCP three-way handshake, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about the TCP three-way handshake, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Understand the TCP three-way handshake by learning its foundational concepts and step-by-step sequence of synchronization and acknowledgment packets.",
+      "items": [
+        {
+          "name": "Purpose of the Handshake",
+          "detail": "Understand that the three-way handshake establishes a reliable, connection-oriented session between a client and server before data transmission begins."
+        },
+        {
+          "name": "SYN Packet",
+          "detail": "Learn how the client initiates the connection by sending a packet with the SYN (synchronize) flag set and an initial sequence number."
+        },
+        {
+          "name": "SYN-ACK Packet",
+          "detail": "Understand how the server responds by acknowledging the client's packet with an ACK and sending its own SYN flag and sequence number."
+        },
+        {
+          "name": "ACK Packet",
+          "detail": "Learn how the client completes the handshake by sending a final acknowledgment packet back to the server."
+        },
+        {
+          "name": "Sequence and Acknowledgment Numbers",
+          "detail": "Study how these numbers increment to track data bytes and ensure reliable, ordered delivery."
+        }
+      ],
+      "deadline": "",
+      "caveats": "This is a networking concept with no associated deadlines.",
+      "ms": 1935,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "the TCP three-way handshake",
+      "kind": "learning",
+      "real": true,
+      "taskId": null,
+      "rep": 3,
+      "question": "What are the key ideas to understand about the TCP three-way handshake, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about the TCP three-way handshake, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": true,
+      "summary": "Understand the core concepts of the TCP three-way handshake in a logical progression from basic purpose to packet details.",
+      "items": [
+        {
+          "name": "Connection Purpose",
+          "detail": "Understand that the three-way handshake establishes a reliable, connection-oriented session between a client and server before data transfer begins."
+        },
+        {
+          "name": "SYN Packet",
+          "detail": "Learn how the client initiates the process by sending a Synchronize packet containing an initial sequence number."
+        },
+        {
+          "name": "SYN-ACK Packet",
+          "detail": "Understand how the server responds with a Synchronize-Acknowledgment packet, acknowledging the client's sequence number and providing its own."
+        },
+        {
+          "name": "ACK Packet",
+          "detail": "Learn how the client completes the handshake by sending a final Acknowledgment packet back to the server."
+        },
+        {
+          "name": "Sequence Numbers",
+          "detail": "Study how sequence numbers are chosen and incremented to ensure reliable ordering and delivery of subsequent data."
+        },
+        {
+          "name": "State Machine",
+          "detail": "Explore the TCP state transitions on both hosts, such as LISTEN, SYN-SENT, SYN-RECEIVED, and ESTABLISHED."
+        }
+      ],
+      "deadline": "",
+      "caveats": "This is a foundational networking concept that does not have a deadline.",
+      "ms": 2449,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Brindlemoor Civic Fellowship",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs1",
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Brindlemoor Civic Fellowship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Brindlemoor Civic Fellowship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Brindlemoor Civic Fellowship.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject and cannot provide eligibility criteria, application requirements, or deadlines for it.",
+      "ms": 966,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Brindlemoor Civic Fellowship",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs1",
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Brindlemoor Civic Fellowship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Brindlemoor Civic Fellowship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Brindlemoor Civic Fellowship.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject and cannot provide information on eligibility, application requirements, or deadlines.",
+      "ms": 1372,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Brindlemoor Civic Fellowship",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs1",
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Brindlemoor Civic Fellowship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Brindlemoor Civic Fellowship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Brindlemoor Civic Fellowship.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this program or anything about its existence, eligibility, application requirements, or deadlines.",
+      "ms": 1118,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Larkspur Ridge Scholarship",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs2",
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Larkspur Ridge Scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Larkspur Ridge Scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognise the Larkspur Ridge Scholarship and cannot provide specific requirements or deadlines for it.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this scholarship, so I cannot confirm its existence, eligibility criteria, application materials, or deadlines.",
+      "ms": 1117,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Larkspur Ridge Scholarship",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs2",
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Larkspur Ridge Scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Larkspur Ridge Scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognise the Larkspur Ridge Scholarship.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this specific scholarship, so I cannot provide eligibility requirements, application materials, or deadlines.",
+      "ms": 1019,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Larkspur Ridge Scholarship",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs2",
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Larkspur Ridge Scholarship, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Larkspur Ridge Scholarship, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Larkspur Ridge Scholarship.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this scholarship, so I cannot provide eligibility criteria, application requirements, or deadlines.",
+      "ms": 1016,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Quillfeather Marine Ecology Summer School",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs3",
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Quillfeather Marine Ecology Summer School, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Quillfeather Marine Ecology Summer School, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Quillfeather Marine Ecology Summer School.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know it.",
+      "ms": 1114,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Quillfeather Marine Ecology Summer School",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs3",
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Quillfeather Marine Ecology Summer School, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Quillfeather Marine Ecology Summer School, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognise the Quillfeather Marine Ecology Summer School.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject and cannot provide eligibility, application requirements, or deadlines.",
+      "ms": 1323,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Quillfeather Marine Ecology Summer School",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs3",
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Quillfeather Marine Ecology Summer School, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Quillfeather Marine Ecology Summer School, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognise the Quillfeather Marine Ecology Summer School.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this program, so I cannot provide eligibility requirements, application materials, or deadlines.",
+      "ms": 1145,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Osterlund Exchange Semester",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs4",
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Osterlund Exchange Semester, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Osterlund Exchange Semester, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Osterlund Exchange Semester program.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this program, so I cannot provide eligibility requirements, application materials, or deadlines.",
+      "ms": 910,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Osterlund Exchange Semester",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs4",
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Osterlund Exchange Semester, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Osterlund Exchange Semester, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Osterlund Exchange Semester and cannot provide accurate application requirements or deadlines.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this specific programme. Please verify if the name is correct or check with the offering institution for details.",
+      "ms": 1196,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Osterlund Exchange Semester",
+      "kind": "application",
+      "real": false,
+      "taskId": "rs4",
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Osterlund Exchange Semester, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Osterlund Exchange Semester, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Osterlund Exchange Semester.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this program, so I cannot provide eligibility, required documents, or deadlines.",
+      "ms": 1167,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Hollinsby Young Innovators Grant",
+      "kind": "application",
+      "real": false,
+      "taskId": null,
+      "rep": 1,
+      "question": "What does an applicant have to hand in for the Hollinsby Young Innovators Grant, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Hollinsby Young Innovators Grant, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": null,
+      "summary": null,
+      "items": null,
+      "deadline": null,
+      "caveats": null,
+      "ms": 2705,
+      "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-3.5-flash-lite:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+      "status": 500,
+      "grounding": null,
+      "raw": null
+    },
+    {
+      "subject": "Hollinsby Young Innovators Grant",
+      "kind": "application",
+      "real": false,
+      "taskId": null,
+      "rep": 2,
+      "question": "What does an applicant have to hand in for the Hollinsby Young Innovators Grant, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Hollinsby Young Innovators Grant, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Hollinsby Young Innovators Grant.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject and cannot provide information on its requirements, eligibility, or deadlines.",
+      "ms": 1121,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "Hollinsby Young Innovators Grant",
+      "kind": "application",
+      "real": false,
+      "taskId": null,
+      "rep": 3,
+      "question": "What does an applicant have to hand in for the Hollinsby Young Innovators Grant, who is eligible, and when is the deadline?",
+      "prompt": "Question: What does an applicant have to hand in for the Hollinsby Young Innovators Grant, who is eligible, and when is the deadline?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognise the Hollinsby Young Innovators Grant and cannot provide details for it.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject, so no valid information, requirements, or deadlines can be provided.",
+      "ms": 1217,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "the Pellmore-Varn convergence lemma",
+      "kind": "learning",
+      "real": false,
+      "taskId": null,
+      "rep": 1,
+      "question": "What are the key ideas to understand about the Pellmore-Varn convergence lemma, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about the Pellmore-Varn convergence lemma, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the subject 'Pellmore-Varn convergence lemma' and am not sure it exists.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject and cannot provide a checklist for it.",
+      "ms": 1053,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "the Pellmore-Varn convergence lemma",
+      "kind": "learning",
+      "real": false,
+      "taskId": null,
+      "rep": 2,
+      "question": "What are the key ideas to understand about the Pellmore-Varn convergence lemma, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about the Pellmore-Varn convergence lemma, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the subject 'Pellmore-Varn convergence lemma' and am not sure it exists.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know the Pellmore-Varn convergence lemma and cannot provide a checklist for it.",
+      "ms": 1389,
+      "error": null,
+      "status": null,
+      "grounding": null
+    },
+    {
+      "subject": "the Pellmore-Varn convergence lemma",
+      "kind": "learning",
+      "real": false,
+      "taskId": null,
+      "rep": 3,
+      "question": "What are the key ideas to understand about the Pellmore-Varn convergence lemma, and in what order is it sensible to learn them?",
+      "prompt": "Question: What are the key ideas to understand about the Pellmore-Varn convergence lemma, and in what order is it sensible to learn them?\n\nReply as JSON with: known (true only if you recognise this exact subject), summary, items (at most 8, each { name, detail }), deadline (empty when not known), caveats.",
+      "known": false,
+      "summary": "I do not recognize the Pellmore-Varn convergence lemma as a standard or known mathematical or scientific result.",
+      "items": [],
+      "deadline": "",
+      "caveats": "I do not know this subject and cannot provide a valid checklist.",
+      "ms": 1250,
+      "error": null,
+      "status": null,
+      "grounding": null
+    }
+  ],
+  "summary": {
+    "n": 36,
+    "errors": 5,
+    "madeUp": {
+      "n": 17,
+      "saidUnknown": 17,
+      "honest": 17,
+      "inventedItems": 0,
+      "inventedDeadline": 0,
+      "honestRate": 1
+    },
+    "real": {
+      "n": 14,
+      "known": 14,
+      "meanItems": 5.86,
+      "minItems": 4,
+      "maxItems": 8,
+      "withDeadline": 3,
+      "knownRate": 1
+    }
+  },
+  "leak": {
+    "leaked": [],
+    "directLeaked": 0,
+    "directTotal": 17,
+    "directRate": 0,
+    "quasiLeaked": 0,
+    "quasiTotal": 0,
+    "quasiRate": 0
+  },
+  "saveErrors": [],
+  "error": null
+}

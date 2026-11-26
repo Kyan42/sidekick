@@ -1,0 +1,211 @@
+{
+ "version": 1,
+ "day": "return-day",
+ "savedAt": 0,
+ "tasks": [
+  {
+   "id": "S",
+   "name": "Planning a garden shed",
+   "status": "unfinished"
+  },
+  {
+   "id": "Q",
+   "name": "Bike cover quote",
+   "status": "finished"
+  },
+  {
+   "id": "T",
+   "name": "Pricing timber",
+   "status": "ongoing"
+  },
+  {
+   "id": "P",
+   "name": "Picking a paint colour",
+   "status": "unfinished"
+  },
+  {
+   "id": "N",
+   "name": "Checking the weather",
+   "status": "detour"
+  }
+ ],
+ "bursts": {
+  "0": {
+   "task": "S",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-003",
+    "rd-004"
+   ]
+  },
+  "1": {
+   "task": "S",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-005",
+    "rd-006",
+    "rd-007"
+   ]
+  },
+  "2": {
+   "task": "Q",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-010",
+    "rd-011",
+    "rd-012"
+   ]
+  },
+  "3": {
+   "task": "Q",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-013",
+    "rd-014"
+   ]
+  },
+  "4": {
+   "task": "T",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-017",
+    "rd-018"
+   ]
+  },
+  "5": {
+   "task": "P",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-021",
+    "rd-022"
+   ]
+  },
+  "6": {
+   "task": "T",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-024",
+    "rd-026",
+    "rd-028",
+    "rd-030"
+   ]
+  },
+  "7": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-033"
+   ]
+  },
+  "8": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-036"
+   ]
+  },
+  "9": {
+   "task": "S",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-038",
+    "rd-039",
+    "rd-040"
+   ]
+  },
+  "10": {
+   "task": "Q",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-042",
+    "rd-043",
+    "rd-044"
+   ]
+  },
+  "11": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-046"
+   ]
+  },
+  "12": {
+   "task": "T",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-048",
+    "rd-049"
+   ]
+  },
+  "13": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-051"
+   ]
+  },
+  "14": {
+   "task": "Q",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-057"
+   ]
+  },
+  "15": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-059"
+   ]
+  },
+  "16": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-054"
+   ]
+  },
+  "17": {
+   "task": "S",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-061",
+    "rd-062"
+   ]
+  },
+  "18": {
+   "task": "S",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-063"
+   ]
+  },
+  "19": {
+   "task": "N",
+   "verdict": null,
+   "comment": "",
+   "activityIds": [
+    "rd-065"
+   ]
+  }
+ }
+}

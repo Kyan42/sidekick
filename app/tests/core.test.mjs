@@ -12,8 +12,8 @@ const settle = async (n = 20) => {
 };
 
 /** A core with a fake service worker (holding the log and the pause switch) and a fake model. */
-async function makeCore({ events = [], status = 'available', paused = false } = {}) {
-  const sw = { events: events.map((e) => ({ ...e })), paused, requests: [] };
+async function makeCore({ events = [], status = 'available', paused = false, store = createMemoryStore() } = {}) {
+  const sw = { events: events.map((e) => ({ ...e })), paused, requests: [], badges: [] };
   const sent = [];
   const clock = { now: (events.at(-1)?.t ?? Date.UTC(2026, 0, 1)) + 1 };
   const availability = fakeAvailability(status);
@@ -24,17 +24,18 @@ async function makeCore({ events = [], status = 'available', paused = false } = 
       if (msg.type === 'get-paused') return { paused: sw.paused };
       if (msg.type === 'set-paused') return { paused: (sw.paused = !!msg.paused) };
       if (msg.type === 'clear-events') return (sw.events = []), { ok: true };
+      if (msg.type === 'badge') return sw.badges.push(msg.text), { ok: true };
       throw new Error('unknown sw message');
     }
     sent.push(msg);
     return undefined;
   };
-  const core = createCore({ generate: createFakeGenerate(), availability, store: createMemoryStore(), send, clock: () => clock.now });
+  const core = createCore({ generate: createFakeGenerate(), availability, store, send, clock: () => clock.now });
   await core.start();
   return { core, sw, sent, clock, availability, ask: (msg) => core.handle({ to: 'core', ...msg }) };
 }
 
-const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud'];
+const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges'];
 
 function assertState(s) {
   assert.deepEqual(Object.keys(s).sort(), [...STATE_KEYS].sort());
@@ -47,6 +48,11 @@ function assertState(s) {
   assert.ok(s.memory.lastNote === null || typeof s.memory.lastNote.episodeId === 'number');
   assert.deepEqual(Object.keys(s.work).sort(), ['busy', 'doing', 'waiting']);
   assert.deepEqual(s.cloud, { configured: false });
+  assert.deepEqual(Object.keys(s.research).sort(), ['auto', 'counts', 'enabled', 'leaveMs', 'offer', 'running']);
+  assert.deepEqual(Object.keys(s.research.counts).sort(), ['failed', 'later', 'never', 'offered', 'sent']);
+  assert.ok(s.nudge === null || s.nudge.kind === 'unfinished-return');
+  assert.deepEqual(Object.keys(s.nudges).sort(), ['awayMs', 'counts', 'enabled']);
+  assert.deepEqual(Object.keys(s.nudges.counts).sort(), ['caughtUp', 'expired', 'later', 'muted', 'shown']);
 }
 
 test('get-state returns State; start loads the log and the pause switch from the service worker', async () => {
@@ -98,9 +104,13 @@ test('events: appended, deduplicated, filed into episodes; note and state broadc
   const list = await ask({ type: 'list-episodes' });
   assert.equal(list.length, s.memory.episodeCount);
   for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].lastT >= list[i].lastT, 'most recently active first');
-  assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'firstT', 'id', 'lastT', 'sites', 'title']);
+  assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'finished', 'firstT', 'id', 'lastT', 'research', 'sites', 'submittedT', 'title']);
+  for (const x of list) {
+    assert.equal(typeof x.finished, 'boolean');
+    assert.ok(x.submittedT === null || typeof x.submittedT === 'number');
+  }
   const d = await ask({ type: 'get-episode', id: list[0].id });
-  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'fields', 'firstT', 'id', 'lastT', 'notes', 'pages', 'sites', 'title']);
+  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'fields', 'finished', 'firstT', 'id', 'lastT', 'notes', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'title']);
   assert.equal(d.notes.length, d.burstCount);
   for (let i = 1; i < d.notes.length; i++) assert.ok(d.notes[i - 1].t <= d.notes[i].t, 'notes oldest first');
   assert.equal(await ask({ type: 'get-episode', id: 999 }), null);
@@ -138,16 +148,17 @@ test('ask: { ok: true } at once, then agent-step messages; reply and cancel', as
   assert.deepEqual(await ask({ type: 'cancel', conversationId: 'c1' }), { ok: true });
 });
 
-test('ask -> ask step -> reply continues the same conversation; cancel stops it', async () => {
-  // A fake model that asks the user first, then answers.
+test('ask -> one search step from code and one answer; a reply waits for nothing; cancel drops a running answer', async () => {
+  // A fake model: the planning call (with a schema) gets an empty plan, so code gathers; the answer is plain text, no schema.
   let n = 0;
+  let release = null;
   const sent2 = [];
   const c2 = createCore({
-    generate: async ({ prompt }) => {
+    generate: async ({ schema }) => {
+      if (schema) return { text: JSON.stringify({ open: [], find: { words: '', when: 'any', status: 'any' } }), source: 'on_device' };
       n++;
-      const allowed = /^Allowed now: (.*)$/m.exec(prompt)[1].split(', ');
-      const a = allowed.includes('ask_user') && !/ask_user/.test(prompt.split('Steps so far:')[1].split('Allowed now:')[0]) ? { action: 'ask_user', input: 'Which one?' } : { action: allowed.includes('answer') ? 'answer' : allowed[0], input: 'Done.' };
-      return { text: JSON.stringify(a), source: 'on_device' };
+      if (n === 2) await new Promise((r) => (release = r)); // the second request's call waits, so it can be cancelled
+      return { text: 'Which task do you mean?', source: 'on_device' };
     },
     availability: fakeAvailability('available'),
     store: createMemoryStore(),
@@ -157,22 +168,20 @@ test('ask -> ask step -> reply continues the same conversation; cancel stops it'
   await c2.handle({ to: 'core', type: 'ask', conversationId: 'k', requestId: 'rk', text: 'that thing' });
   await settle(40);
   let ks = sent2.filter((m) => m.type === 'agent-step').map((m) => m.step);
-  assert.deepEqual(ks.map((s) => [s.kind, s.final]), [['ask', true]]);
-  assert.deepEqual(await c2.handle({ to: 'core', type: 'reply', conversationId: 'k', requestId: 'rk', text: 'the sofa' }), { ok: true });
-  await settle(40);
-  ks = sent2.filter((m) => m.type === 'agent-step').map((m) => m.step);
-  assert.equal(ks.at(-1).final, true);
-  assert.notEqual(ks.at(-1).kind, 'ask');
-  assert.ok(sent2.filter((m) => m.type === 'agent-step').every((m) => m.requestId === 'rk'), 'steps after the reply keep the request id');
-  // A new ask, then cancel while it waits for a reply: no more steps.
+  assert.deepEqual(ks.map((s) => [s.kind, s.source, s.final]), [['search', 'code', false], ['answer', 'on_device', true]]);
+  assert.equal(ks[1].text, 'Which task do you mean?');
+  assert.ok(sent2.filter((m) => m.type === 'agent-step').every((m) => m.requestId === 'rk'));
+  // The person's answer to the question is a new ask; a reply finds nothing waiting.
+  assert.deepEqual(await c2.handle({ to: 'core', type: 'reply', conversationId: 'k', requestId: 'rk', text: 'the sofa' }), { ok: true, ignored: true });
+  // A new ask, then cancel while its model call runs: no more steps after the search.
   await c2.handle({ to: 'core', type: 'ask', conversationId: 'k2', text: 'again' });
   await settle(40);
   const before = sent2.filter((m) => m.type === 'agent-step').length;
   assert.deepEqual(await c2.handle({ to: 'core', type: 'cancel', conversationId: 'k2' }), { ok: true });
-  assert.deepEqual(await c2.handle({ to: 'core', type: 'reply', conversationId: 'k2', text: 'late' }), { ok: true, ignored: true });
+  release?.();
   await settle(40);
   assert.equal(sent2.filter((m) => m.type === 'agent-step').length, before);
-  assert.ok(n >= 3);
+  assert.equal(n, 2);
 });
 
 test('set-paused: the service worker holds it; State follows; no filing while paused', async () => {
@@ -236,6 +245,45 @@ test('recheck-model: State.model follows availability; nothing runs until ready'
   await core.tick();
   await settle();
   assert.ok((await ask({ type: 'get-state' })).memory.burstCount > 0);
+});
+
+test('export-debug: the log and the stored memory as one structured-clone-safe object', async () => {
+  const sorted = [...SAMPLE_EVENTS].sort((a, b) => a.t - b.t);
+  const { ask, clock, core } = await makeCore({ events: sorted });
+  clock.now = sorted.at(-1).t + 120_000;
+  await core.tick();
+  await settle();
+  const r = await ask({ type: 'export-debug' });
+  assert.doesNotThrow(() => structuredClone(r));
+  assert.deepEqual(Object.keys(r).sort(), ['bursts', 'episodes', 'events', 'exportedAt', 'extensionVersion', 'meta', 'nudge', 'research', 'state', 'stats', 'waiting']);
+  assert.deepEqual(Object.keys(r.nudge).sort(), ['awayMs', 'counts', 'enabled', 'muted']);
+  assert.equal(r.exportedAt, clock.now);
+  assert.equal(r.extensionVersion, null, 'no chrome runtime in tests');
+  assertState(r.state);
+  assert.equal(r.events.length, sorted.length);
+  assert.deepEqual(r.events[0], sorted[0]);
+  assert.ok(r.episodes.length >= 1);
+  assert.equal(r.episodes.length, r.state.memory.episodeCount);
+  assert.ok('id' in r.episodes[0] && 'title' in r.episodes[0]);
+  assert.ok(r.bursts.length >= r.state.memory.burstCount && r.state.memory.burstCount > 0);
+  assert.ok(Array.isArray(r.meta.tabNums), 'meta is the serialised record');
+  assert.deepEqual(Object.keys(r.stats).sort(), ['failed', 'lateLinesMissed', 'retries']);
+  for (const v of Object.values(r.stats)) assert.equal(typeof v, 'number');
+  assert.equal(r.waiting, null, 'everything settled has been filed');
+  // A copy: changing it does not touch live memory.
+  r.episodes[0].title = 'changed';
+  assert.notEqual(core.pipeline.episodes()[0].title, 'changed');
+});
+
+test('export-debug: describes a burst that is still waiting', async () => {
+  const sorted = [...SAMPLE_EVENTS].sort((a, b) => a.t - b.t);
+  const { ask } = await makeCore({ events: sorted, status: 'downloadable' });
+  const r = await ask({ type: 'export-debug' });
+  assert.ok(r.waiting, 'nothing filed while the model is not ready');
+  assert.equal(typeof r.waiting.startT, 'number');
+  assert.equal(typeof r.waiting.endT, 'number');
+  assert.ok(r.waiting.eventCount > 0);
+  assert.equal(typeof r.waiting.settled, 'boolean');
 });
 
 test('events that arrive before start finishes are kept', async () => {

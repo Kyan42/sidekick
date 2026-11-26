@@ -15,12 +15,18 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `get-state` | | `State` |
 | `list-episodes` | | `EpisodeSummary[]`, most recently active first |
 | `get-episode` | `id` | `EpisodeDetail` or `null` |
-| `ask` | `conversationId`, `requestId`, `text` | `{ ok: true }` at once; progress arrives as `agent-step` messages |
-| `reply` | `conversationId`, `requestId`, `text` | `{ ok: true }` at once; answers a pending `ask` step (`{ ok: true, ignored: true }` when nothing is waiting) |
+| `ask` | `conversationId`, `requestId`, `text`, optional `episodeId` | `{ ok: true }` at once; progress arrives as `agent-step` messages: one `search` step from `code` naming the tasks looked at, then the `answer`. With `episodeId` the chat answers about that episode |
+| `reply` | `conversationId`, `requestId`, `text` | `{ ok: true, ignored: true }`: nothing waits for a reply any more (kept so an older panel still works). When the chat needs to know which task is meant it asks in its answer, and the person's reply is a new `ask` |
 | `cancel` | `conversationId` | `{ ok: true }` |
 | `set-paused` | `paused` (boolean) | `State` |
 | `clear-memory` | | `State` (deletes episodes, bursts, notes and the event log) |
 | `recheck-model` | | `State` (the panel sends this after the user starts or finishes a model download) |
+| `export-debug` | | `DebugExport` (for the developer: the raw log and the stored memory, saved by the panel as a file) |
+| `nudge-action` | `id`, `action`: `'seen'` \| `'catch-up'` \| `'later'` \| `'mute'` | `State`. Ignored (still replies `State`) when `id` is not the waiting reminder |
+| `set-nudge-options` | optional `enabled` (boolean), optional `awayMs` (number) | `State` |
+| `research-action` | `episodeId`, `action`: `'send'` \| `'later'` \| `'never'`, optional `question` (with `'send'`: the person's edited question) | `State`. `'send'` replies at once; the result arrives through `state` and `get-episode`. `'send'` is also accepted on a `'failed'` record (try again). Ignored (still replies `State`) when that episode has neither |
+| `set-research-options` | optional `enabled` (boolean), optional `auto` (boolean), optional `leaveMs` (number) | `State` |
+| `get-research-log` | | `ResearchSent[]`, newest first: everything that was ever sent to the cloud |
 
 ## Core → panel (broadcast, no reply)
 
@@ -30,6 +36,12 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `note` | `note: NoteItem`, sent when a burst has been filed |
 | `agent-step` | `conversationId`, `requestId`, `step: AgentStep` |
 
+## Core → service worker (no reply)
+
+| type | fields |
+|---|---|
+| `badge` | `text`: `''`, `'1'` or `'?'`. The service worker shows it on the toolbar button; `'1'` means a reminder is waiting, `'?'` a research offer (a reminder wins when both wait) |
+
 ## Shapes
 
 ```ts
@@ -38,8 +50,75 @@ type State = {
   capture: { paused: boolean; eventCount: number; lastEventT: number | null };
   memory: { episodeCount: number; burstCount: number; lastNote: NoteItem | null };
   work: { busy: boolean; doing: 'note' | 'agent' | null; waiting: number }; // the model queue
-  cloud: { configured: boolean }; // always false in this version
+  cloud: { configured: boolean }; // true when the extension was built with a Firebase config (firebase-config.json); nothing is sent without one
+  research: {
+    enabled: boolean;     // the user's switch: suggest research when a task is left; default true (suggesting sends nothing)
+    auto: boolean;        // send without asking; default false
+    leaveMs: number;      // how long after leaving a task before it is considered; default 1 minute
+    offer: ResearchOffer | null; // the offer to show now (the newest one waiting), or null
+    running: number;      // cloud requests in flight
+    counts: { offered: number; sent: number; later: number; never: number; failed: number };
+  };
+  nudge: Nudge | null;    // the reminder waiting to be shown, or null. In State so a panel opened later still gets it
+  nudges: {
+    enabled: boolean;     // the user's switch; default true
+    awayMs: number;       // how long away from a task before coming back counts; default 20 minutes
+    counts: { shown: number; caughtUp: number; later: number; muted: number; expired: number }; // kept locally
+  };
 };
+
+// A reminder. Every field is built by code from memory; no model call decides or words one.
+type Nudge = {
+  id: string;
+  kind: 'unfinished-return';  // the person came back to a task they left unfinished
+  episodeId: number;
+  episodeTitle: string;
+  t: number;              // when it was raised
+  lastT: number;          // when the person last worked on the task before coming back
+  pageTitle: string;      // the page they came back to
+  because: string;        // why it appeared, e.g. 'You opened "Q3 budget - Sheets" again.'
+  lastNotes: string[];    // the task's latest notes, newest first, up to 3
+  burstCount: number;
+};
+
+// An offer to look something up for a task the person just left. Built by code after ONE
+// on-device model call picked the kind and the subject; nothing has been sent.
+type ResearchOffer = {
+  episodeId: number;
+  episodeTitle: string;
+  t: number;              // when it was offered
+  kind: 'application' | 'organisation' | 'product' | 'topic';
+  subject: string;        // the thing to look up; it appears in one of the task's page titles
+  question: string;       // exactly what would be sent (a fixed question for the kind, with the subject filled in)
+  search: boolean;        // whether a web search will be asked for
+};
+
+// What a task holds about research. In EpisodeDetail, and (state only) in EpisodeSummary.
+type Research = {
+  state: 'offered' | 'sending' | 'done' | 'failed' | 'declined'; // tasks never considered, or judged not worth it, have no Research at all
+  kind: ResearchOffer['kind'];
+  subject: string;
+  question: string;       // what was offered, or what was actually sent (the person may have edited it)
+  search: boolean;        // whether a web search will be (or was) asked for
+  offeredT: number;
+  sentT?: number;
+  doneT?: number;
+  error?: string;         // for 'failed': a short reason
+  result?: {
+    known: boolean;       // false: the cloud model did not recognise the subject (then items is empty)
+    summary: string;
+    items: { name: string; detail: string; status?: 'done' | 'started' | 'no_evidence' }[]; // at most 8; status only for 'application', from the on-device check against the task's notes, absent until checked
+    deadline: string;     // '' when none was given
+    caveats: string;
+    searched: boolean;    // true: answered with a web search; false: from the cloud model's memory only
+    sources: { title: string; uri: string }[]; // for searched results
+    suggestionsHtml: string; // Google's "search suggestions" markup for searched results, '' otherwise
+    model: string;        // the cloud model that answered
+    ms: number;
+  };
+};
+
+type ResearchSent = { t: number; episodeId: number; question: string; model: string; search: boolean; auto: boolean; ok: boolean };
 
 type NoteItem = {
   t: number;              // when the burst ended
@@ -47,7 +126,7 @@ type NoteItem = {
   episodeTitle: string;
   subject: string;
   note: string;
-  how: 'place' | 'link' | 'match' | 'new'; // how it was filed
+  how: 'place' | 'link' | 'standing' | 'match' | 'new'; // how it was filed ('standing': only inbox or calendar pages, filed into the standing Email or Calendar episode). Show unknown values as nothing.
 };
 
 type EpisodeSummary = {
@@ -55,12 +134,16 @@ type EpisodeSummary = {
   firstT: number; lastT: number; burstCount: number;
   sites: string[];        // up to 4 hosts
   active: boolean;        // had activity in the last 30 minutes
+  submittedT: number | null; // when a form was last submitted in this task, if one was seen
+  finished: boolean;      // a form was submitted and nothing was typed or pasted in the task after it. false also means "unknown"
+  research: Research['state'] | null; // null: nothing offered for this task
 };
 
 type EpisodeDetail = EpisodeSummary & {
   pages: string[];        // page titles, most used first, up to 8
   fields: string[];       // names of fields typed into, up to 8
   notes: NoteItem[];      // oldest first
+  researchDetail: Research | null;
 };
 
 type AgentStep = {
@@ -73,17 +156,53 @@ type AgentStep = {
   final: boolean;         // true for answer, handoff and error; true for ask means "waiting for a reply"
   options?: string[];     // for ask: up to 3 short replies the user can pick (the titles of the episodes it found); free text is always allowed
 };
+
+type DebugExport = {
+  exportedAt: number;
+  extensionVersion: string | null;
+  state: State;
+  events: object[];       // the whole event log the core holds, as recorded
+  meta: object;           // the pipeline's stored meta record
+  episodes: object[];     // full stored episodes (not EpisodeSummary)
+  bursts: object[];       // full stored burst entries, in filing order (each has `page`: the title of the page its last activity was on, '' for bursts stored before 2026-11-24; a burst that caused a look-back merge has `merged: [{ from, into, word, signal: 'site' }]`, the site name only)
+  stats: { lateLinesMissed: number; failed: number; retries: number };
+  waiting: { settled: boolean; startT: number; endT: number; eventCount: number } | null; // the next burst not yet filed
+  nudge: { enabled: boolean; awayMs: number; muted: number[]; counts: object }; // the reminder settings, muted episode ids and counts
+  research: { enabled: boolean; auto: boolean; leaveMs: number; counts: object; records: object; sent: ResearchSent[] }; // research settings, each task's record (by episode id) and the log of what was sent
+};
 ```
 
 ## Rules both sides rely on
 
 - Only the core calls the model. One call runs at a time; a user's request goes ahead of background notes.
-- A `conversationId` lasts for one conversation: the panel keeps it until the user starts a new conversation, and the core uses the last two exchanges on it as context for a follow-up. A `requestId` is new for every `ask`; the core echoes it on every `agent-step` for that request, and a `reply` carries the `requestId` of the request it answers. The panel ignores steps whose `requestId` is not the current one.
+- The chat makes two on-device model calls for a message. The first sees the message, the conversation and a timeline of recent tasks (titles, times, status; no notes) and says what to read: up to two tasks to open, and what to look for by words, time and status. Code checks and runs that plan (falling back to its own choice when the plan is empty or finds nothing: the reminder's episode; the page in front when the message says "this"; the task the conversation was last about; a keyword search). The second call writes the answer in plain words from up to three tasks, including any research held on them. The `search` step has `source: 'on_device'` when the model's plan was used and `'code'` on a fallback. A reminder's `episodeId` skips the planning call. It may suggest a next step when asked, worded as a suggestion. `AgentStep.kind` is `search` (from `code`), `answer` or `error`; `open`, `ask` and `handoff` are no longer sent. `answer.episodeId` is the main task it answered from.
+- A `conversationId` lasts for one conversation: the panel keeps it until the user starts a new conversation, and the core uses the last three exchanges on it, and the task it was last about, as context for a follow-up. A `requestId` is new for every `ask`; the core echoes it on every `agent-step` for that request, and a `reply` carries the `requestId` of the request it answers. The panel ignores steps whose `requestId` is not the current one.
 - `ask` steps wait for a `reply` with the same `conversationId`. A new `ask` on the same `conversationId` cancels a pending one. `cancel` sends no confirming step: the panel marks the request stopped itself.
 - `ask`, `reply` and `cancel` are answered at once, before any model work, so the panel can tell a delivered message from a core that is not there yet.
+- Look-back merge: after a burst is filed into a non-standing episode, any other non-standing episode with at most 3 bursts, last active at most 15 minutes before that burst ended, whose site name (the domain label, 4+ letters, not a general site such as google or github, shared by no third episode) the burst typed or pasted as a whole word, is merged into it by code (no model call). The merged episode's id disappears from the episode list for good (it is never reused), its stored burst entries name the absorbing episode, a reminder waiting for it is dropped without counting and a mute on it is dropped. Its pages become side pages of the task: listed as its pages, but never used to file a later burst by page or to raise a reminder.
 - `EpisodeDetail.notes` holds every note of the episode, uncapped. `burstCount` counts filed bursts, one note each.
 - A `note` broadcast means the episode list changed; the panel refetches it.
 - For the model download the panel uses the same options as the core: English text in, English text out.
-- `handoff` never sends anything anywhere in this version. Its `text` is what would be sent to the cloud model, shown so the user can see it.
+- `handoff` never sends anything anywhere in this version (the only thing that reaches the cloud is a research question, see below). Its `text` is what would be sent to the cloud model, shown so the user can see it.
 - The panel may call `LanguageModel.availability()` and, only on the user's click, `LanguageModel.create()` to start the model download (a download needs a click in a visible page). It then sends `recheck-model`. It makes no other model calls.
-- Times are millisecond timestamps. Text from pages and from the model is untrusted: the panel shows it as text, never as HTML.
+- `export-debug` is a developer tool. Its reply is a structured-clone-safe copy (no Maps, Sets or getters) and holds what the user did in Chrome; the panel only saves it to a local file on the user's click and never sends it anywhere.
+- Reminders (`Nudge`) are decided by plain code from the event log and memory. The model is never asked whether to remind. A reminder is raised only when all of these hold:
+  - the front tab of the focused window shows a page that exactly one episode owns (pages shared by several episodes, inbox, calendar and file-list pages never raise one);
+  - that episode is not a standing one (Email, Calendar), is not muted, is not `finished`, and has had real work put into it (see `nudge.js` for the named thresholds);
+  - the person was away from that episode's pages for at least `awayMs`, measured from the later of its last filed burst and the last time they were really on one of its pages (in front for a few seconds, or acting on it). Landing on a tab for a moment, as happens when another tab is closed, does not count as being there;
+  - they have stayed on the page a few seconds, reminders are enabled, capture is not paused, no other reminder is waiting, and none was raised in the last 10 minutes (or in the last `awayMs`, when that is shorter).
+- At most one reminder waits at a time. It is dropped (counted as `expired`) when the front tab has been off that episode's pages for a couple of seconds, or after 5 minutes. `counts.shown` goes up when a reminder is raised, whether or not the panel was open. Switching reminders off drops a waiting one without counting it. `awayMs` is kept between 30 seconds and 24 hours. `Nudge.lastT` is the moment the away time was measured from. `'later'` drops it until the next time the person comes back after being away; `'mute'` never reminds about that episode again; `'catch-up'` drops it, and the panel then sends an `ask` with that `episodeId`; `'seen'` only clears the toolbar badge.
+- The panel cannot open itself. While a reminder waits the core sends `badge` `'1'` to the service worker, and `''` when it is seen, acted on or dropped.
+- Questions about a time window ("this morning", "yesterday", "the last 2 hours", "this week") or about unfinished work ("unfinished", "loose ends", "still need to") are listed by plain code from memory: a `search` step with `source: 'code'`, and for a pure listing question the `answer` too has `source: 'code'` (with no model call; one `episodeId` when exactly one task is listed). Unfinished means not `finished`, not a standing episode, and real work by `nudge.js`'s thresholds. The model is only involved when the question also names a topic ("the shed plan this morning"): it then starts from the code's list as if it had searched.
+- Background research. When the person leaves a task, the core may offer to look something up for it with a cloud model:
+  - **When.** The front tab was really on one of the task's pages (as for reminders) and has now been off that task's pages for `leaveMs`. The task must not be a standing one, not `finished`, not offered before (a task judged not worth it is asked about again only if its title has changed since, at most three times in all), and research must be enabled and capture not paused. Leaving Chrome altogether counts as leaving.
+  - **Deciding.** ONE on-device model call (background priority, after notes) sees the task's title, description and page titles, never its notes or typed text, and answers whether research would help, which kind (`application`: something being applied to; `organisation`: a company, school or group; `product`: a product or tool being considered; `topic`: something being learned), and the subject. Code then requires: research wanted, a known kind, and a subject of 2 to 80 characters that appears (ignoring case) in one of the task's page titles or its title; the subject is not a general tool or site ("Google Calendar"); for `application`, some title shows a sign of applying. People are never a subject: a name that looks like a person's and appears only on social-profile pages is refused by code, and otherwise one more small on-device call asks whether the subject is a person's name (no offer if it says yes, or fails). Anything else means no offer. While `auto` is on, the subject must appear in a page title: the task's own title does not count, since it is written from notes and nobody reads the question first.
+  - **The question** is a fixed sentence per kind with the subject filled in, written by code (see `research.js`). With `'send'` the panel may pass the person's edited `question`: the core sends it only if it still contains the subject, is at most 300 characters and holds no email address, phone number or link; otherwise the reply's `State` is unchanged and nothing is sent.
+  - **Sending.** Nothing is sent unless the person chose `'send'` or `auto` is on. Exactly one thing leaves the device: the question (inside fixed instructions about searching and the reply's format). Never notes, page titles other than the subject, typed text, or anything about the person. Every send is appended to the log (`get-research-log`), which is kept until memory is cleared. With no Firebase config (`cloud.configured` false) nothing can be sent and `'send'` leaves the offer as it is.
+  - **Searching.** The request asks for a web search when the project allows it. With a search it goes in two steps: the first searches and answers in plain words, the second (no search) turns that answer into the brief; the second holds only the question and the cloud's own first answer. `searched` is true only when the search step came back with sources: the cloud model decides for itself whether to search. If the search is refused (the no-cost plan), the same question is asked once more without it. Whenever `searched` is false the panel must say the answer is from the model's memory and may be out of date.
+  - **After the answer.** For `application`, the core ticks each item against the task's notes by plain code, from the notes' wording (see `tickItem` in `research.js`): handed in, uploaded or submitted is `done`; written, filled in or saved is `started`; only read or listed is `no_evidence`. No model call. The other kinds have no statuses.
+  - **`'later'`** hides the offer (the task keeps it: `state: 'offered'`, and the panel can still send from the task's page in Memory); **`'never'`** declines it for that task.
+  - `research.offer` is the newest offer that is still `'offered'` and was not hidden with `'later'`; the core sends `badge` `'?'` while one waits and no reminder does. The panel never opens itself and research never interrupts: results are shown on the task (Memory) and on the reminder card when the person comes back.
+  - A look-back merge moves the research record of the episode that disappears to the one that absorbed it, unless that one has its own (then it is dropped). `clear-memory` deletes all records and the log.
+- `Research.result.suggestionsHtml` is markup from Google that its terms require showing with searched results. It is untrusted: the panel shows it only inside a sandboxed frame (`<iframe sandbox>` with no permissions, via `srcdoc`), never in its own document. `sources` are shown as links that open in a new tab (`rel="noopener noreferrer"`).
+- Times are millisecond timestamps. Text from pages and from the models (on-device and cloud) is untrusted: the panel shows it as text, never as HTML, with the one exception above.

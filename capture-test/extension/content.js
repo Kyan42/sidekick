@@ -8,6 +8,12 @@
 (() => {
   const MAX_TEXT = 120;
   const MAX_NAME = 60;
+  // Experiment switch, off by default: also log the page's whole rendered text
+  // (a 'text' line) with every page read. app/build.mjs turns it on with
+  // SIDEKICK_FULL_TEXT=1 (the scripted loop's --full-text). Scrubbed like any
+  // line, and capped at FULL_TEXT_MAX characters.
+  const FULL_TEXT = false;
+  const FULL_TEXT_MAX = 20000;
 
   // ---------- text helpers ----------
 
@@ -200,6 +206,8 @@
     function stop() {
       clearInterval(pageTimer);
       clearTimeout(selectionTimer);
+      for (const id of passTimers) clearTimeout(id);
+      passTimers.clear();
       for (const [target, type, fn] of listeners) target.removeEventListener(type, fn, true);
       listeners.length = 0;
     }
@@ -238,6 +246,7 @@
       const start = origin(event);
       if (!start) return;
       watchRoots(start); // before the change a shadow checkbox is about to fire
+      forgetExpect(fieldFor(deepActive())); // a click (Send) may empty the box on purpose
       if (!event.isTrusted) return; // a script's a.click() (blob downloads), not the user
       let el = closestControl(start);
       if (el) {
@@ -263,9 +272,279 @@
       log('click', `clicked item: ${name || '(no name)'}`);
     });
 
+    // ---------- pass-through fields ----------
+    // Google Slides and Docs take keystrokes in a hidden editable box that the
+    // page empties again (back to zero-width spaces) after each one, so the box
+    // never holds what was typed. For editable boxes (never inputs, textareas or
+    // secret fields) also keep what the edit events themselves carry. It is used
+    // only once the box has been seen dropping typed characters; in a box that
+    // keeps its text, the comparison below logs exactly as it always has.
+    const PASS_MAX = 300;
+    const PASS_PAUSE = 4000;
+    const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g;
+    const bare = (s) => String(s ?? '').replace(ZERO_WIDTH, '').replace(/\s+/g, '');
+    const passState = new WeakMap();
+    const passTimers = new Set();
+
+    const collects = (field) =>
+      Boolean(field) && field.isContentEditable === true && field.localName !== 'input' && field.localName !== 'textarea' && !isSensitive(field);
+
+    function stateFor(field) {
+      let st = passState.get(field);
+      if (!st) {
+        // typed: what the edit events carried. passThrough: the box was seen
+        // dropping a typed character. pendingKey: a key whose edit event has not come.
+        st = { typed: '', passThrough: false, pendingKey: null, pendingLength: 0, sawBefore: false, expect: null, drops: 0, pause: 0 };
+        passState.set(field, st);
+      }
+      return st;
+    }
+
+    const later = (fn, ms) => {
+      const id = setTimeout(() => {
+        passTimers.delete(id);
+        if (!alive()) return stop();
+        try {
+          fn();
+        } catch {}
+      }, ms);
+      passTimers.add(id);
+      return id;
+    };
+    const cancel = (id) => {
+      clearTimeout(id);
+      passTimers.delete(id);
+    };
+
+    // Did the box keep what was typed? Its own text (zero-width characters and
+    // spaces ignored) changed since focus and holds the typed text, or grew by
+    // at least as much.
+    function kept(field, st) {
+      const now = bare(textOf(field));
+      const before = bare(lastValue.get(field) ?? '');
+      const typed = bare(st.typed);
+      if (now === before) return false;
+      return now.includes(typed) || now.length - before.length >= typed.length;
+    }
+
+    // Evidence that a box drops what is typed: a character went in, and by the
+    // next key (or the pause) the box is shorter than it was with it and holds
+    // no real text (one lingering character at most), twice. An editor that
+    // rewrites its text as you type (markdown, mentions) never looks like that. Anything
+    // else that may empty a box on purpose (a click on Send, Enter, a paste, a
+    // cut, a focus change) clears the expectation first, so a chat box that is
+    // emptied when a message is sent never counts.
+    function expectInsert(st, data, lengthBefore) {
+      const n = bare(data).length;
+      if (n) st.expect = (st.expect ?? lengthBefore) + n;
+    }
+    function checkDrop(field, st) {
+      const length = bare(textOf(field)).length;
+      if (st.expect != null && length < st.expect && length <= 1) dropped(st);
+      st.expect = null;
+    }
+    // Twice, so that one live reformat ("**bold**" becoming bold) is not enough.
+    function dropped(st) {
+      st.drops += 1;
+      if (st.drops >= 2) st.passThrough = true;
+    }
+    const forgetExpect = (field) => {
+      const st = field && passState.get(field);
+      if (st) st.expect = null;
+    };
+
+    function logCollected(field, st, text) {
+      const shown = clip(text, PASS_MAX, true);
+      if (bare(shown)) log('typed', `typed "${shown}" into ${describe(field)}`);
+    }
+
+    // Logs what was collected for a box that does not keep it. With `cut`, only
+    // the first PASS_MAX characters, cut at a space so that no number or token
+    // is split in two (scrub could miss half of one), and the rest is kept.
+    function flushCollected(field, st, cut = false) {
+      cancel(st.pause);
+      const chars = Array.from(st.typed);
+      let text = st.typed;
+      st.typed = '';
+      if (cut && chars.length > PASS_MAX) {
+        const head = chars.slice(0, PASS_MAX).join('');
+        // Not a space between two digits: a spaced card number must stay whole.
+        let end = head.length;
+        for (let i = head.length - 1; i > PASS_MAX / 2; i--) {
+          if (head[i] === ' ' && !(/\d/.test(head[i - 1]) && /\d/.test(head[i + 1] ?? chars[PASS_MAX] ?? ''))) {
+            end = i;
+            break;
+          }
+        }
+        text = head.slice(0, end);
+        st.typed = chars.join('').slice(end);
+      }
+      lastValue.set(field, textOf(field));
+      logCollected(field, st, text);
+    }
+
+    // Pass-through boxes are rarely left, so also log after a pause in typing
+    // and when the collected text gets long. Never in a box that keeps its text:
+    // its own line comes when it is left, as always.
+    function afterCollect(field, st) {
+      cancel(st.pause);
+      if (Array.from(st.typed).length > 2000) st.typed = Array.from(st.typed).slice(-1000).join('');
+      if (!bare(st.typed)) return;
+      if (st.passThrough && Array.from(st.typed).length >= PASS_MAX) {
+        if (kept(field, st)) st.typed = '';
+        else flushCollected(field, st, true);
+        if (!bare(st.typed)) return;
+      }
+      st.pause = later(() => {
+        checkDrop(field, st);
+        if (!st.passThrough || !bare(st.typed) || isSensitive(field)) return;
+        if (kept(field, st)) st.typed = '';
+        else flushCollected(field, st);
+      }, PASS_PAUSE);
+    }
+
+    function addTyped(field, st, text) {
+      st.typed += text;
+      afterCollect(field, st);
+    }
+
+    function removeTyped(field, st, count) {
+      if (count <= 0) return;
+      const chars = Array.from(st.typed);
+      st.typed = chars.slice(0, Math.max(0, chars.length - count)).join('');
+      afterCollect(field, st);
+    }
+
+    function removeTypedWord(field, st) {
+      st.typed = st.typed.replace(/\S*\s*$/, '');
+      afterCollect(field, st);
+    }
+
+    // How many characters (zero-width ones aside) a beforeinput will replace or delete.
+    function targetLength(event, field) {
+      let n = 0;
+      for (const r of event.getTargetRanges?.() ?? []) {
+        if (r.collapsed) continue;
+        try {
+          const range = field.ownerDocument.createRange();
+          range.setStart(r.startContainer, r.startOffset);
+          range.setEnd(r.endContainer, r.endOffset);
+          n += Array.from(range.toString().replace(ZERO_WIDTH, '')).length;
+        } catch {}
+      }
+      return n;
+    }
+
+    // A key whose edit event never came (the page cancelled it): use the key.
+    function resolvePendingKey(field, st) {
+      const key = st.pendingKey;
+      if (key == null) return;
+      st.pendingKey = null;
+      if (key === 'Backspace') return removeTyped(field, st, 1);
+      const text = key === 'Enter' ? ' ' : key;
+      // A character key with no edit event that left the box unchanged: dropped.
+      const length = bare(textOf(field)).length;
+      if (bare(text) && length <= st.pendingLength && length <= 1) dropped(st);
+      addTyped(field, st, text);
+    }
+
+    function onKeyForCollect(event, field) {
+      if (!collects(field)) return;
+      const st = stateFor(field);
+      resolvePendingKey(field, st); // the previous key, if no edit event followed it
+      checkDrop(field, st);
+      st.sawBefore = false;
+      if (event.isComposing) return;
+      const key = event.key;
+      const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
+      const printable = typeof key === 'string' && Array.from(key).length === 1;
+      if (!plain || !(printable || key === 'Enter' || key === 'Backspace')) return;
+      st.pendingKey = key;
+      st.pendingLength = bare(textOf(field)).length;
+      // The edit events for a key arrive in the same task as its keydown.
+      later(() => resolvePendingKey(field, st), 0);
+    }
+
+    function onEdit(event, before) {
+      const field = fieldFor(origin(event));
+      if (!collects(field)) return;
+      const st = stateFor(field);
+      st.pendingKey = null; // the key did reach the box
+      // beforeinput and input both describe one edit: use beforeinput (a page
+      // can cancel it, and then no input follows), and input only when alone.
+      if (before) st.sawBefore = true;
+      else if (st.sawBefore) {
+        st.sawBefore = false;
+        return;
+      }
+      const type = event.inputType || '';
+      // Only a plain insert says how long the box should now be; any other edit
+      // (a delete, an undo, a paste) can shorten it legitimately.
+      if (type !== 'insertText') st.expect = null;
+      // Pastes and drops are logged by the paste line; composition by compositionend.
+      if (/Composition|FromPaste|FromDrop|FromYank|Replacement/.test(type)) return;
+      if (type === 'historyUndo' || type === 'historyRedo') {
+        st.typed = '';
+        return afterCollect(field, st);
+      }
+      const span = before ? targetLength(event, field) : 0;
+      if (type === 'insertText' || type === 'insertParagraph' || type === 'insertLineBreak') {
+        const text = type === 'insertText' ? String(event.data ?? '') : ' ';
+        // On input alone the box already holds the text; on beforeinput it is about to.
+        const lengthNow = bare(textOf(field)).length;
+        if (span) removeTyped(field, st, span);
+        addTyped(field, st, text);
+        if (span) st.expect = null;
+        else if (before) expectInsert(st, text, lengthNow);
+        else st.expect = lengthNow;
+      } else if (type === 'deleteContentBackward') {
+        removeTyped(field, st, Math.max(1, span));
+      } else if (type === 'deleteWordBackward' || type === 'deleteSoftLineBackward' || type === 'deleteHardLineBackward') {
+        if (span) removeTyped(field, st, span);
+        else removeTypedWord(field, st);
+      } else if (type.startsWith('delete')) {
+        removeTyped(field, st, span);
+      }
+    }
+
+    on('beforeinput', (event) => onEdit(event, true));
+    on('input', (event) => onEdit(event, false));
+    on('compositionend', (event) => {
+      const field = fieldFor(origin(event));
+      if (!collects(field) || !event.data) return;
+      const st = stateFor(field);
+      addTyped(field, st, event.data);
+      st.expect = null; // the composed text may already be in the box
+    });
+
     // Typing is logged once, when the field is left or Enter is pressed, by
     // comparing the field's text with what it held before.
     function flushTyped(field) {
+      const st = passState.get(field);
+      if (st) {
+        cancel(st.pause);
+        resolvePendingKey(field, st);
+        checkDrop(field, st);
+        // One drop is enough when the box is left empty: a short edit in a fresh box.
+        if (!st.passThrough && st.drops >= 1 && !bare(textOf(field))) st.passThrough = true;
+        if (st.passThrough && !isSensitive(field)) {
+          if (bare(st.typed) && !kept(field, st)) return flushCollected(field, st);
+          st.typed = '';
+          // Only zero-width characters or spaces moved: nothing was typed that stayed.
+          const raw = textOf(field);
+          if (bare(raw) === bare(lastValue.get(field) ?? '')) {
+            lastValue.set(field, raw);
+            return;
+          }
+        }
+        st.typed = '';
+      }
+      // An editable box holding only zero-width characters or spaces: nothing
+      // to log (the empty typed lines from Slides).
+      if (collects(field) && !bare(textOf(field))) {
+        lastValue.set(field, textOf(field));
+        return;
+      }
       const secret = isSensitive(field); // decide before reading the value
       const raw = textOf(field);
       const now = clean(raw);
@@ -287,6 +566,7 @@
       if (!field) return;
       isSensitive(field);
       lastValue.set(field, textOf(field));
+      forgetExpect(field);
     }
 
     function onFocusout(event) {
@@ -322,8 +602,12 @@
       const field = fieldFor(start);
       if (!field) return;
       const secret = isSensitive(field); // on every key, so a later show toggle can't unmask it
+      onKeyForCollect(event, field);
       if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
       if (field.localName !== 'input') {
+        // In a pass-through box (a slide, a document) Enter starts a new line;
+        // it is collected as a space and the line is logged later.
+        if (passState.get(field)?.passThrough && !secret) return;
         flushTyped(field); // chat boxes clear themselves on Enter, so read now
         return;
       }
@@ -349,6 +633,7 @@
     for (const [type, verb] of [['copy', 'copied'], ['cut', 'cut']]) {
       on(type, (event) => {
         const field = fieldFor(origin(event));
+        forgetExpect(field);
         const secret = isSensitive(field) || isSensitive(fieldFor(deepActive()));
         const text = secret ? '' : selectedText();
         const shown = secret ? '[hidden]' : clean(text) ? quote(text) : '(text not readable)';
@@ -356,11 +641,30 @@
       });
     }
 
+    // What a paste without plain text held: only its kind, never a file name or contents.
+    function pastedKind(data) {
+      try {
+        const files = [...(data?.files ?? [])];
+        const items = [...(data?.items ?? [])].filter((i) => i.kind === 'file');
+        const types = [...(data?.types ?? [])].map((t) => String(t).toLowerCase());
+        const fileTypes = files.length ? files.map((f) => String(f.type).toLowerCase()) : items.map((i) => String(i.type).toLowerCase());
+        const count = fileTypes.length || (types.includes('files') ? 1 : 0);
+        if (count === 1 && (fileTypes[0] ?? '').startsWith('image/')) {
+          const sub = fileTypes[0].slice(6);
+          return /^(png|jpeg|jpg|gif|webp|svg\+xml|bmp|tiff|heic|heif|avif)$/.test(sub) ? `an image (${sub})` : 'an image';
+        }
+        if (count) return `${count} file(s)`;
+        if (types.some((t) => t !== 'text/plain')) return 'formatted content';
+      } catch {}
+      return '(not text)';
+    }
+
     on('paste', (event) => {
       const field = fieldFor(origin(event));
       if (field) flushTyped(field); // log what was typed before the paste moves the baseline
+      forgetExpect(field);
       const text = event.clipboardData?.getData('text/plain') ?? '';
-      const shown = isSensitive(field) ? '[hidden]' : clean(text) ? quote(text) : '(not text)';
+      const shown = isSensitive(field) ? '[hidden]' : clean(text) ? quote(text) : pastedKind(event.clipboardData);
       log('pasted', `pasted ${shown}${field ? ` into ${describe(field)}` : ''}`);
       // The pasted text is already logged; don't log it again as typing.
       if (field) setTimeout(() => lastValue.set(field, textOf(field)), 0);
@@ -405,7 +709,7 @@
     // Reading the page itself: once after load, and again when the address
     // changes without a reload (Gmail and other single-page apps).
     if (window === window.top) {
-      let lastRead = '';
+      let lastRead = null; // the last read that was logged
       let lastHref = location.href;
       const readPage = () => {
         if (!alive() || !document.body) return;
@@ -418,16 +722,26 @@
         const fields = document.querySelectorAll(
           'input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea,[contenteditable=""],[contenteditable="true"]',
         ).length;
-        // Skip a re-read that found the same page (a link that only moved within it).
-        const signature = [location.origin + location.pathname + location.search, document.title, words, ...headings].join('|');
-        if (signature === lastRead) return;
-        lastRead = signature;
+        // Skip a re-read that found the same page (a link that only moved within
+        // it). After a change of hash only (Slides moves #slide=... while
+        // editing), the same title and headings with a word count within about
+        // 20% of the last logged read is the same page too.
+        const place = [location.origin + location.pathname + location.search, document.title, ...headings].join('|');
+        if (lastRead && lastRead.place === place) {
+          if (words === lastRead.words) return;
+          if (Math.abs(words - lastRead.words) <= 0.2 * Math.max(lastRead.words, 1)) return;
+        }
+        lastRead = { place, words };
         log(
           'page',
           `read page: about ${words} words, ${fields} form fields, ${
             headings.length ? `headings: ${headings.join(' | ')}` : 'no headings'
           }`,
         );
+        if (FULL_TEXT) {
+          const all = scrub(clean(document.body.innerText ?? document.body.textContent));
+          if (all) log('text', `page text: ${all.length > FULL_TEXT_MAX ? `${all.slice(0, FULL_TEXT_MAX)}…` : all}`);
+        }
       };
       const afterLoad = () => setTimeout(readPage, 1200);
       if (document.readyState === 'complete') afterLoad();

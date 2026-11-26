@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegation experiment</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+  pre { background: #f4f4f4; padding: 8px; overflow-x: auto; white-space: pre; }
+</style>
+</head>
+<body>
+<h1>Delegation experiment</h1>
+<p>Console: <code>exp.start({ items: ['d1'] })</code>, <code>exp.status()</code>, <code>exp.stop()</code>. Results are PUT to <code>/results/delegation.json</code>.</p>
+<pre id="status">loading…</pre>
+<pre id="summary"></pre>
+<script src="./cloud-bundle.js"></script>
+<script type="module">
+  import { createRunner, makeLocal } from './exp.js';
+  const runner = createRunner({
+    local: makeLocal(),
+    cloudCall: (args) => (globalThis.cloud ? globalThis.cloud.call(args) : Promise.resolve({ ok: false, error: 'cloud-bundle.js not loaded' })),
+    save: async (r) => {
+      const res = await fetch('/results/delegation.json', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r, null, 2) });
+      if (!res.ok) throw new Error(`save failed: HTTP ${res.status}`);
+    },
+    defaultModel: globalThis.cloud?.CLOUD_MODEL,
+  });
+  window.exp = { start: runner.start, status: runner.status, stop: runner.stop, results: runner.getResults };
+  const show = () => {
+    document.getElementById('status').textContent = JSON.stringify({ ...runner.status(), cloudBundle: !!globalThis.cloud, onDeviceApi: !!globalThis.LanguageModel }, null, 2);
+    document.getElementById('summary').textContent = runner.getResults()?.summary?.table ?? '';
+  };
+  show();
+  setInterval(show, 1000);
+</script>
+</body>
+</html>

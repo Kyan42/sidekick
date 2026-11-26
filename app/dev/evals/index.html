@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Sidekick labels</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="label.css">
+<script src="label.js" defer></script>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="top-in">
+    <p class="day"><span class="eyebrow">Sidekick labels</span> <span id="dayName" class="eyebrow"></span><select id="daySelect" hidden aria-label="Day"></select></p>
+    <p class="progress"><span id="progress" class="n">…</span><span id="selInfo" class="sel" hidden></span></p>
+    <p id="saveState" class="save" role="status" aria-live="polite"></p>
+  </div>
+  <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Which task was each burst?</h1>
+    <p>Give every burst the task you were really doing. Sidekick's own note and episode are shown for reference only. Judging the note is optional.</p>
+    <p class="keys" id="keys">
+      <span><kbd>j</kbd> <kbd>k</kbd> move</span>
+      <span><kbd>Enter</kbd> task (<kbd>Shift</kbd>+<kbd>Enter</kbd> keeps it as a new name)</span>
+      <span><kbd>s</kbd> same as above</span>
+      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> note right · partly · wrong</span>
+      <span><kbd>c</kbd> comment</span>
+      <span><kbd>o</kbd> what happened</span>
+      <span><kbd>x</kbd> select, <kbd>Shift</kbd>+<kbd>j</kbd> <kbd>k</kbd> extend</span>
+      <span><kbd>n</kbd> next unlabelled</span>
+      <span><kbd>Delete</kbd> clear task</span>
+      <span><kbd>Esc</kbd> back</span>
+    </p>
+  </section>
+
+  <div class="layout">
+    <div id="list" class="list" aria-label="Bursts"></div>
+    <aside class="tasks" aria-labelledby="tasksHead">
+      <h2 id="tasksHead">Your tasks</h2>
+      <div id="taskList" class="task-list"></div>
+      <p class="small" id="taskHelp">Rename a task to another task's name to merge them. <b>Ongoing</b>: never really finishes, like email. <b>Detour</b>: a quick unrelated lookup.</p>
+    </aside>
+  </div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+</body>
+</html>

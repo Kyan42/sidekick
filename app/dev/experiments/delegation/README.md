@@ -1,0 +1,5 @@
+Delegation experiment: can cloud Gemini do the hard part of "make my answer stronger" without seeing personal details? Arms: L (local), G / G+ (cloud guidance only), R-code / R-model (redact, cloud rewrite, restore), C (cloud ceiling); synthetic corpus only.
+Serve: `node app/dev/experiments/serve.mjs` then open `http://localhost:5192/app/dev/experiments/delegation/index.html` in Chrome with the on-device model available.
+Run: `exp.start({ items: ['d1'] })` (smoke test), then `exp.start({ arms: ['L','G','G+','R-code','R-model','C'], judge: true, model: 'gemini-3.5-flash-lite' })`; poll `exp.status()`, cancel with `exp.stop()`.
+Results are PUT after every item to `/results/delegation.json` (written to research_notes/.../experiments/delegation.json); `summary.table` is the per-arm table.
+Rebuild cloud bundle from `app/`: `node_modules/.bin/esbuild dev/experiments/delegation/cloud-src.js --bundle --format=iife --minify --outfile=dev/experiments/delegation/cloud-bundle.js`; tests: `node --test dev/experiments/delegation/logic.test.mjs`.

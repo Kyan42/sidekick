@@ -63,6 +63,12 @@ const ICONS = {
   notes: ['M6 4h12v16H6z', 'M9 8.5h6M9 12h6M9 15.5h3.5'],
   arrow: ['M5 12h13', 'M13 6.5l5.5 5.5-5.5 5.5'],
   spin: ['M12 4a8 8 0 1 0 8 8'],
+  resume: ['M9.5 14.5L4.5 9.5l5-5', 'M4.5 9.5h9.5a5.5 5.5 0 0 1 0 11h-3'],
+  ring: ['M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z'],
+  ringdot: ['M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z', 'M12 10.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5z'],
+  external: ['M13.5 5.5h5v5', 'M18.5 5.5l-7 7', 'M16.5 13.5v5h-11v-11h5'],
+  close: ['M7 7l10 10M17 7L7 17'],
+  calendar: ['M5 6.5h14v12.5H5z', 'M5 10.5h14', 'M9 4.5v4M15 4.5v4'],
 };
 
 function icon(name, cls = '') {
@@ -116,6 +122,29 @@ function agoShort(t) {
   return dayLabel(t).toLowerCase() === 'yesterday' ? 'yesterday' : dayLabel(t);
 }
 
+// "3 hours ago", "yesterday at 4:10 PM": for sentences such as "Last worked on …".
+function agoLong(t) {
+  if (!t) return '';
+  const d = Date.now() - t;
+  if (d < 60_000) return 'a moment ago';
+  if (d < 60 * MIN) return `${plural(Math.round(d / MIN), 'minute')} ago`;
+  if (d < 12 * 60 * MIN && startOfDay(t) === startOfDay(Date.now())) {
+    const hrs = Math.round(d / (60 * MIN));
+    return hrs <= 1 ? 'about an hour ago' : `${hrs} hours ago`;
+  }
+  return `${dayLabel(t).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())} at ${clock(t)}`;
+}
+
+// "2:40 PM" today, otherwise "Yesterday 2:40 PM" or "Mon 2:40 PM".
+function dayTime(t) {
+  return startOfDay(t) === startOfDay(Date.now()) ? clock(t) : `${dayLabel(t)} ${clock(t)}`;
+}
+
+// dayTime inside a sentence: "at 2:40 PM", "yesterday at 2:40 PM", "Mon at 2:40 PM".
+function inText(t) {
+  return startOfDay(t) === startOfDay(Date.now()) ? `at ${clock(t)}` : `${dayLabel(t).replace(/^Yesterday$/, 'yesterday')} at ${clock(t)}`;
+}
+
 function range(a, b) {
   if (!a || !b) return '';
   if (startOfDay(a) === startOfDay(b)) {
@@ -156,6 +185,7 @@ const HOW = {
   place: 'same page',
   link: 'followed a link',
   match: 'model matched',
+  standing: 'email or calendar',
   new: 'started this episode',
 };
 
@@ -181,7 +211,29 @@ const S = {
   download: { active: false, progress: null, error: '' },
   clearArmed: false,
   clearMsg: '',
+  exporting: false,
+  exportMsg: '',
   pausing: false,
+  // Reminders (State.nudge). All of these are keyed by the reminder's id.
+  nudgeGone: '', // acted on here: stays hidden even if a later state still carries it
+  nudgeSeen: '', // 'seen' already sent
+  nudgeTold: '', // arrival already announced
+  nudgeMsg: '', // a short line shown after "Don't remind me"
+  nudgeSaving: false, // a set-nudge-options request is on its way
+  // Background research (State.research). Offer keys are `${episodeId}:${t}`.
+  rs: {
+    offerGone: '', // offer acted on here: stays hidden even if a later state still carries it
+    offerTold: '', // arrival already announced
+    front: 'nudge', // which card is shown in full when a reminder and an offer both wait
+    drafts: new Map(), // episodeId -> the person's edited question
+    sending: new Set(), // episodeIds with a 'send' on its way from this panel
+    notSent: new Map(), // episodeId -> why the last 'send' was not sent
+    sent: null, // { episodeId, title, subject, phase } for a send made in this panel
+    log: null, // ResearchSent[] | null while loading
+    logError: false,
+    saving: false, // a set-research-options request is on its way
+    focus: null, // episode id whose Research section gets focus once it opens
+  },
 };
 
 const model = () => S.state?.model?.status ?? 'checking';
@@ -379,8 +431,12 @@ const viewMemory = h('section', { class: 'view', id: 'view-memory', role: 'tabpa
 // Settings view
 const viewSettings = h('section', { class: 'view', id: 'view-settings', hidden: true, 'aria-label': 'Settings' });
 
+// The reminder card sits between the header and the views, outside any scroll
+// area, so it shows in Chat and Memory without scrolling and never covers the composer.
+const nudgeSlot = h('div', { class: 'nudge-slot', hidden: true });
+
 const main = h('main', {}, viewChat, viewMemory, viewSettings);
-put(root, header, banner, main, announcer);
+put(root, header, banner, nudgeSlot, main, announcer);
 
 /* ====================================================================== */
 /* Header                                                                 */
@@ -533,8 +589,12 @@ function show(view) {
     loadEpisodes();
     renderMemory();
   }
-  if (view === 'settings') renderSettings();
+  if (view === 'settings') {
+    renderSettings();
+    loadResearchLog();
+  }
   if (view === 'chat') renderChat();
+  renderNudge();
 }
 
 /* ====================================================================== */
@@ -562,7 +622,9 @@ function applyState(st) {
   // paused, so redraw it when either changes while it is showing.
   const memoryChanged = prev?.memory?.episodeCount !== st.memory?.episodeCount;
   const pauseChanged = prev?.capture?.paused !== st.capture?.paused;
-  if (prev && !chatEmpty.hidden && (memoryChanged || pauseChanged)) renderEmptyChat();
+  if (prev && !chatEmpty.hidden && (memoryChanged || pauseChanged || prev.research?.auto !== st.research?.auto)) renderEmptyChat();
+  if (prev) onResearchChange(prev, st);
+  renderNudge();
 }
 
 function onNote(note) {
@@ -620,7 +682,16 @@ function renderEmptyChat() {
       { class: 'how' },
       howRow('chip', 'Notes', 'Written on this device as you browse.'),
       howRow('chip', 'Answers', 'Worked out on this device from those notes.'),
-      howRow('cloud', 'Writing help', 'Would need a cloud model. You see exactly what would be sent; in this version nothing is.', 'cloud'),
+      researchOptions(S.state)
+        ? howRow(
+            'cloud',
+            'Research',
+            researchOptions(S.state).auto
+              ? 'With “Send without asking” on, a suggested question goes to Google’s Gemini by itself. Only the question leaves; your notes and activity stay on this device.'
+              : 'Only a question you approve goes to Google’s Gemini, to look something up. Your notes and activity stay on this device.',
+            'cloud',
+          )
+        : howRow('cloud', 'Writing help', 'Would need a cloud model. You see exactly what would be sent; in this version nothing is.', 'cloud'),
     ),
   );
 }
@@ -653,13 +724,16 @@ function newConversation() {
   announce('New conversation.');
 }
 
-function startTurn(text) {
+// `episodeId`: the turn is about one known episode (from a reminder), so the
+// core opens it directly instead of searching.
+function startTurn(text, { episodeId = null } = {}) {
   text = str(text).trim();
-  if (!text || activeTurn() || !modelReady()) return;
+  if (!text || activeTurn() || !modelReady()) return false;
   const turn = {
     id: newId('req'), // the requestId
     conv: S.conversationId,
     text,
+    episodeId: typeof episodeId === 'number' ? episodeId : null,
     steps: [],
     status: 'sending',
     startedAt: Date.now(),
@@ -676,7 +750,9 @@ function startTurn(text) {
   updateComposer();
   ensureTicker();
 
-  request('ask', { conversationId: turn.conv, requestId: turn.id, text }, { patience: 20_000, once: true })
+  const fields = { conversationId: turn.conv, requestId: turn.id, text };
+  if (turn.episodeId != null) fields.episodeId = turn.episodeId;
+  request('ask', fields, { patience: 20_000, once: true })
     .then(() => {
       if (turn.status === 'sending') {
         turn.status = 'running';
@@ -690,6 +766,7 @@ function startTurn(text) {
       renderTurn(turn);
       updateComposer();
     });
+  return true;
 }
 
 const KINDS = new Set(['search', 'open', 'ask', 'answer', 'handoff', 'error']);
@@ -810,7 +887,7 @@ function buildTurn(turn) {
 
 function retryTurn(turn) {
   if (activeTurn()) return;
-  startTurn(turn.text);
+  startTurn(turn.text, { episodeId: turn.episodeId });
 }
 
 function stepList(steps, turn) {
@@ -861,14 +938,14 @@ function stepRow(s, turn) {
   );
 }
 
-function marker(source, label) {
+function marker(source, label, title) {
   const code = source === 'code';
   const cloud = source === 'cloud';
   return h(
     'span',
     {
       class: `marker ${code ? 'code' : cloud ? 'cloud' : 'device'}`,
-      title: code ? 'Done by the extension’s own code, on this device' : cloud ? 'Would use a cloud model' : 'Done by the model on this device',
+      title: title ?? (code ? 'Done by the extension’s own code, on this device' : cloud ? 'Goes to a cloud model' : 'Done by the model on this device'),
     },
     icon(code ? 'code' : cloud ? 'cloud' : 'chip'),
     h('span', { class: 'marker-label' }, label ?? (code ? 'code' : cloud ? 'cloud' : 'on-device')),
@@ -1042,7 +1119,7 @@ function handoffBlock(s) {
     h(
       'p',
       { class: 'handoff-why' },
-      'This needs writing help from a cloud model, which isn’t connected in this version. Nothing has left this device. This is exactly what would be sent:',
+      'This needs writing help from a cloud model. Sidekick doesn’t send writing requests anywhere, so nothing has left this device. This is exactly what would be sent:',
     ),
     pre,
     h('div', { class: 'handoff-foot' }, copyBtn, marker(s.source, s.source === 'code' ? 'code' : 'prepared on-device'), stepTime(s) && h('span', {}, stepTime(s))),
@@ -1127,6 +1204,8 @@ function updateComposer() {
         'New conversation',
       ),
   );
+  // "Catch me up" waits while a request is running.
+  patchNudge();
 }
 
 function onSubmit(e) {
@@ -1211,6 +1290,7 @@ function ensureTicker() {
 setInterval(() => {
   renderStrip();
   if (S.view === 'memory' && S.openId == null) renderEpisodeList();
+  patchNudge();
 }, 30_000);
 
 /* ====================================================================== */
@@ -1387,6 +1467,1169 @@ function startDownload() {
 }
 
 /* ====================================================================== */
+/* Reminder card (State.nudge)                                            */
+/* ====================================================================== */
+
+// The core decides whether a reminder exists and words its `because`; the panel
+// only shows State.nudge and reports what the user did with `nudge-action`.
+// An older core sends no `nudge`, and then none of this ever shows.
+
+function nudgeOptions(st) {
+  const n = st?.nudges;
+  if (!n || typeof n !== 'object') return null;
+  const c = n.counts && typeof n.counts === 'object' ? n.counts : {};
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  return {
+    enabled: n.enabled !== false,
+    awayMs: typeof n.awayMs === 'number' ? n.awayMs : 20 * MIN,
+    counts: { shown: num(c.shown), caughtUp: num(c.caughtUp), later: num(c.later), muted: num(c.muted), expired: num(c.expired) },
+  };
+}
+
+// The waiting reminder, cleaned up, or null.
+function currentNudge() {
+  const n = S.state?.nudge;
+  if (!n || typeof n !== 'object' || typeof n.id !== 'string' || !n.id || typeof n.episodeId !== 'number') return null;
+  if (n.id === S.nudgeGone) return null;
+  return {
+    id: n.id,
+    episodeId: n.episodeId,
+    title: str(n.episodeTitle).trim() || 'Untitled task',
+    lastT: typeof n.lastT === 'number' ? n.lastT : null,
+    because: str(n.because).trim(),
+    notes: (Array.isArray(n.lastNotes) ? n.lastNotes : []).map((x) => str(x).trim()).filter(Boolean).slice(0, 3),
+  };
+}
+
+// The card in the page, keyed by the reminder's id so that the frequent state
+// broadcasts patch it in place instead of rebuilding it (which would replay the
+// entrance, drop focus and close the notes disclosure).
+const nudgeCard = { id: '', el: null, ago: null, catchBtn: null, why: null, muteRow: null, research: null, peek: null, armed: false, armTimer: 0, n: null };
+let nudgeMsgTimer = 0;
+let msgEl = null;
+
+// The slot holds at most one full card. A reminder is about the page the person
+// is on now and expires within minutes; a research offer keeps until it is
+// answered. So when both wait, the reminder is shown in full and the offer as a
+// one-line row under it (which can swap the two), never two full cards.
+function renderNudge() {
+  const n = currentNudge();
+  if (!n && nudgeCard.el) dropNudgeCard();
+  else if (n && n.id !== nudgeCard.id) {
+    if (nudgeCard.el) dropNudgeCard();
+    buildNudgeCard(n);
+  } else if (n) {
+    nudgeCard.n = n;
+    patchNudge();
+  }
+  syncOfferCard();
+  renderSlot();
+}
+
+function renderSlot() {
+  const nEl = nudgeCard.el;
+  const oEl = offerCard.el;
+  const kids = [];
+  if (nEl && oEl) {
+    if (S.rs.front === 'offer') kids.push(oEl, nudgePeek());
+    else kids.push(nEl, offerPeek());
+  } else if (nEl) kids.push(nEl);
+  else if (oEl) kids.push(oEl);
+  const row = sentRow();
+  if (row) kids.push(row);
+  if (!nEl && !oEl && S.nudgeMsg) {
+    if (msgEl?.dataset.msg !== S.nudgeMsg) {
+      msgEl = h('p', { class: 'nudge-done', role: 'status', 'data-msg': S.nudgeMsg }, icon('check', 'sm'), h('span', {}, S.nudgeMsg));
+    }
+    kids.push(msgEl);
+  }
+  // Touch the slot's children only when they change, so a focused button keeps focus.
+  const same = kids.length === nudgeSlot.childNodes.length && kids.every((k, i) => nudgeSlot.childNodes[i] === k);
+  if (!same) {
+    const hadFocus = nudgeSlot.contains(document.activeElement);
+    put(nudgeSlot, kids);
+    if (hadFocus && !nudgeSlot.contains(document.activeElement)) focusAfterNudge();
+  }
+  nudgeSlot.hidden = S.view === 'settings' || kids.length === 0;
+  noticeNudge();
+  noticeOffer();
+}
+
+// The one-line stand-in for the reminder while the offer is shown in full.
+function nudgePeek() {
+  const n = nudgeCard.n;
+  if (!nudgeCard.peek) {
+    nudgeCard.peek = h('button', {
+      type: 'button',
+      class: 'slot-peek',
+      onclick: () => {
+        S.rs.front = 'nudge';
+        renderSlot();
+        nudgeCard.el?.focus();
+      },
+    });
+  }
+  put(nudgeCard.peek, icon('resume', 'sm peek-i device'), h('span', { class: 'peek-text' }, h('b', {}, 'Pick up where you left off '), n?.title ?? ''), h('span', { class: 'peek-go' }, 'Show'));
+  nudgeCard.peek.setAttribute('aria-label', `Show the reminder about “${n?.title ?? ''}”`);
+  return nudgeCard.peek;
+}
+
+function dropNudgeCard() {
+  const hadFocus = !!nudgeCard.el?.contains(document.activeElement) || !!nudgeCard.peek?.contains(document.activeElement);
+  clearTimeout(nudgeCard.armTimer);
+  nudgeCard.el.remove();
+  nudgeCard.peek?.remove();
+  Object.assign(nudgeCard, { id: '', el: null, ago: null, catchBtn: null, why: null, muteRow: null, research: null, peek: null, armed: false, n: null });
+  if (hadFocus) focusAfterNudge();
+}
+
+// Where focus goes when the card it was in goes away: the composer in Chat,
+// otherwise the selected tab.
+function focusAfterNudge() {
+  if (S.view === 'chat' && !composer.hidden) textarea.focus();
+  else (S.view === 'memory' ? tabMemory : tabChat).focus();
+}
+
+// Announce the arrival once (politely, without moving focus) and send 'seen'
+// once, both only when the card can actually be seen.
+function noticeNudge() {
+  const n = nudgeCard.n;
+  // Only the full card counts as seen, not the one-line row.
+  if (!n || nudgeSlot.hidden || nudgeCard.el?.parentNode !== nudgeSlot) return;
+  if (S.nudgeTold !== n.id) {
+    S.nudgeTold = n.id;
+    announce(`Reminder: pick up where you left off on “${n.title}”.`);
+  }
+  if (S.nudgeSeen !== n.id && document.visibilityState === 'visible') {
+    S.nudgeSeen = n.id;
+    request('nudge-action', { id: n.id, action: 'seen' }, { patience: 10_000 }).then(applyState, () => {});
+  }
+}
+document.addEventListener('visibilitychange', noticeNudge);
+
+function buildNudgeCard(n) {
+  const earlier = n.notes.slice(1);
+  const earlierList = h(
+    'ol',
+    { class: 'nudge-earlier', id: 'nudge-earlier', hidden: true },
+    earlier.map((t) => h('li', {}, t)),
+  );
+  const moreBtn =
+    earlier.length > 0 &&
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'nudge-more',
+        'aria-expanded': 'false',
+        'aria-controls': 'nudge-earlier',
+        onclick: (e) => {
+          const open = earlierList.hidden;
+          earlierList.hidden = !open;
+          e.currentTarget.setAttribute('aria-expanded', String(open));
+          nudgeCard.el?.classList.toggle('open', open);
+        },
+      },
+      icon('chev', 'sm chev'),
+      earlier.length === 1 ? '1 earlier note' : `${earlier.length} earlier notes`,
+    );
+
+  const catchBtn = h('button', { type: 'button', class: 'primary', 'aria-describedby': 'nudge-why', onclick: () => nudgeCatchUp() }, 'Catch me up');
+  const ago = h('p', { class: 'nudge-ago' });
+  const why = h('p', { class: 'nudge-why', id: 'nudge-why', hidden: true });
+  const muteRow = h('div', { class: 'nudge-mute' });
+  const research = h('p', { class: 'nudge-research', hidden: true });
+
+  const el = h(
+    'section',
+    {
+      class: 'nudge entering',
+      tabindex: '-1',
+      'aria-labelledby': 'nudge-head nudge-title',
+      onanimationend: (e) => e.target === el && el.classList.remove('entering'),
+    },
+    h('div', { class: 'nudge-eyebrow' }, icon('resume', 'sm'), h('h2', { id: 'nudge-head' }, 'Pick up where you left off')),
+    h('p', { class: 'nudge-title', id: 'nudge-title', title: n.title }, n.title),
+    ago,
+    // On a short panel only this middle part scrolls; the title and the actions stay put.
+    (n.notes.length > 0 || n.because) &&
+      h(
+        'div',
+        { class: 'nudge-body' },
+        n.notes.length > 0 &&
+          h(
+            'div',
+            { class: 'nudge-notes' },
+            h('h3', {}, 'Where you left off', marker('on_device', 'on-device note')),
+            h('p', { class: 'nudge-note' }, n.notes[0]),
+            moreBtn,
+            earlier.length > 0 && earlierList,
+          ),
+        n.because && h('p', { class: 'nudge-because' }, marker('code'), h('span', { title: n.because }, n.because)),
+      ),
+    research,
+    h(
+      'div',
+      { class: 'nudge-actions' },
+      catchBtn,
+      h('button', { type: 'button', onclick: () => nudgeAct('later') }, 'Not now'),
+    ),
+    why,
+    muteRow,
+  );
+  Object.assign(nudgeCard, { id: n.id, el, ago, catchBtn, why, muteRow, research, peek: null, armed: false, n });
+  S.nudgeMsg = '';
+  S.rs.front = 'nudge'; // a new reminder comes first
+  clearTimeout(nudgeMsgTimer);
+  patchNudge();
+  renderMuteRow();
+  checkNudgeResearch();
+}
+
+// Updates the parts that change while the card is up: the relative time and
+// whether "Catch me up" can run now.
+function patchNudge() {
+  const { n, ago, catchBtn, why } = nudgeCard;
+  if (!n) return;
+  ago.textContent = n.lastT ? `Last worked on ${agoLong(n.lastT)}` : '';
+  ago.title = n.lastT ? new Date(n.lastT).toLocaleString() : '';
+  ago.hidden = !n.lastT;
+  const reason = !modelReady()
+    ? 'Catching up needs the on-device model, which isn’t ready yet. Your notes are still here.'
+    : activeTurn()
+      ? 'You can catch up once the current answer finishes.'
+      : '';
+  catchBtn.disabled = !!reason;
+  why.hidden = !reason;
+  put(why, reason && icon('chip'), reason && h('span', {}, reason));
+}
+
+// "Don't remind me about this task" asks once before muting: the core has no
+// way to undo it.
+function renderMuteRow() {
+  const row = nudgeCard.muteRow;
+  if (!row) return;
+  const hadFocus = row.contains(document.activeElement);
+  if (!nudgeCard.armed) {
+    put(row, h('button', { type: 'button', class: 'nudge-mute-btn', onclick: armMute }, 'Don’t remind me about this task'));
+    if (hadFocus) row.querySelector('button')?.focus();
+    return;
+  }
+  const cancel = h('button', { type: 'button', class: 'nudge-mute-btn', onclick: disarmMute }, 'Cancel');
+  put(
+    row,
+    h('span', { class: 'nudge-mute-q' }, 'Never remind me about this task again?'),
+    h('button', { type: 'button', class: 'nudge-mute-btn confirm', onclick: () => nudgeAct('mute') }, 'Stop reminding me'),
+    cancel,
+  );
+  if (hadFocus) cancel.focus();
+}
+
+function armMute() {
+  nudgeCard.armed = true;
+  renderMuteRow();
+  clearTimeout(nudgeCard.armTimer);
+  nudgeCard.armTimer = setTimeout(disarmMute, 8000);
+}
+
+function disarmMute() {
+  clearTimeout(nudgeCard.armTimer);
+  if (!nudgeCard.armed) return;
+  nudgeCard.armed = false;
+  renderMuteRow();
+}
+
+// 'later' and 'mute': hide at once, then tell the core.
+function nudgeAct(action) {
+  const n = nudgeCard.n;
+  if (!n) return;
+  S.nudgeGone = n.id;
+  if (action === 'mute') {
+    S.nudgeMsg = `You won’t be reminded about “${n.title}” again.`;
+    announce(S.nudgeMsg);
+    clearTimeout(nudgeMsgTimer);
+    nudgeMsgTimer = setTimeout(() => {
+      S.nudgeMsg = '';
+      renderNudge();
+    }, 5000);
+  } else {
+    announce('Okay, not now.');
+  }
+  renderNudge();
+  request('nudge-action', { id: n.id, action }, { patience: 15_000 }).then(applyState, () => {});
+}
+
+function nudgeCatchUp() {
+  const n = nudgeCard.n;
+  if (!n || !modelReady() || activeTurn()) return;
+  S.nudgeGone = n.id;
+  request('nudge-action', { id: n.id, action: 'catch-up' }, { patience: 15_000 }).then(applyState, () => {});
+  if (S.view !== 'chat') show('chat');
+  startTurn(`Where did I leave off on “${n.title}”?`, { episodeId: n.episodeId });
+  renderNudge();
+  textarea.focus();
+}
+
+/* ====================================================================== */
+/* Background research (State.research)                                   */
+/* ====================================================================== */
+
+// The core decides whether to offer research and writes the question; the panel
+// shows the offer, lets the person edit or send it, and shows the stored answer.
+// An older core sends no `research`, and then none of this shows and none of
+// these requests are ever sent (an unanswered request would look like a core
+// that is not there).
+
+function researchOptions(st) {
+  const r = st?.research;
+  if (!r || typeof r !== 'object') return null;
+  const c = r.counts && typeof r.counts === 'object' ? r.counts : {};
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  return {
+    enabled: r.enabled !== false,
+    auto: r.auto === true,
+    leaveMs: typeof r.leaveMs === 'number' ? r.leaveMs : MIN,
+    running: num(r.running),
+    counts: { offered: num(c.offered), sent: num(c.sent), later: num(c.later), never: num(c.never), failed: num(c.failed) },
+  };
+}
+
+const cloudReady = () => S.state?.cloud?.configured === true;
+
+function currentOffer() {
+  const o = S.state?.research?.offer;
+  if (!o || typeof o !== 'object' || typeof o.episodeId !== 'number') return null;
+  const subject = str(o.subject).trim();
+  const question = str(o.question).trim();
+  if (!subject || !question) return null;
+  const key = `${o.episodeId}:${o.t}`;
+  if (key === S.rs.offerGone) return null;
+  return { key, episodeId: o.episodeId, title: str(o.episodeTitle).trim() || 'Untitled task', subject, question, search: o.search === true };
+}
+
+// Something about research changed in State: lists, the open task, the
+// reminder's line and the log may be out of date.
+function onResearchChange(prev, st) {
+  const a = researchOptions(prev);
+  const b = researchOptions(st);
+  if (!b) return;
+  if (JSON.stringify([a?.running, a?.counts]) === JSON.stringify([b.running, b.counts])) return;
+  scheduleEpisodes();
+  if (S.openId != null) loadDetail(S.openId, { quiet: true });
+  if (S.rs.sent?.phase === 'sending') refreshSent();
+  checkNudgeResearch();
+  if (a?.counts.sent !== b.counts.sent && S.view === 'settings') loadResearchLog();
+}
+
+/* ----- the question ----- */
+
+// The core sends an edited question only if it still names the subject, is at
+// most 300 characters and has no email address, phone number or link. The same
+// checks here (copied from the core's research.js), so the person is told
+// before they press the button; the read-back after sending is what counts.
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+const LINK_RE = /\bhttps?:\/\/|\bwww\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|edu|gov|io|co|uk|info|biz|us|eu|de|fr|ca|au)\b/i;
+const PHONE_RE = /(?:\+?\d{1,2}[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b|\+\d[\d\s().-]{7,}\d/;
+const normText = (s) => str(s).replace(/\s+/g, ' ').trim().toLowerCase();
+
+function questionProblem(text, subject) {
+  const t = str(text).trim();
+  if (!t) return 'Write a question to send.';
+  if (!normText(subject) || !normText(t).includes(normText(subject))) return `Keep “${subject}” in the question. Without it, nothing is sent.`;
+  if (t.length > 300) return 'Keep the question under 300 characters.';
+  if (EMAIL_RE.test(t) || LINK_RE.test(t.replace(EMAIL_RE, ' ')) || PHONE_RE.test(t)) return 'Leave out email addresses, phone numbers and links. A question with them isn’t sent.';
+  return '';
+}
+
+function growField(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = `${Math.min(ta.scrollHeight + 2, 132)}px`;
+}
+
+// The editable question with its hint and the send button. `o`: { episodeId,
+// title, subject, question, prevSentT }. `where`: 'card' or 'detail'. The draft
+// lives in S.rs.drafts, so it survives the task page being rebuilt.
+function questionForm(o, where) {
+  const id = `rq-${where}-${o.episodeId}`;
+  const ta = h('textarea', {
+    id,
+    class: 'rq-input',
+    rows: '2',
+    maxlength: '300',
+    spellcheck: 'true',
+    'data-fk': `rq-${where}`,
+    'aria-describedby': `${id}-hint ${id}-leave`,
+  });
+  ta.value = S.rs.drafts.has(o.episodeId) ? S.rs.drafts.get(o.episodeId) : o.question;
+  const hint = h('p', { class: 'rq-hint', id: `${id}-hint`, 'aria-live': 'polite' });
+  const reset = h(
+    'button',
+    {
+      type: 'button',
+      class: 'rq-reset',
+      'data-fk': `rq-reset-${where}`,
+      onclick: () => {
+        S.rs.drafts.delete(o.episodeId);
+        S.rs.notSent.delete(o.episodeId);
+        ta.value = o.question;
+        growField(ta);
+        sync();
+        ta.focus();
+      },
+    },
+    'Use the suggested question',
+  );
+  const send = h('button', {
+    type: 'button',
+    class: 'primary',
+    'data-fk': `rq-send-${where}`,
+    'aria-describedby': where === 'retry' ? null : `${id}-hint ${id}-leave`,
+    onclick: () => sendResearch(o, where),
+  });
+
+  function sync() {
+    const edited = ta.value.trim() !== o.question;
+    const problem = edited ? questionProblem(ta.value, o.subject) : '';
+    const why = problem || S.rs.notSent.get(o.episodeId) || '';
+    if (hint.textContent !== why) hint.textContent = why;
+    hint.hidden = !why;
+    reset.hidden = !edited;
+    const busy = S.rs.sending.has(o.episodeId);
+    send.disabled = !cloudReady() || !!problem || busy;
+    send.title = !cloudReady() ? 'The cloud isn’t set up in this build' : problem || '';
+    const label = busy ? 'Sending…' : where === 'retry' ? 'Try again' : 'Look it up';
+    if (send.dataset.label !== label) {
+      send.dataset.label = label;
+      put(send, icon(busy ? 'spin' : where === 'retry' ? 'resume' : 'search', `sm${busy ? ' spin' : ''}`), label);
+    }
+  }
+  ta.addEventListener('input', () => {
+    S.rs.drafts.set(o.episodeId, ta.value);
+    S.rs.notSent.delete(o.episodeId);
+    growField(ta);
+    sync();
+  });
+  ta.addEventListener('keydown', (e) => {
+    // Sending leaves the device, so plain Enter is only a new line; Ctrl/Cmd+Enter sends.
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      if (!send.disabled) send.click();
+    }
+  });
+  sync();
+  requestAnimationFrame(() => growField(ta));
+
+  const el = h(
+    'div',
+    { class: 'rq' },
+    h('label', { class: 'rq-label', for: id }, 'Question to send'),
+    ta,
+    h('div', { class: 'rq-under' }, hint, reset),
+  );
+  return { el, ta, send, sync };
+}
+
+// What leaves the device, and whether a web search is used.
+function leaveLines(o, id, search) {
+  return h(
+    'div',
+    { class: 'rq-leave', id: `${id}-leave` },
+    cloudReady()
+      ? h('p', {}, marker('cloud', 'cloud', 'Sent to Google’s Gemini only when you choose Look it up'), h('span', {}, 'Only this question is sent to Google’s Gemini. Your notes and activity stay here.'))
+      : h('p', { class: 'rq-off' }, marker('cloud', 'cloud', 'No cloud model is set up in this build'), h('span', {}, 'The cloud isn’t set up in this build, so nothing can be sent. Your notes and activity stay here.')),
+    search != null &&
+      cloudReady() &&
+      h(
+        'p',
+        { class: 'rq-search' },
+        icon('search', 'sm'),
+        h('span', {}, search ? 'Uses a web search, so the answer can list its sources.' : 'No web search: the answer comes from the model’s memory.'),
+      ),
+  );
+}
+
+/* ----- the offer card ----- */
+
+const offerCard = { key: '', el: null, o: null, form: null, peek: null };
+
+function syncOfferCard() {
+  const o = researchOptions(S.state) ? currentOffer() : null;
+  if (!o && offerCard.el) dropOfferCard();
+  else if (o && o.key !== offerCard.key) {
+    if (offerCard.el) dropOfferCard();
+    buildOfferCard(o);
+  } else if (o) {
+    offerCard.o = o;
+    offerCard.form?.sync();
+  }
+}
+
+function buildOfferCard(o) {
+  const form = questionForm(o, 'card');
+  const el = h(
+    'section',
+    {
+      class: 'nudge offer entering',
+      tabindex: '-1',
+      'aria-labelledby': 'offer-head offer-title',
+      onanimationend: (e) => e.target === el && el.classList.remove('entering'),
+    },
+    h('div', { class: 'nudge-eyebrow offer-eyebrow' }, icon('search', 'sm'), h('h2', { id: 'offer-head' }, 'Look this up?')),
+    h('p', { class: 'nudge-title', id: 'offer-title', title: o.title }, o.title),
+    h(
+      'p',
+      { class: 'offer-picked' },
+      marker('on_device', 'on-device', 'Picked by the model on this device'),
+      h('span', {}, 'Picked ', h('b', {}, `“${o.subject}”`), ' from this task’s titles, on this device. Nothing has been sent.'),
+    ),
+    form.el,
+    leaveLines(o, `rq-card-${o.episodeId}`, o.search),
+    h('div', { class: 'nudge-actions' }, form.send, h('button', { type: 'button', onclick: () => offerAct('later') }, 'Not now')),
+    h('div', { class: 'nudge-mute' }, h('button', { type: 'button', class: 'nudge-mute-btn', onclick: () => offerAct('never') }, 'Don’t suggest for this task')),
+  );
+  Object.assign(offerCard, { key: o.key, el, o, form, peek: null });
+}
+
+function dropOfferCard() {
+  const hadFocus = !!offerCard.el?.contains(document.activeElement) || !!offerCard.peek?.contains(document.activeElement);
+  offerCard.el.remove();
+  offerCard.peek?.remove();
+  Object.assign(offerCard, { key: '', el: null, o: null, form: null, peek: null });
+  S.rs.front = 'nudge';
+  if (hadFocus) focusAfterNudge();
+}
+
+// The one-line stand-in for the offer while a reminder is shown in full.
+function offerPeek() {
+  const o = offerCard.o;
+  if (!offerCard.peek) {
+    offerCard.peek = h('button', {
+      type: 'button',
+      class: 'slot-peek',
+      onclick: () => {
+        S.rs.front = 'offer';
+        renderSlot();
+        offerCard.el?.focus();
+      },
+    });
+  }
+  put(offerCard.peek, icon('search', 'sm peek-i cloud'), h('span', { class: 'peek-text' }, h('b', {}, 'Look this up? '), o?.subject ?? ''), h('span', { class: 'peek-go' }, 'Show'));
+  offerCard.peek.setAttribute('aria-label', `Show the offer to look up “${o?.subject ?? ''}”`);
+  return offerCard.peek;
+}
+
+function noticeOffer() {
+  const o = offerCard.o;
+  if (!o || nudgeSlot.hidden || S.rs.offerTold === o.key) return;
+  S.rs.offerTold = o.key;
+  // Announced even when it waits behind a reminder: the row is in view.
+  announce(`Sidekick can look something up for “${o.title}”. Nothing is sent unless you choose Look it up.`);
+}
+
+function offerAct(action) {
+  const o = offerCard.o;
+  if (!o) return;
+  S.rs.offerGone = o.key;
+  S.nudgeMsg =
+    action === 'never'
+      ? `Sidekick won’t suggest research for “${o.title}” again.`
+      : `Not now. You can still look it up from “${o.title}” in Memory.`;
+  announce(S.nudgeMsg);
+  clearTimeout(nudgeMsgTimer);
+  nudgeMsgTimer = setTimeout(() => {
+    S.nudgeMsg = '';
+    renderNudge();
+  }, 5000);
+  renderNudge();
+  request('research-action', { episodeId: o.episodeId, action }, { patience: 15_000 }).then((st) => {
+    applyState(st);
+    if (S.openId === o.episodeId) loadDetail(o.episodeId, { quiet: true });
+  }, () => {});
+}
+
+// 'never' from the task page (the offer was hidden with Not now earlier).
+function declineFromDetail(d) {
+  request('research-action', { episodeId: d.id, action: 'never' }, { patience: 15_000 }).then((st) => {
+    applyState(st);
+    announce(`Sidekick won’t suggest research for “${str(d.title)}” again.`);
+    if (S.openId === d.id) loadDetail(d.id, { quiet: true });
+  }, () => {});
+}
+
+/* ----- sending ----- */
+
+// Sends 'send', then reads the task back: the reply's State does not say
+// whether the question was sent (an edited question the core refuses leaves it
+// unchanged), but the task's research state does.
+async function sendResearch(o, where) {
+  const id = o.episodeId;
+  if (!researchOptions(S.state) || !cloudReady() || S.rs.sending.has(id)) return;
+  const text = str(S.rs.drafts.has(id) ? S.rs.drafts.get(id) : o.question).trim();
+  const edited = text !== o.question;
+  if (edited && questionProblem(text, o.subject)) return;
+
+  S.rs.sending.add(id);
+  S.rs.notSent.delete(id);
+  refreshResearchUi();
+
+  const fields = { episodeId: id, action: 'send' };
+  if (edited) fields.question = text;
+  let replied = false;
+  try {
+    const st = await request('research-action', fields, { patience: 15_000, once: true });
+    if (st) {
+      replied = true;
+      applyState(st);
+    }
+  } catch {
+    /* handled below */
+  }
+  let d;
+  try {
+    d = await request('get-episode', { id }, { patience: 15_000 });
+  } catch {
+    d = undefined;
+  }
+  S.rs.sending.delete(id);
+  const r = d?.researchDetail;
+  const went = r && (r.state === 'sending' || r.state === 'done' || (r.state === 'failed' && r.sentT !== o.prevSentT));
+
+  if (went) {
+    S.rs.drafts.delete(id);
+    // Sent from the card: the slot keeps a small "Looking it up" row for this task.
+    if (where === 'card') S.rs.sent = { episodeId: id, title: o.title, subject: o.subject, phase: r.state };
+    announce(r.state === 'sending' ? `Sent. Looking up “${o.subject}”.` : r.state === 'done' ? `Research ready for “${o.title}”.` : 'The lookup didn’t finish.');
+    if (S.openId === id) {
+      S.detail = d;
+      if (S.view === 'memory') renderDetail();
+    }
+    scheduleEpisodes();
+    watchResearch();
+  } else {
+    const why = !replied && d === undefined
+      ? 'The extension didn’t answer, so the question may not have been sent. Check this task in Memory in a moment.'
+      : !cloudReady()
+        ? 'Nothing was sent: the cloud isn’t set up in this build.'
+        : edited
+          ? `It wasn’t sent. Sidekick only sends a question that names “${o.subject}” and has no email addresses, phone numbers or links.`
+          : 'It wasn’t sent. Sidekick didn’t accept the request this time; try again in a moment.';
+    S.rs.notSent.set(id, why);
+    announce(why);
+    if (S.openId === id && d) {
+      S.detail = d;
+    }
+  }
+  refreshResearchUi();
+}
+
+function refreshResearchUi() {
+  offerCard.form?.sync();
+  if (S.view === 'memory' && S.openId != null) renderDetail();
+  renderSlot();
+}
+
+// The small row in the slot for a send made from the offer card.
+const sentRowCache = { key: '', el: null };
+
+function sentRow() {
+  const s = S.rs.sent;
+  if (!s) return null;
+  const key = `${s.episodeId}:${s.phase}`;
+  if (sentRowCache.key === key) return sentRowCache.el;
+  const dismiss = h(
+    'button',
+    {
+      type: 'button',
+      class: 'icon-btn rs-x',
+      'aria-label': 'Dismiss',
+      title: 'Dismiss',
+      onclick: () => {
+        S.rs.sent = null;
+        renderSlot();
+      },
+    },
+    icon('close', 'sm'),
+  );
+  const open = h(
+    'button',
+    {
+      type: 'button',
+      class: 'rs-open',
+      onclick: () => {
+        S.rs.sent = null;
+        openResearch(s.episodeId);
+        renderSlot();
+      },
+    },
+    'Open',
+  );
+  let el;
+  if (s.phase === 'sending') {
+    el = h(
+      'div',
+      { class: 'rs-row' },
+      icon('spin', 'sm spin rs-row-i'),
+      h('span', { class: 'rs-row-text' }, 'Looking up ', h('b', {}, `“${s.subject}”`), '…'),
+      marker('cloud', 'Gemini', 'Sent to Google’s Gemini'),
+    );
+  } else if (s.phase === 'done') {
+    el = h('div', { class: 'rs-row done' }, icon('check', 'sm rs-row-i'), h('span', { class: 'rs-row-text' }, 'Research ready: ', h('b', {}, s.subject)), open, dismiss);
+  } else {
+    el = h('div', { class: 'rs-row failed' }, icon('alert', 'sm rs-row-i'), h('span', { class: 'rs-row-text' }, 'Couldn’t look up ', h('b', {}, `“${s.subject}”`)), open, dismiss);
+  }
+  Object.assign(sentRowCache, { key, el });
+  return el;
+}
+
+let refreshingSent = false;
+async function refreshSent() {
+  const s = S.rs.sent;
+  if (!s || s.phase !== 'sending' || refreshingSent) return;
+  refreshingSent = true;
+  try {
+    const d = await request('get-episode', { id: s.episodeId }, { patience: 15_000 });
+    const state = d?.researchDetail?.state;
+    if (S.rs.sent === s && (state === 'done' || state === 'failed')) {
+      s.phase = state;
+      announce(state === 'done' ? `Research ready for “${s.title}”.` : `The lookup for “${s.title}” didn’t finish.`);
+      renderSlot();
+      scheduleEpisodes();
+    } else if (S.rs.sent === s && !state) {
+      S.rs.sent = null; // the record is gone (memory cleared or the task merged)
+      renderSlot();
+    }
+  } catch {
+    /* try again on the next tick */
+  } finally {
+    refreshingSent = false;
+  }
+}
+
+// Per-item statuses fill in after the answer, with no State field to signal
+// them, so while a lookup runs or an application's items are unchecked the
+// panel reads the task again every few seconds, for at most three minutes.
+let watchTimer = 0;
+let watchUntil = 0;
+
+function detailNeedsWatch(d) {
+  const r = d?.researchDetail;
+  if (!r) return false;
+  if (r.state === 'sending') return true;
+  return r.state === 'done' && r.kind === 'application' && Array.isArray(r.result?.items) && r.result.items.some((x) => x && !x.status);
+}
+
+function watchResearch() {
+  watchUntil = Date.now() + 3 * MIN;
+  if (watchTimer) return;
+  watchTimer = setInterval(() => {
+    const sending = S.rs.sent?.phase === 'sending';
+    const detail = S.openId != null && detailNeedsWatch(S.detail);
+    if ((!sending && !detail) || Date.now() > watchUntil) {
+      clearInterval(watchTimer);
+      watchTimer = 0;
+      return;
+    }
+    if (sending) refreshSent();
+    if (detail) loadDetail(S.openId, { quiet: true });
+  }, 2500);
+}
+
+function openResearch(id) {
+  S.rs.focus = id;
+  openEpisodeFrom(id);
+}
+
+/* ----- the reminder's line ----- */
+
+// When the reminder's task has a finished lookup, the card says so.
+let nudgeResearchSeq = 0;
+async function checkNudgeResearch() {
+  const n = nudgeCard.n;
+  const row = nudgeCard.research;
+  if (!n || !row || !researchOptions(S.state)) return;
+  const seq = ++nudgeResearchSeq;
+  let d;
+  try {
+    d = await request('get-episode', { id: n.episodeId }, { patience: 15_000 });
+  } catch {
+    return;
+  }
+  if (seq !== nudgeResearchSeq || nudgeCard.n?.id !== n.id) return;
+  const r = d?.researchDetail;
+  const subject = str(r?.subject).trim();
+  if (r?.state === 'done' && subject) {
+    const label = `While you were away: looked up ${subject}`;
+    if (row.dataset.label !== label) {
+      row.dataset.label = label;
+      put(
+        row,
+        icon('cloud', 'sm'),
+        h('span', {}, 'While you were away: looked up ', h('b', {}, subject), '. ', h('button', { type: 'button', class: 'link', onclick: () => openResearch(n.episodeId) }, 'See what it found')),
+      );
+    }
+    row.hidden = false;
+  } else {
+    row.hidden = true;
+  }
+}
+
+/* ----- the Research section on a task's page ----- */
+
+function researchSection(d) {
+  const r = d?.researchDetail;
+  if (!researchOptions(S.state) || !r || typeof r !== 'object') return null;
+  const blocks = { offered: offeredBlock, sending: sendingBlock, done: resultBlock, failed: failedBlock, declined: declinedBlock };
+  const build = blocks[r.state];
+  if (!build) return null;
+  const went = r.state === 'sending' || r.state === 'done' || r.state === 'failed';
+  return h(
+    'section',
+    { class: 'section research', id: 'research-section', 'aria-labelledby': 'research-head' },
+    h('h3', { id: 'research-head', tabindex: '-1', 'data-fk': 'research-head' }, 'Research', went && marker('cloud', 'Gemini', 'This question was sent to Google’s Gemini')),
+    build(d, r),
+  );
+}
+
+const researchQuestion = (r) => h('blockquote', { class: 'rs-question' }, str(r.question));
+
+function offeredBlock(d, r) {
+  const offer = currentOffer();
+  const live = offer && offer.episodeId === d.id ? offer : null;
+  const o = { episodeId: d.id, title: str(d.title), subject: str(r.subject).trim(), question: str(r.question).trim(), prevSentT: r.sentT };
+  if (!o.subject || !o.question) return h('p', { class: 'rs-quiet' }, 'Research was suggested for this task.');
+  const form = questionForm(o, 'detail');
+  return h(
+    'div',
+    { class: 'rs-card' },
+    h(
+      'p',
+      { class: 'offer-picked' },
+      marker('on_device', 'on-device', 'Picked by the model on this device'),
+      h('span', {}, 'Suggested ', typeof r.offeredT === 'number' ? inText(r.offeredT) : '', '. Picked ', h('b', {}, `“${o.subject}”`), ' on this device. Nothing has been sent.'),
+    ),
+    form.el,
+    leaveLines(o, `rq-detail-${d.id}`, live ? live.search : null),
+    h('div', { class: 'rs-actions' }, form.send),
+    h('div', { class: 'nudge-mute' }, h('button', { type: 'button', class: 'nudge-mute-btn', 'data-fk': 'rq-never', onclick: () => declineFromDetail(d) }, 'Don’t suggest for this task')),
+  );
+}
+
+function sendingBlock(d, r) {
+  const since = typeof r.sentT === 'number' ? r.sentT : Date.now();
+  ensureTicker();
+  return h(
+    'div',
+    { class: 'rs-card' },
+    h(
+      'div',
+      { class: 'working rs-working', role: 'status' },
+      h('span', { class: 'dots cloud', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+      h('span', {}, 'Looking it up with Google’s Gemini…'),
+      h('span', { class: 'elapsed', 'data-since': String(since) }, elapsedText(since)),
+    ),
+    h('p', { class: 'rs-asked' }, `Sent ${inText(since)}. Only this question left the device:`),
+    researchQuestion(r),
+  );
+}
+
+function declinedBlock() {
+  return h('p', { class: 'rs-quiet' }, 'You chose not to look anything up for this task.');
+}
+
+function failedBlock(d, r) {
+  const o = { episodeId: d.id, title: str(d.title), subject: str(r.subject).trim(), question: str(r.question).trim(), prevSentT: r.sentT };
+  const form = questionForm(o, 'retry');
+  return h(
+    'div',
+    { class: 'rs-failed' },
+    h(
+      'div',
+      { class: 'error-block' },
+      icon('alert'),
+      h('div', {}, h('strong', {}, 'The lookup didn’t finish'), h('p', {}, str(r.error).trim() || 'Gemini didn’t send an answer.')),
+      h('div', { class: 'error-actions' }, form.send, typeof r.sentT === 'number' && h('span', {}, `Sent ${inText(r.sentT)}`)),
+    ),
+    h('p', { class: 'rs-asked' }, 'The question that was sent:'),
+    researchQuestion(r),
+    S.rs.notSent.get(d.id) && h('p', { class: 'rq-hint', role: 'status' }, S.rs.notSent.get(d.id)),
+    !cloudReady() && h('p', { class: 'rq-hint' }, 'The cloud isn’t set up in this build, so it can’t be sent again.'),
+  );
+}
+
+const STATUS = {
+  done: ['check', 'Done in your notes'],
+  started: ['ringdot', 'Started in your notes'],
+  no_evidence: ['ring', 'Not found in your notes'],
+};
+
+function resultBlock(d, r) {
+  const res = r.result && typeof r.result === 'object' ? r.result : null;
+  if (!res) return h('p', { class: 'rs-quiet' }, 'The answer was stored without its text.');
+  const subject = str(r.subject).trim();
+  const app = r.kind === 'application';
+  const items = (Array.isArray(res.items) ? res.items : []).filter((x) => x && typeof x === 'object' && str(x.name).trim()).slice(0, 8);
+  const sources = (Array.isArray(res.sources) ? res.sources : []).filter((x) => x && typeof x === 'object');
+  const summary = str(res.summary).trim();
+  const deadline = str(res.deadline).trim();
+  const caveats = str(res.caveats).trim();
+  const html = str(res.suggestionsHtml).trim();
+  const searched = res.searched === true;
+  const checked = items.filter((x) => STATUS[x.status]).length;
+  const sentT = typeof r.sentT === 'number' ? r.sentT : r.offeredT;
+
+  const checkLine = !app
+    ? null
+    : checked === items.length
+      ? 'Checked against your notes on this device'
+      : checked === 0
+        ? 'Not checked against your notes yet'
+        : 'Checked against your notes on this device, where marked';
+
+  return h(
+    'div',
+    { class: 'rs-card' },
+    h('p', { class: 'rs-asked' }, typeof sentT === 'number' ? `Asked ${inText(sentT)}, ${searched ? 'with a web search' : 'without a web search'}` : searched ? 'Asked with a web search' : 'Asked without a web search'),
+    researchQuestion(r),
+    !searched &&
+      h('p', { class: 'rs-warn' }, icon('alert', 'sm'), h('span', {}, 'This came from the model’s memory, not a web search. Dates and deadlines may be out of date.')),
+    res.known === false && h('p', { class: 'rs-unknown' }, `Gemini found nothing reliable about “${subject}”.`),
+    summary && h('p', { class: 'rs-summary' }, summary),
+    deadline && h('p', { class: 'rs-deadline' }, icon('calendar', 'sm'), h('span', {}, h('b', {}, 'Deadline: '), deadline)),
+    items.length > 0 &&
+      h(
+        'div',
+        { class: 'rs-items' },
+        h('h4', {}, app ? 'What it asks for' : 'Key points'),
+        checkLine && h('p', { class: 'rs-checked' }, marker('on_device', 'on-device', 'Each item is checked against this task’s notes by the model on this device'), h('span', {}, checkLine)),
+        h('ul', { class: `rs-list${app ? ' app' : ''}` }, items.map((x) => itemRow(x, app))),
+      ),
+    caveats && h('p', { class: 'rs-caveats' }, h('b', {}, 'Worth knowing: '), caveats),
+    sources.length > 0 && h('div', { class: 'rs-sources' }, h('h4', {}, 'Sources'), h('ul', {}, sources.map(sourceItem))),
+    html && suggestionsFrame(html),
+    h(
+      'p',
+      { class: 'rs-foot' },
+      marker('cloud', 'cloud', 'Answered by a cloud model'),
+      h('span', {}, [str(res.model).trim() ? `Answered by ${str(res.model).trim()}` : 'Answered', duration(res.ms) && `in ${duration(res.ms)}`, typeof r.doneT === 'number' && `· ${dayTime(r.doneT)}`].filter(Boolean).join(' ')),
+    ),
+  );
+}
+
+function itemRow(x, app) {
+  const st = app ? STATUS[x.status] : null;
+  const detail = str(x.detail).trim();
+  return h(
+    'li',
+    { class: 'rs-item', 'data-status': app ? (st ? x.status : 'unchecked') : 'none' },
+    h('span', { class: 'rs-mark' }, app ? icon(st ? st[0] : 'ring', 'sm') : h('i')),
+    h(
+      'div',
+      { class: 'rs-item-body' },
+      h('p', { class: 'rs-name' }, str(x.name).trim()),
+      detail && h('p', { class: 'rs-detail' }, detail),
+      app &&
+        (st
+          ? h('span', { class: 'rs-status' }, marker('on_device', st[1], 'Checked against your notes on this device'))
+          : h('span', { class: 'rs-status' }, h('span', { class: 'tag rs-unchecked' }, 'Not checked yet'))),
+    ),
+  );
+}
+
+// Only http(s) links become links; anything else is shown as text.
+function sourceItem(s) {
+  const title = str(s.title).trim();
+  let url = null;
+  try {
+    const u = new URL(str(s.uri));
+    if (u.protocol === 'https:' || u.protocol === 'http:') url = u;
+  } catch {
+    url = null;
+  }
+  const host = url ? url.hostname.replace(/^www\./, '') : '';
+  if (!url) return h('li', {}, h('span', { class: 'rs-src-text' }, title || str(s.uri)));
+  return h(
+    'li',
+    {},
+    h(
+      'a',
+      { class: 'rs-src', href: url.href, target: '_blank', rel: 'noopener noreferrer', title: url.href },
+      h('span', { class: 'rs-src-title' }, title || host),
+      h('span', { class: 'rs-src-host' }, h('span', {}, host), icon('external', 'sm'), h('span', { class: 'sr-only' }, '(opens in a new tab)')),
+    ),
+  );
+}
+
+// Google's search suggestions: untrusted markup, so it only ever goes into a
+// sandboxed frame with no permissions (no scripts, no same-origin, no popups),
+// never into this document. The <base> keeps a click from navigating the frame
+// itself; with no popup permission it then does nothing.
+function suggestionsFrame(html) {
+  const frame = h('iframe', {
+    class: 'rs-frame',
+    sandbox: '',
+    title: 'Search suggestions from Google',
+    referrerpolicy: 'no-referrer',
+    loading: 'lazy',
+  });
+  frame.srcdoc =
+    '<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><base target="_blank">' +
+    '<style>html,body{margin:0;padding:0;background:transparent}</style></head><body>' +
+    html +
+    '</body></html>';
+  return h('div', { class: 'rs-suggest' }, h('h4', {}, 'Search suggestions from Google'), frame);
+}
+
+/* ----- Settings → Research ----- */
+
+function researchSettings(st) {
+  const r = researchOptions(st);
+  if (!r) return null;
+  const c = r.counts;
+  return h(
+    'div',
+    { class: 'set' },
+    h('h3', {}, 'Research'),
+    !cloudReady() && h('p', { class: 'rs-set-off' }, marker('cloud', 'cloud', 'No cloud model is set up in this build'), h('span', {}, 'The cloud isn’t set up in this build, so nothing can be sent.')),
+    h(
+      'div',
+      { class: 'set-row set-switch' },
+      h('p', { id: 'set-research' }, 'Suggest research when I leave a task'),
+      h('button', {
+        type: 'button',
+        class: 'switch',
+        role: 'switch',
+        'data-fk': 'research-switch',
+        'aria-checked': String(r.enabled),
+        'aria-labelledby': 'set-research',
+        'aria-describedby': 'set-research-how',
+        onclick: () => setResearchOptions({ enabled: !r.enabled }, r.enabled ? 'Research suggestions off.' : 'Research suggestions on.'),
+      }),
+    ),
+    h(
+      'p',
+      { id: 'set-research-how' },
+      'After you leave a task, the on-device model may suggest one question to look up. Suggesting sends nothing: you see the question first.',
+    ),
+    h(
+      'div',
+      { class: 'set-row set-switch' },
+      h('p', { id: 'set-research-auto' }, 'Send without asking'),
+      h('button', {
+        type: 'button',
+        class: `switch${r.auto ? ' warn' : ''}`,
+        role: 'switch',
+        'data-fk': 'research-auto',
+        'aria-checked': String(r.auto),
+        'aria-labelledby': 'set-research-auto',
+        'aria-describedby': 'set-research-auto-how',
+        onclick: () => setResearchOptions({ auto: !r.auto }, r.auto ? 'Questions will wait for you to approve them.' : 'Suggested questions will be sent without asking.'),
+      }),
+    ),
+    h(
+      'p',
+      { id: 'set-research-auto-how', class: `rs-auto${r.auto ? ' on' : ''}` },
+      r.auto && icon('alert', 'sm'),
+      h('span', {}, 'Each suggested question goes to Google’s Gemini straight away, without being shown to you first. Still only the question is sent, and each one is listed below.'),
+    ),
+    h('p', { class: 'nudge-counts', title: 'Counted on this device' }, [`Suggested ${c.offered}`, `Sent ${c.sent}`, `Not now ${c.later}`, `Declined ${c.never}`].join(' · ')),
+    h('h4', { class: 'rs-log-head' }, 'Sent to the cloud'),
+    researchLogList(),
+  );
+}
+
+function researchLogList() {
+  const log = S.rs.log;
+  if (log == null) return h('p', { class: 'rs-log-empty' }, S.rs.logError ? 'The list couldn’t be loaded yet.' : 'Loading…');
+  if (log.length === 0) return h('p', { class: 'rs-log-empty' }, 'Nothing has been sent. Each question that is sent will be listed here.');
+  return h(
+    'ol',
+    { class: 'rs-log', 'aria-label': 'Questions sent to the cloud, newest first' },
+    log.map((x) =>
+      h(
+        'li',
+        {},
+        h('p', { class: 'rs-log-q' }, str(x.question)),
+        h(
+          'p',
+          { class: 'rs-log-meta' },
+          h('span', { class: 'rs-log-t', title: typeof x.t === 'number' ? new Date(x.t).toLocaleString() : '' }, typeof x.t === 'number' ? dayTime(x.t) : ''),
+          h('span', {}, x.search ? 'Web search' : 'No web search'),
+          h('span', { class: x.auto ? 'rs-log-auto' : '' }, x.auto ? 'Sent automatically' : 'You approved'),
+          x.ok === false && h('span', { class: 'rs-log-bad' }, 'Didn’t finish'),
+        ),
+      ),
+    ),
+  );
+}
+
+let logLoading = false;
+async function loadResearchLog() {
+  if (!researchOptions(S.state) || logLoading) return;
+  logLoading = true;
+  try {
+    const list = await request('get-research-log', {}, { patience: 20_000 });
+    S.rs.log = (Array.isArray(list) ? list : []).filter((x) => x && typeof x === 'object').sort((a, b) => (b.t || 0) - (a.t || 0));
+    S.rs.logError = false;
+  } catch {
+    S.rs.logError = S.rs.log == null;
+  } finally {
+    logLoading = false;
+  }
+  if (S.view === 'settings') renderSettings();
+}
+
+const LEAVE_CHOICES = [
+  [MIN, '1 minute'],
+  [10_000, '10 seconds (for demos)'],
+];
+
+function suggestAfter(st) {
+  const r = researchOptions(st);
+  if (!r) return null;
+  const closest = LEAVE_CHOICES.reduce((a, b) => (Math.abs(b[0] - r.leaveMs) < Math.abs(a[0] - r.leaveMs) ? b : a))[0];
+  return h(
+    'fieldset',
+    { class: 'choice' },
+    h('legend', {}, 'Suggest after'),
+    h('p', { class: 'choice-hint' }, 'How long after you leave a task before research is considered for it.'),
+    h(
+      'div',
+      { class: 'choice-row' },
+      LEAVE_CHOICES.map(([ms, label]) =>
+        h(
+          'label',
+          {},
+          h('input', {
+            type: 'radio',
+            name: 'research-leave',
+            value: String(ms),
+            'data-fk': `leave-${ms}`,
+            checked: ms === closest,
+            onchange: () => setResearchOptions({ leaveMs: ms }, `Suggest after ${label}.`),
+          }),
+          h('span', {}, label),
+        ),
+      ),
+    ),
+  );
+}
+
+async function setResearchOptions(fields, done) {
+  if (S.rs.saving || !researchOptions(S.state)) return;
+  S.rs.saving = true;
+  try {
+    const st = await request('set-research-options', fields, { patience: 15_000 });
+    S.rs.saving = false;
+    applyState(st);
+    if (done) announce(done);
+  } catch {
+    S.rs.saving = false;
+  }
+  if (S.view === 'settings') renderSettings();
+  if (S.view === 'chat' && !chatEmpty.hidden) renderEmptyChat();
+}
+
+/* ====================================================================== */
 /* Memory                                                                 */
 /* ====================================================================== */
 
@@ -1474,6 +2717,7 @@ function renderEpisodeList() {
           { type: 'button', class: 'ep-row', 'data-ep': String(e.id), onclick: () => openEpisode(e.id) },
           h('span', { class: 'ep-title-line' }, h('span', { class: 'ep-title' }, str(e.title) || 'Untitled episode'), e.active && h('span', { class: 'active-mark' }, 'Active')),
           e.about && h('span', { class: 'ep-about' }, str(e.about)),
+          tagLine(e, 'span', 'ep-tags', true),
           h('span', { class: 'ep-meta' }, [range(e.firstT, e.lastT), plural(e.burstCount || 0, 'note'), hostList(e.sites)].filter(Boolean).join(' · ')),
         ),
       ),
@@ -1481,6 +2725,35 @@ function renderEpisodeList() {
   );
   put(epListEl, shown.length ? list : h('p', { class: 'loading' }, 'No episodes match.'));
   if (focusId) epListEl.querySelector(`[data-ep="${CSS.escape(focusId)}"]`)?.focus();
+}
+
+// A quiet tag for a task whose form was submitted and left alone since.
+function submittedTag(e, tag, cls) {
+  return tagLine(e, tag, cls, false);
+}
+
+function submittedChip(e) {
+  if (e?.finished !== true || typeof e.submittedT !== 'number') return null;
+  return h('span', { class: 'tag done-tag', title: `A form was submitted in this task ${dayTime(e.submittedT)}, and nothing was typed in it after that` }, icon('check', 'sm'), `Submitted ${dayTime(e.submittedT)}`);
+}
+
+// EpisodeSummary.research as a small tag. Nothing for 'declined', null, or an older core.
+const RESEARCH_TAGS = {
+  done: ['Research ready', 'check'],
+  sending: ['Looking it up…', 'spin'],
+  offered: ['Research suggested', 'search'],
+  failed: ['Research didn’t finish', 'alert'],
+};
+
+function researchChip(e) {
+  const t = RESEARCH_TAGS[e?.research];
+  if (!t) return null;
+  return h('span', { class: `tag rs-tag rs-${e.research}` }, icon(t[1], `sm${e.research === 'sending' ? ' spin' : ''}`), t[0]);
+}
+
+function tagLine(e, tag, cls, withResearch) {
+  const kids = [submittedChip(e), withResearch && researchChip(e)].filter(Boolean);
+  return kids.length ? h(tag, { class: cls }, kids) : null;
 }
 
 function openEpisodeFrom(id) {
@@ -1491,26 +2764,44 @@ function openEpisodeFrom(id) {
 function openEpisode(id) {
   S.openId = id;
   S.detail = undefined;
+  // Opening the task shows its research, so the "ready" row has done its job.
+  if (S.rs.sent?.episodeId === id && S.rs.sent.phase !== 'sending') {
+    S.rs.sent = null;
+    renderSlot();
+  }
   renderMemory();
   loadDetail(id);
 }
 
 async function loadDetail(id, { quiet = false } = {}) {
+  let changed = true;
   try {
     const d = await request('get-episode', { id }, { patience: 30_000 });
     if (S.openId !== id) return;
-    S.detail = d && typeof d === 'object' ? d : null;
+    const next = d && typeof d === 'object' ? d : null;
+    // A quiet reload that brings nothing new leaves the page alone, so the
+    // question field, its focus and the search-suggestions frame stay as they are.
+    changed = !quiet || JSON.stringify(next) !== JSON.stringify(S.detail);
+    S.detail = next;
   } catch {
     if (S.openId !== id || quiet) return;
     S.detail = null;
   }
-  if (S.view === 'memory') {
+  if (!quiet) watchResearch();
+  if (S.view === 'memory' && changed) {
     const scroller = memDetail.querySelector('.scroll');
     const top = quiet && scroller ? scroller.scrollTop : 0;
     renderDetail();
     if (quiet) {
       const s2 = memDetail.querySelector('.scroll');
       if (s2) s2.scrollTop = top;
+    } else if (S.rs.focus === id && memDetail.querySelector('#research-section')) {
+      S.rs.focus = null;
+      // Scroll only the task page's own scroller, never the panel itself.
+      const sec = memDetail.querySelector('#research-section');
+      const scroller = memDetail.querySelector('.scroll');
+      if (scroller) scroller.scrollTop += sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+      sec.querySelector('h3')?.focus({ preventScroll: true });
     } else {
       memDetail.querySelector('.detail-title')?.focus();
     }
@@ -1554,6 +2845,7 @@ function renderDetail() {
       { class: 'detail' },
       h('h2', { class: 'detail-title', tabindex: '-1' }, str(d.title) || 'Untitled episode'),
       d.active && h('p', { class: 'active-mark' }, 'Active in the last 30 minutes'),
+      submittedTag(d, 'p', 'detail-tags'),
       d.about && h('p', { class: 'detail-about' }, str(d.about)),
       h('p', { class: 'detail-meta' }, [range(d.firstT, d.lastT), plural(d.burstCount || notes.length, 'note'), (d.sites ?? []).map(str).join(', ')].filter(Boolean).join(' · ')),
       h(
@@ -1566,6 +2858,7 @@ function renderDetail() {
           'Ask about this',
         ),
       ),
+      researchSection(d),
       pages.length > 0 &&
         h('section', { class: 'section' }, h('h3', {}, 'Pages'), h('ul', { class: 'pages' }, pages.map((p) => h('li', {}, str(p))))),
       fields.length > 0 &&
@@ -1580,7 +2873,21 @@ function renderDetail() {
       ),
     );
   }
+  // Keep focus (and the caret in the question field) across a re-render.
+  const active = memDetail.contains(document.activeElement) ? document.activeElement : null;
+  const fk = active?.dataset?.fk;
+  const sel = active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
   put(memDetail, bar, h('div', { class: 'scroll' }, body));
+  if (fk) {
+    const again = memDetail.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+    if (again && !again.disabled) {
+      again.focus({ preventScroll: true });
+      if (sel && typeof again.setSelectionRange === 'function') again.setSelectionRange(sel[0], sel[1]);
+    } else {
+      memDetail.querySelector('#research-head')?.focus({ preventScroll: true });
+    }
+  }
+  for (const ta of memDetail.querySelectorAll('textarea.rq-input')) growField(ta);
 }
 
 function noteRow(n) {
@@ -1687,7 +2994,9 @@ function renderSettings() {
           { class: 'set' },
           h('h3', {}, 'What’s stored'),
           h('p', {}, 'A log of what you do in Chrome: pages you visit, what you click, and what you type and copy. Passwords, card numbers and one-time codes are hidden; other things you type and copy are kept. From the log, short notes about what you did, grouped into episodes.'),
-          h('p', {}, 'All of it is stored on this computer. In this version nothing is sent anywhere: notes and answers come from Chrome’s on-device model, and anything that would need a cloud model is shown to you instead of sent.'),
+          researchOptions(st)
+            ? h('p', {}, 'All of it is stored on this computer and none of it is sent anywhere: notes and answers come from Chrome’s on-device model. The only thing that ever leaves is a research question you approved, or let send with “Send without asking”. Each one is listed under Research below.')
+            : h('p', {}, 'All of it is stored on this computer. In this version nothing is sent anywhere: notes and answers come from Chrome’s on-device model, and anything that would need a cloud model is shown to you instead of sent.'),
           st &&
             h(
               'p',
@@ -1710,12 +3019,117 @@ function renderSettings() {
           ),
           S.clearMsg && h('p', { class: 'done-msg', role: 'status' }, S.clearMsg),
         ),
+        remindersSection(st),
+        researchSettings(st),
+        h(
+          'div',
+          { class: 'set' },
+          h('h3', {}, 'Developer'),
+          h(
+            'div',
+            { class: 'clear-row' },
+            h('button', { type: 'button', 'data-fk': 'export', disabled: S.exporting, onclick: onExport }, 'Save debug file'),
+            S.exportMsg && h('span', { class: 'checked', role: 'status' }, S.exportMsg),
+          ),
+          h('p', {}, 'Saves the raw activity log and Sidekick’s memory to a file on this computer. The file contains what you did in Chrome, so keep it private.'),
+          remindAfter(st),
+          suggestAfter(st),
+        ),
       ),
     ),
   );
   const scroller = viewSettings.querySelector('.scroll');
   if (scroller) scroller.scrollTop = scrollTop;
   if (focusKey) viewSettings.querySelector(`[data-fk="${focusKey}"]`)?.focus({ preventScroll: true });
+}
+
+// Settings → Reminders. Left out entirely when the core is an older build
+// that sends no `nudges`.
+function remindersSection(st) {
+  const n = nudgeOptions(st);
+  if (!n) return null;
+  const c = n.counts;
+  return h(
+    'div',
+    { class: 'set' },
+    h('h3', {}, 'Reminders'),
+    h(
+      'div',
+      { class: 'set-row set-switch' },
+      h('p', { id: 'set-nudges' }, 'Remind me when I come back to unfinished work'),
+      h('button', {
+        type: 'button',
+        class: 'switch',
+        role: 'switch',
+        'data-fk': 'nudge-switch',
+        'aria-checked': String(n.enabled),
+        'aria-labelledby': 'set-nudges',
+        'aria-describedby': 'set-nudges-how',
+        onclick: () => setNudgeOptions({ enabled: !n.enabled }, n.enabled ? 'Reminders off.' : 'Reminders on.'),
+      }),
+    ),
+    h(
+      'p',
+      { id: 'set-nudges-how' },
+      'When you return to a task you left a while ago, a card shows where you left off. Whether to show it is decided on this device by simple rules, without the model.',
+    ),
+    h(
+      'p',
+      { class: 'nudge-counts', title: 'Counted on this device' },
+      [`Shown ${c.shown}`, `Caught up ${c.caughtUp}`, `Not now ${c.later}`, `Muted ${c.muted}`].join(' · '),
+    ),
+  );
+}
+
+const AWAY_CHOICES = [
+  [20 * MIN, '20 minutes'],
+  [MIN, '1 minute (for demos)'],
+];
+
+function remindAfter(st) {
+  const n = nudgeOptions(st);
+  if (!n) return null;
+  // The closest choice is marked, in case the core holds some other value.
+  const closest = AWAY_CHOICES.reduce((a, b) => (Math.abs(b[0] - n.awayMs) < Math.abs(a[0] - n.awayMs) ? b : a))[0];
+  return h(
+    'fieldset',
+    { class: 'choice' },
+    h('legend', {}, 'Remind after'),
+    h('p', { class: 'choice-hint' }, 'How long you need to be away from a task before coming back to it counts.'),
+    h(
+      'div',
+      { class: 'choice-row' },
+      AWAY_CHOICES.map(([ms, label]) =>
+        h(
+          'label',
+          {},
+          h('input', {
+            type: 'radio',
+            name: 'nudge-away',
+            value: String(ms),
+            'data-fk': `away-${ms}`,
+            checked: ms === closest,
+            onchange: () => setNudgeOptions({ awayMs: ms }, `Remind after ${label}.`),
+          }),
+          h('span', {}, label),
+        ),
+      ),
+    ),
+  );
+}
+
+async function setNudgeOptions(fields, done) {
+  if (S.nudgeSaving) return;
+  S.nudgeSaving = true;
+  try {
+    const st = await request('set-nudge-options', fields, { patience: 15_000 });
+    S.nudgeSaving = false;
+    applyState(st);
+    if (done) announce(done);
+  } catch {
+    S.nudgeSaving = false;
+  }
+  if (S.view === 'settings') renderSettings();
 }
 
 function disarmClear() {
@@ -1746,6 +3160,11 @@ async function onClear() {
     S.openId = null;
     S.detail = undefined;
     S.liveNote = null;
+    // clear-memory deletes every research record and the log of what was sent.
+    S.rs.sent = null;
+    S.rs.drafts.clear();
+    S.rs.notSent.clear();
+    if (S.rs.log) S.rs.log = [];
     S.clearMsg = 'Memory cleared.';
     applyState(st);
     announce('Memory cleared.');
@@ -1754,6 +3173,32 @@ async function onClear() {
   }
   renderSettings();
   renderHeader();
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+async function onExport() {
+  if (S.exporting) return;
+  S.exporting = true;
+  S.exportMsg = 'Saving…';
+  renderSettings();
+  try {
+    const data = await request('export-debug', {}, { patience: 30_000 });
+    if (!data || data.ok === false) throw new Error(data?.error || 'The extension sent nothing back.');
+    const d = new Date();
+    const name = `sidekick-debug-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}.json`;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+    const a = h('a', { href: url, download: name, hidden: true });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    S.exportMsg = `Saved to your Downloads folder (${plural(data.events?.length ?? 0, 'log line')}, ${plural(data.episodes?.length ?? 0, 'episode')})`;
+  } catch (e) {
+    S.exportMsg = e?.message === 'not answering' ? 'The extension didn’t answer. Try again in a moment.' : `Couldn’t save the file: ${e?.message || e}`;
+  }
+  S.exporting = false;
+  if (S.view === 'settings') renderSettings();
 }
 
 async function togglePause() {

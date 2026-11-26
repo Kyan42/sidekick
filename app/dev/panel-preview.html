@@ -84,6 +84,12 @@
         background: #e8effc;
         font-weight: 600;
       }
+      .log {
+        margin-top: 6px;
+        font: 11px/1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
       input[type='range'] {
         width: 100%;
       }
@@ -127,6 +133,14 @@
           <button id="quiet-long" type="button">Core goes quiet 25 s</button>
           <button id="reload" type="button">Reload panel</button>
         </div>
+
+        <h2>Reminder</h2>
+        <div class="row">
+          <button id="nudge-raise" type="button">Raise reminder</button>
+          <button id="nudge-expire" type="button">Expire reminder</button>
+          <button id="research-offer" type="button">Offer research</button>
+        </div>
+        <p id="nudge-log" class="log" aria-live="off"></p>
 
         <h2>Width <span id="wval"></span></h2>
         <input id="width" type="range" min="300" max="520" step="2" value="340" aria-label="Panel width" />
@@ -174,8 +188,22 @@
         ['unavailable', 'Model: unavailable'],
         ['paused', 'Capture paused'],
         ['empty', 'First run (empty memory)'],
-        ['big', 'Large memory (12 episodes)'],
+        ['big', 'Large memory (14 episodes)'],
         ['starting', 'Core slow to start (7 s)'],
+        ['reminder', 'Reminder: back to an unfinished task'],
+        ['reminder-model', 'Reminder while the model downloads'],
+        ['old-core', 'Older core (no reminder or research fields)'],
+        ['research-offer', 'Research: offer card'],
+        ['research-offer-with-reminder', 'Research: offer and a reminder'],
+        ['research-no-cloud', 'Research: offer, no cloud in this build'],
+        ['research-sending', 'Research: looking it up'],
+        ['research-result-application', 'Research: application result'],
+        ['research-result-organisation', 'Research: organisation result'],
+        ['research-result-unknown', 'Research: nothing reliable found'],
+        ['research-result-not-searched', 'Research: answered without a search'],
+        ['research-failed', 'Research: failed, try again'],
+        ['research-list', 'Research: tags in the Memory list'],
+        ['research-log', 'Research: settings and sent log'],
       ];
 
       const q = new URLSearchParams(location.search);
@@ -278,6 +306,23 @@
         ta.dispatchEvent(new Event('input', { bubbles: true }));
         form.requestSubmit();
       });
+      document.getElementById('nudge-raise').addEventListener('click', () => fb() && fb().raiseNudge());
+      document.getElementById('nudge-expire').addEventListener('click', () => fb() && fb().expireNudge());
+      document.getElementById('research-offer').addEventListener('click', () => fb() && fb().offerResearch && fb().offerResearch());
+      // What the panel last sent about reminders and research, to check each action reaches the core.
+      setInterval(() => {
+        const out = document.getElementById('nudge-log');
+        const backend = fb();
+        if (!backend || !backend.lastRequests) return (out.textContent = '');
+        const lines = backend.lastRequests(5).map((m) => {
+          if (m.type === 'nudge-action') return `nudge-action ${m.action}`;
+          if (m.type === 'set-nudge-options') return `set-nudge-options ${JSON.stringify({ enabled: m.enabled, awayMs: m.awayMs })}`;
+          if (m.type === 'research-action') return `research-action ${m.action} episodeId=${m.episodeId}${m.question != null ? ` question=${JSON.stringify(m.question)}` : ' (question unchanged)'}`;
+          if (m.type === 'set-research-options') return `set-research-options ${JSON.stringify({ enabled: m.enabled, auto: m.auto, leaveMs: m.leaveMs })}`;
+          return `ask${m.episodeId != null ? ` episodeId=${m.episodeId}` : ''}`;
+        });
+        out.textContent = lines.length ? `Last sent:\n${lines.join('\n')}` : 'Nothing sent about reminders or research yet.';
+      }, 500);
       addEventListener('resize', size);
 
       load();

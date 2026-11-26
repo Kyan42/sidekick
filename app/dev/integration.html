@@ -23,12 +23,14 @@
   <body>
     <main>
       <h1>Sidekick integration preview</h1>
-      <p class="note">The real core and the real panel on a stand-in message bus, with the fake model and the bench's sample log. Nothing is stored.</p>
+      <p class="note">The real core and the real panel on a stand-in message bus, with the fake model, a fake research cloud (made-up answers, no network) and the bench's sample log. Nothing is stored and nothing is sent.</p>
       <div class="row">
-        <label>Speed <select id="speed"><option>10</option><option selected>60</option><option>240</option></select>×</label>
+        <label>Speed <select id="speed"><option>1</option><option>10</option><option selected>60</option><option>240</option></select>×</label>
         <button id="replay">Replay sample</button>
         <button id="all">Load all at once</button>
         <button id="stop">Stop replay</button>
+        <button id="script" title="Made-up lines: work on a notes page, look away, come back after more than 30 s">Play: come back to an unfinished task</button>
+        <button id="leave" title="Made-up lines: work on an invented fellowship's pages, then move to a news site and stay (leaveMs set to 10 s)">Play: leave a task</button>
       </div>
       <div class="row">
         <label>Model <select id="model"><option>available</option><option>downloadable</option><option>downloading</option><option>unavailable</option></select></label>

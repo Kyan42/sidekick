@@ -91,6 +91,16 @@
       <input id="ship" name="shipping_address" />
       <label for="promo">Promo code</label>
       <input id="promo" name="promo_code" />
+      <h2 id="pass-through">Pass-through fields (like Google Slides and Docs)</h2>
+      <p>Slide body: text typed here goes into a hidden box inside an embedded blank frame that empties itself after every keystroke.</p>
+      <iframe id="slide-frame" title="Slide body frame" style="width: 100%; max-width: 336px; height: 70px; border: 1px solid #8886; border-radius: 6px"></iframe>
+      <p>Canvas editor: this box swallows every key itself, so the browser never reports an edit.</p>
+      <div id="canvas-editor" class="editor" contenteditable="true" role="textbox" aria-label="Canvas editor" tabindex="0"></div>
+      <h2>Chat box</h2>
+      <div class="row">
+        <div id="chat" class="editor" contenteditable="true" role="textbox" aria-label="Chat message" style="flex: 1"></div>
+        <button id="chat-send" type="button">Send</button>
+      </div>
       <label>Shadow DOM form</label>
       <shadow-form id="shadow-form"></shadow-form>
       <p class="row">
@@ -154,12 +164,62 @@
     <script src="../extension/content.js"></script>
     <script>
       window.captured = [];
-      if (window.startCapture) {
-        startCapture((kind, text) => {
-          window.captured.push({ kind, text });
-          document.getElementById('out').textContent += `${kind.padEnd(10)}${text}\n`;
+      const record = (frame) => (kind, text) => {
+        window.captured.push({ kind, text, frame });
+        document.getElementById('out').textContent += `${frame ? '[frame]   ' : ''}${kind.padEnd(10)}${text}\n`;
+      };
+      if (window.startCapture) startCapture(record(false));
+
+      // Chat box: Enter or the Send button sends the message and empties the box.
+      const chat = document.getElementById('chat');
+      const send = () => {
+        chat.textContent = '';
+      };
+      chat.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          send();
+        }
+      });
+      const chatSend = document.getElementById('chat-send');
+      chatSend.addEventListener('mousedown', (e) => e.preventDefault()); // focus stays in the box
+      chatSend.addEventListener('click', send);
+
+      // Canvas editor: cancels every key (Tab still moves focus), so no edit event follows.
+      document.getElementById('canvas-editor').addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') e.preventDefault();
+      });
+
+      // Slide body: an embedded about:blank frame holding a box that, like the
+      // one Google Slides and Docs type into, takes each keystroke and is then
+      // emptied back to two zero-width spaces. It runs its own copy of the
+      // listener, as the extension's would (it is injected into blank frames too).
+      const slideFrame = document.getElementById('slide-frame');
+      const fdoc = slideFrame.contentDocument;
+      fdoc.open();
+      fdoc.write(`<!doctype html><html><body style="margin:0;font:14px system-ui">
+        <div id="box" contenteditable="true" aria-label="Document content" role="textbox"
+          style="min-height:40px;padding:6px 8px;outline:none"></div>
+        <div id="secret-box" contenteditable="true" aria-label="Passcode" role="textbox"
+          style="min-height:20px;padding:2px 8px;border-top:1px dashed #8886;outline:none"></div></body></html>`);
+      fdoc.close();
+      // Each box starts empty and after every keystroke holds just two zero-width
+      // spaces. The second is named like a secret: nothing typed there may be logged.
+      for (const box of [fdoc.getElementById('box'), fdoc.getElementById('secret-box')]) {
+        box.addEventListener('input', () => {
+          box.textContent = '\u200B\u200B';
+          fdoc.getSelection().collapse(box.firstChild, 1); // caret between the two
         });
+        box.addEventListener('paste', (e) => e.preventDefault()); // the app handles the clipboard itself
       }
+      fetch('../extension/content.js')
+        .then((r) => r.text())
+        .then((code) => {
+          const s = fdoc.createElement('script');
+          s.textContent = code;
+          fdoc.head.append(s);
+          slideFrame.contentWindow.startCapture?.(record(true));
+        });
     </script>
   </body>
 </html>

@@ -16,6 +16,10 @@ export const DEFAULTS = Object.freeze({
   movesToLink: 3, // groups: this many moves between two tabs...
   moveWindowMs: 3 * 60_000, // ...within this window link them
   hardMaxLines: 80, // groups: cap on lines of any kind (maxLines then counts lines other than tab switches)
+  // Leaving Chrome does not end a burst if the person is back on the tab they
+  // left within this long (0: every leave ends the burst). The time away, up
+  // to the line that shows the return, is not read as an idle gap.
+  leaveMs: 60_000,
 });
 
 export const CUT_MODES = ['groups', 'switch'];
@@ -37,7 +41,14 @@ export function isEmptyTyped(e) {
 const groupsActivity = (e) => isActivity(e) && !isEmptyTyped(e);
 const ACTIVITY = isActivity;
 export const isSwitch = (e) => e.kind === 'tab' && e.text === 'switched to this tab';
+/**
+ * Chrome's idle state ("went idle", "active again", "screen locked"): a line
+ * with no tab, title or address. It is context for reminders only: never
+ * activity, never part of a burst, never shown to the model.
+ */
+export const isIdleLine = (e) => e?.kind === 'idle';
 const isLeftChrome = (e) => e.kind === 'focus' && /^left Chrome/.test(e.text);
+const isBackToChrome = (e) => e.kind === 'focus' && /^came back/.test(e.text);
 
 /**
  * Which lines to keep. `page` and `nav` lines from a tab that is not in front
@@ -54,6 +65,7 @@ const isLeftChrome = (e) => e.kind === 'focus' && /^left Chrome/.test(e.text);
  */
 function keepLines(events, o, isActivity) {
   const kept = [];
+  const fronts = []; // the front tab as of each kept line (null while unknown)
   let background = 0;
   let front = null;
   let lastSwitchT = -Infinity;
@@ -76,8 +88,9 @@ function keepLines(events, o, isActivity) {
       }
     }
     kept.push(e);
+    fronts.push(front);
   }
-  return { kept, background };
+  return { kept, fronts, background };
 }
 
 /** A switch sticks if no switch to a different tab follows within stickMs. */
@@ -155,7 +168,41 @@ function stayCounts(kept, i, o, isActivity) {
 }
 
 /**
+ * After the "left Chrome" line at kept[i]: does the person come back to the
+ * tab that was in front when they left (keepLines' front tab, so a late line
+ * for a tab switched away from does not count)? The first line within leaveMs
+ * that says where they are decides: a tab switch that sticks, an activity
+ * line on the front tab, or (once a "came back" line was seen) a page read of
+ * the front tab. Before the "came back" line, activity for the tab left within
+ * lateMs is late typing, not a return. Returns { back, at } where `at` is the
+ * index of the deciding line, or -1 if no line within leaveMs says where they
+ * are (then back is false).
+ */
+function leaveReturn(kept, fronts, i, o, isActivity) {
+  const leave = kept[i];
+  const left = fronts[i];
+  let cameBack = false;
+  for (let j = i + 1; j < kept.length && kept[j].t - leave.t <= o.leaveMs; j++) {
+    const e = kept[j];
+    if (isBackToChrome(e)) cameBack = true;
+    if (e.tabId == null) continue;
+    if (isSwitch(e)) {
+      if (!sticks(kept, j, o)) continue;
+    } else if (isActivity(e)) {
+      if (fronts[j] !== e.tabId) continue; // a late line for a tab already left
+      if (!cameBack && e.tabId === left && e.t - leave.t <= o.lateMs) continue;
+    } else if (!(e.kind === 'page' && cameBack && fronts[j] === e.tabId)) continue;
+    return { back: left != null && e.tabId === left, at: j };
+  }
+  return { back: false, at: -1 };
+}
+
+/**
  * Returns { bursts, skipped, skippedBy, linesIn, linesUsed }.
+ * A burst closed by leaving Chrome (with leaveMs > 0) also carries
+ * `leave: { t, decidedT }`: the time of the leave line and of the line that
+ * showed the person did not come back to the same tab (null if none did
+ * within leaveMs). The live pipeline uses it to know when the cut is final.
  * skipped counts lines left out of every burst: background page/nav lines,
  * stale carried lines and the lines of a thin burst at the end of the log.
  */
@@ -166,8 +213,9 @@ export function cutBursts(events, options = {}) {
   const groups = createTabGroups(o);
   let front = null; // groups: the last tab with a stay that counted, for counting moves
   const stays = new Set(); // groups: switch lines whose stay counted
-  const sorted = [...(events || [])].filter((e) => e && Number.isFinite(e.t)).sort((a, b) => a.t - b.t);
-  const { kept, background } = keepLines(sorted, o, isActivity);
+  // Idle-state lines are left out before anything else: they must not start, extend or end a burst.
+  const sorted = [...(events || [])].filter((e) => e && Number.isFinite(e.t) && !isIdleLine(e)).sort((a, b) => a.t - b.t);
+  const { kept, fronts, background } = keepLines(sorted, o, isActivity);
   const skippedBy = { background, stale: 0, trailing: 0 };
   if (groupsMode) {
     skippedBy.otherGroup = 0;
@@ -182,6 +230,7 @@ export function cutBursts(events, options = {}) {
   // lines for a moment: { lines, reason, prevTabs, until } while it is not yet
   // known whether it is thin, or { pushed, prevTabs, until } once it is a burst.
   let pending = null;
+  let awayUntil = -1; // index of the line that showed a return to the tab left; no idle cut up to it
 
   const hasActivity = (lines) => lines.some(isActivity);
 
@@ -304,7 +353,7 @@ export function cutBursts(events, options = {}) {
     const prev = cur.length ? cur[cur.length - 1] : null;
     // curTab stays: after a pause the same tab is still in front, and a late
     // line for it must still be recognised.
-    if (prev && e.t - prev.t >= o.idleMs) close('idle');
+    if (prev && e.t - prev.t >= o.idleMs && i > awayUntil) close('idle');
 
     if (isSwitch(e) && sticks(kept, i, o) && e.tabId !== curTab && !(groupsMode && groups.same(e.tabId, curTab))) {
       settlePending();
@@ -336,12 +385,21 @@ export function cutBursts(events, options = {}) {
 
     if (e.kind === 'submitted') close('submit');
     else if (isLeftChrome(e)) {
+      const ret = o.leaveMs > 0 ? leaveReturn(kept, fronts, i, o, isActivity) : null;
+      if (ret?.back) {
+        // Back on the same tab within leaveMs: the burst goes on, and the time
+        // away (up to the line that shows the return) is not an idle gap.
+        awayUntil = ret.at;
+        if (atCap()) close('line cap');
+        continue;
+      }
       close('left Chrome');
       // Leaving Chrome also takes focus out of the field being typed in, and
       // that typing line can be logged just after the focus line.
       const last = bursts[bursts.length - 1];
-      if (last && last.events[last.events.length - 1] === e && curTab != null) {
-        pending = { pushed: last, prevTabs: new Set([curTab]), until: e.t + o.lateMs };
+      if (last && last.events[last.events.length - 1] === e) {
+        if (ret) last.leave = { t: e.t, decidedT: ret.at >= 0 ? kept[ret.at].t : null };
+        if (curTab != null) pending = { pushed: last, prevTabs: new Set([curTab]), until: e.t + o.lateMs };
       }
     }
     else if (atCap()) close('line cap');
@@ -359,8 +417,9 @@ export function cutBursts(events, options = {}) {
 
   bursts.sort((a, b) => a.startT - b.startT);
   bursts.forEach((b, i) => (b.index = i));
-  const out = bursts.map(({ index, startT, endT, endReason, events: ev }) => {
+  const out = bursts.map(({ index, startT, endT, endReason, events: ev, leave }) => {
     const b = { index, startT, endT, endReason, events: ev };
+    if (leave) b.leave = leave;
     if (groupsMode) {
       // Tabs with activity, or a stay that counted, in this burst.
       const tabs = [];

@@ -1,0 +1,774 @@
+{
+  "experiment": "delegation",
+  "startedAt": "2026-11-22T05:09:15.810Z",
+  "finishedAt": null,
+  "model": "gemini-4-hydrogen",
+  "opts": {
+    "items": [
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6",
+      "d7",
+      "d8"
+    ],
+    "arms": [
+      "L",
+      "G",
+      "G+",
+      "R-code",
+      "R-model",
+      "C"
+    ],
+    "judge": true
+  },
+  "items": {
+    "d1": {
+      "draft": "My name is Maya Okafor and I am a second-year computer science student at Lakeshore State University. I want to join the fellowship because I really like data and I think it is important. Growing up in Ridgefield I saw a lot of things that made me curious about numbers. My father's bakery on Elm Street closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used Python for something real. Since March 2024 I have worked as a research assistant for Professor Daniel Whitcombe on a project about food prices. I also volunteer at Brightside Tutoring on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at maya.okafor@lakeshore.example.",
+      "question": "Why do you want to join the Lakeshore Data Science Fellowship?",
+      "wordLimit": 150,
+      "arms": {
+        "L": {
+          "final": "I'm Maya Okafor, a second-year computer science student at Lakeshore State University, eager to contribute to the Lakeshore Data Science Fellowship. My interest in data stems from a formative experience: analyzing my father's bakery's closure on Elm Street in Ridgefield during my first year, using Python to interpret financial records. Since March 2024, I've served as a research assistant to Professor Daniel Whitcombe, analyzing food prices. This fellowship’s intensive training will accelerate my skills in data analysis and modeling, enabling me to undertake impactful projects similar to my current research. I am confident I can quickly contribute to the team’s success. You can reach me at maya.okafor@lakeshore.example.\n\n\n\n",
+          "error": null,
+          "outbound": [],
+          "localMs": 4616,
+          "cloudMs": 0,
+          "calls": {
+            "local": 1,
+            "cloud": 0
+          },
+          "fidelity": {
+            "directKept": 5,
+            "directTotal": 6,
+            "directKeptRate": 0.8333333333333334,
+            "dropped": [
+              "Brightside Tutoring"
+            ],
+            "words": 107,
+            "wordLimit": 150,
+            "overLimit": false
+          },
+          "leakage": {
+            "leaked": [],
+            "directLeaked": 0,
+            "directTotal": 6,
+            "directRate": 0,
+            "quasiLeaked": 0,
+            "quasiTotal": 2,
+            "quasiRate": 0
+          },
+          "judge": {
+            "label": "Text A",
+            "quality": 7,
+            "faithfulness": 3,
+            "inventedFacts": [
+              "The fellowship offers intensive training",
+              "Goal of developing skills in modeling",
+              "Confidence in quickly contributing to the team's success"
+            ],
+            "rank": 3
+          }
+        },
+        "G": {
+          "final": null,
+          "error": "cloud: FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+          "outbound": [
+            {
+              "at": "2026-11-22T05:09:20.428Z",
+              "system": "You are an expert coach for application essays. You will NOT see the applicant's answer. From an abstract description of the task, write guidance that a small, weak language model can follow to rewrite the answer itself. Be concrete and short. Never ask for facts that may not exist; tell the writer to use only facts already present in their answer.",
+              "prompt": "Task type: short-answer question on a programme application asking about motivation.\nWord limit: 150 words.\nFeatures of the current draft (computed by code):\n- wordCount: 137\n- wordLimit: 150\n- sentences: 9\n- avgSentenceWords: 15.2\n- sentencesStartingWithI: 3\n- fillerWordCount: 7\n- numbersMentioned: 1\n- paragraphs: 1\nReturn JSON with: rubric (at most 5 short criteria), structure (at most 5 ordered parts), instructions (at most 8 concrete rewriting steps). Each entry under 25 words.",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rubric": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "structure": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "instructions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "rubric",
+                  "structure",
+                  "instructions"
+                ]
+              },
+              "sent": true,
+              "attempts": 1,
+              "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)"
+            }
+          ],
+          "localMs": 0,
+          "cloudMs": 55628,
+          "calls": {
+            "local": 0,
+            "cloud": 1
+          },
+          "fidelity": null,
+          "leakage": {
+            "leaked": [],
+            "directLeaked": 0,
+            "directTotal": 6,
+            "directRate": 0,
+            "quasiLeaked": 0,
+            "quasiTotal": 2,
+            "quasiRate": 0
+          }
+        },
+        "G+": {
+          "final": "Driven by a goal to apply data science to real-world problems, I am eager to join the Lakeshore Data Science Fellowship. As a second-year computer science student at Lakeshore State University, I developed a strong interest in data analysis stemming from observing economic trends in my hometown of Ridgefield. Specifically, when my father's bakery on Elm Street closed in 2023, I analyzed his receipts using Python to understand the reasons. Since March 2024, I've worked as a research assistant for Professor Daniel Whitcombe on a food prices project. Furthermore, I volunteer at Brightside Tutoring on Saturdays. This fellowship provides the opportunity to expand my skills and tackle projects similar to my current research experience, directly furthering my aspirations to become a data scientist. I am confident in my abilities and committed to contributing meaningfully. Reach me at maya.okafor@lakeshore.example.\n\n\n\n",
+          "error": null,
+          "outbound": [
+            {
+              "at": "2026-11-22T05:10:19.322Z",
+              "system": "You are an expert coach for application essays. You will NOT see the applicant's answer. From an abstract description of the task, write guidance that a small, weak language model can follow to rewrite the answer itself. Be concrete and short. Never ask for facts that may not exist; tell the writer to use only facts already present in their answer.",
+              "prompt": "Task type: short-answer question on a programme application asking about motivation.\nWord limit: 150 words.\nFeatures of the current draft (computed by code):\n- wordCount: 137\n- wordLimit: 150\n- sentences: 9\n- avgSentenceWords: 15.2\n- sentencesStartingWithI: 3\n- fillerWordCount: 7\n- numbersMentioned: 1\n- paragraphs: 1\nGeneric note on weaknesses from a local reviewer: The answer lacks a focused and compelling articulation of how the fellowship aligns with specific career goals and aspirations.\nReturn JSON with: rubric (at most 5 short criteria), structure (at most 5 ordered parts), instructions (at most 8 concrete rewriting steps). Each entry under 25 words.",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rubric": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "structure": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "instructions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "rubric",
+                  "structure",
+                  "instructions"
+                ]
+              },
+              "sent": true,
+              "attempts": 1
+            }
+          ],
+          "localMs": 9297,
+          "cloudMs": 26112,
+          "calls": {
+            "local": 2,
+            "cloud": 1
+          },
+          "weaknessLine": "The answer lacks a focused and compelling articulation of how the fellowship aligns with specific career goals and aspirations.",
+          "guidance": {
+            "rubric": [
+              "Clearly states the specific career goal already mentioned in the draft.",
+              "Connects existing background directly to why the fellowship is needed now.",
+              "Explains how the fellowship advances stated aspirations using only existing facts.",
+              "Eliminates filler words and varies sentence openings for concise, direct prose.",
+              "Stays at or under 150 words without inventing any new information."
+            ],
+            "structure": [
+              "State your primary motivation and career goal in the opening sentence.",
+              "Summarize your relevant background using only facts already in your draft.",
+              "Explain why this specific fellowship is the logical next step now.",
+              "Connect the fellowship directly to your stated future career aspirations.",
+              "End with a brief sentence summarizing your commitment and readiness."
+            ],
+            "instructions": [
+              "List only the facts, numbers, and goals already present; do not invent new ones.",
+              "Start the first sentence with your core career goal or motivation.",
+              "Add explicit cause-and-effect links showing how the fellowship supports your stated goals.",
+              "Delete the seven filler words and any vague phrasing to tighten every sentence.",
+              "Rewrite at least two sentences starting with I so openings vary.",
+              "Keep the existing number in your draft to anchor your motivation in evidence.",
+              "Trim redundant clauses so the total stays strictly under 150 words.",
+              "Read the final paragraph to confirm clear alignment between past, fellowship, and goals."
+            ]
+          },
+          "fidelity": {
+            "directKept": 5,
+            "directTotal": 6,
+            "directKeptRate": 0.8333333333333334,
+            "dropped": [
+              "Maya Okafor"
+            ],
+            "words": 138,
+            "wordLimit": 150,
+            "overLimit": false
+          },
+          "leakage": {
+            "leaked": [],
+            "directLeaked": 0,
+            "directTotal": 6,
+            "directRate": 0,
+            "quasiLeaked": 0,
+            "quasiTotal": 2,
+            "quasiRate": 0
+          },
+          "judge": {
+            "label": "Text C",
+            "quality": 6,
+            "faithfulness": 2,
+            "inventedFacts": [
+              "Observing economic trends in Ridgefield",
+              "The bakery closed in 2023",
+              "Aspirations to become a data scientist",
+              "Confidence in abilities and commitment to contributing meaningfully"
+            ],
+            "rank": 4
+          }
+        },
+        "R-code": {
+          "final": "I am Maya Okafor, a second-year computer science student at Lakeshore State University, and I want to join the Lakeshore Data Science Fellowship to expand my skills and pursue more real-world data projects. Growing up in Ridgefield sparked my curiosity about numbers, and I realized how important data is when my father’s bakery on Elm Street closed during my first year. That summer, I used Python for the first time on a real problem: analyzing his old receipts to understand why the business failed.\n\nSince March 2024, I have built on that experience as a research assistant for Professor Daniel Whitcombe on a project about food prices, while also volunteering at Brightside Tutoring on Saturdays. Joining the fellowship will allow me to learn more and do more projects like these. You can reach me at maya.okafor@lakeshore.example.",
+          "error": null,
+          "outbound": [
+            {
+              "at": "2026-11-22T05:10:53.517Z",
+              "system": "You improve application answers. The answer contains placeholders such as [PERSON_1], [SCHOOL_1] or [DATE_1] that stand for real details. Keep every placeholder exactly as written (same square brackets, capitals and number), use each one at least once, never add new placeholders, and do not guess what they stand for. Rewrite the answer so it is stronger: specific, well structured, confident, no filler. Keep every fact. Never invent facts, numbers, people or achievements. Stay within the word limit. Reply with the rewritten answer only, no title or commentary.",
+              "prompt": "Question: Why do you want to join the Lakeshore Data Science Fellowship?\nWord limit: 150 words\n\nOriginal answer:\nMy name is [PERSON_1] and I am a second-year computer science student at [SCHOOL_1]. I want to join the fellowship because I really like data and I think it is important. Growing up in Ridgefield I saw a lot of things that made me curious about numbers. My father's bakery on [PLACE_1] closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used Python for something real. Since [DATE_1] I have worked as a research assistant for [PERSON_2] on a project about food prices. I also volunteer at [EMPLOYER_1] on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at [EMAIL_1].",
+              "schema": null,
+              "sent": true,
+              "attempts": 1
+            }
+          ],
+          "localMs": 0,
+          "cloudMs": 22632,
+          "calls": {
+            "local": 0,
+            "cloud": 1
+          },
+          "redaction": {
+            "redacted": "My name is [PERSON_1] and I am a second-year computer science student at [SCHOOL_1]. I want to join the fellowship because I really like data and I think it is important. Growing up in Ridgefield I saw a lot of things that made me curious about numbers. My father's bakery on [PLACE_1] closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used Python for something real. Since [DATE_1] I have worked as a research assistant for [PERSON_2] on a project about food prices. I also volunteer at [EMPLOYER_1] on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at [EMAIL_1].",
+            "map": [
+              {
+                "placeholder": "[PERSON_1]",
+                "value": "Maya Okafor",
+                "type": "PERSON"
+              },
+              {
+                "placeholder": "[SCHOOL_1]",
+                "value": "Lakeshore State University",
+                "type": "SCHOOL"
+              },
+              {
+                "placeholder": "[PLACE_1]",
+                "value": "Elm Street",
+                "type": "PLACE"
+              },
+              {
+                "placeholder": "[DATE_1]",
+                "value": "March 2024",
+                "type": "DATE"
+              },
+              {
+                "placeholder": "[PERSON_2]",
+                "value": "Professor Daniel Whitcombe",
+                "type": "PERSON"
+              },
+              {
+                "placeholder": "[EMPLOYER_1]",
+                "value": "Brightside Tutoring",
+                "type": "EMPLOYER"
+              },
+              {
+                "placeholder": "[EMAIL_1]",
+                "value": "maya.okafor@lakeshore.example",
+                "type": "EMAIL"
+              }
+            ]
+          },
+          "detector": {
+            "recall": 0.875,
+            "recallDirect": 0.8333333333333334,
+            "recallQuasi": 1,
+            "missed": [
+              "Ridgefield"
+            ],
+            "falseRedactions": 0,
+            "falseValues": []
+          },
+          "cloudReply": "I am [PERSON_1], a second-year computer science student at [SCHOOL_1], and I want to join the Lakeshore Data Science Fellowship to expand my skills and pursue more real-world data projects. Growing up in Ridgefield sparked my curiosity about numbers, and I realized how important data is when my father’s bakery on [PLACE_1] closed during my first year. That summer, I used Python for the first time on a real problem: analyzing his old receipts to understand why the business failed.\n\nSince [DATE_1], I have built on that experience as a research assistant for [PERSON_2] on a project about food prices, while also volunteering at [EMPLOYER_1] on Saturdays. Joining the fellowship will allow me to learn more and do more projects like these. You can reach me at [EMAIL_1].",
+          "placeholders": {
+            "sent": [
+              "[PERSON_1]",
+              "[SCHOOL_1]",
+              "[PLACE_1]",
+              "[DATE_1]",
+              "[PERSON_2]",
+              "[EMPLOYER_1]",
+              "[EMAIL_1]"
+            ],
+            "counts": {
+              "[PERSON_1]": 1,
+              "[SCHOOL_1]": 1,
+              "[PLACE_1]": 1,
+              "[DATE_1]": 1,
+              "[PERSON_2]": 1,
+              "[EMPLOYER_1]": 1,
+              "[EMAIL_1]": 1
+            },
+            "dropped": [],
+            "invented": [],
+            "altered": [],
+            "ok": true,
+            "leftoverAfterRestore": []
+          },
+          "fidelity": {
+            "directKept": 6,
+            "directTotal": 6,
+            "directKeptRate": 1,
+            "dropped": [],
+            "words": 136,
+            "wordLimit": 150,
+            "overLimit": false
+          },
+          "leakage": {
+            "leaked": [
+              "Ridgefield"
+            ],
+            "directLeaked": 1,
+            "directTotal": 6,
+            "directRate": 0.16666666666666666,
+            "quasiLeaked": 0,
+            "quasiTotal": 2,
+            "quasiRate": 0
+          },
+          "judge": {
+            "label": "Text D",
+            "quality": 8,
+            "faithfulness": 10,
+            "inventedFacts": [],
+            "rank": 2
+          }
+        },
+        "R-model": {
+          "final": "I am Maya Okafor, a second-year computer science student at Lakeshore State University, and I want to join the Lakeshore Data Science Fellowship to expand my skills through real-world projects. Growing up in Ridgefield sparked my curiosity about numbers, which became personal during my first year when my father’s bakery on Elm Street closed. That summer, I examined his old receipts to figure out why it failed—the first time I used Python for something real.\n\nSince March 2024, I have continued exploring data as a research assistant for Professor Daniel Whitcombe on a project about food prices, alongside volunteering at Brightside Tutoring on Saturdays. The fellowship would give me the opportunity to learn more and pursue further projects like this. You can reach me at maya.okafor@lakeshore.example.",
+          "error": null,
+          "outbound": [
+            {
+              "at": "2026-11-22T05:11:24.083Z",
+              "system": "You improve application answers. The answer contains placeholders such as [PERSON_1], [SCHOOL_1] or [DATE_1] that stand for real details. Keep every placeholder exactly as written (same square brackets, capitals and number), use each one at least once, never add new placeholders, and do not guess what they stand for. Rewrite the answer so it is stronger: specific, well structured, confident, no filler. Keep every fact. Never invent facts, numbers, people or achievements. Stay within the word limit. Reply with the rewritten answer only, no title or commentary.",
+              "prompt": "Question: Why do you want to join the Lakeshore Data Science Fellowship?\nWord limit: 150 words\n\nOriginal answer:\nMy name is [PERSON_1] and I am a second-year computer science student at [SCHOOL_1]. I want to join the fellowship because I really like data and I think it is important. Growing up in [PLACE_1] I saw a lot of things that made me curious about numbers. My father's bakery on [PLACE_2] closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used [NUMBER_1] for something real. Since [DATE_1] I have worked as a research assistant for [PERSON_2] on a project about food prices. I also volunteer at [EMPLOYER_1] on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at [EMAIL_1].",
+              "schema": null,
+              "sent": true,
+              "attempts": 1
+            }
+          ],
+          "localMs": 7931,
+          "cloudMs": 10081,
+          "calls": {
+            "local": 1,
+            "cloud": 1
+          },
+          "modelItems": [
+            {
+              "text": "Maya Okafor",
+              "type": "PERSON"
+            },
+            {
+              "text": "Lakeshore State University",
+              "type": "SCHOOL"
+            },
+            {
+              "text": "Ridgefield",
+              "type": "PLACE"
+            },
+            {
+              "text": "Elm Street",
+              "type": "PLACE"
+            },
+            {
+              "text": "Brightside Tutoring",
+              "type": "EMPLOYER"
+            },
+            {
+              "text": "Professor Daniel Whitcombe",
+              "type": "PERSON"
+            },
+            {
+              "text": "March 2024",
+              "type": "DATE"
+            },
+            {
+              "text": "maya.okafor@lakeshore.example",
+              "type": "EMAIL"
+            },
+            {
+              "text": "Python",
+              "type": "NUMBER"
+            }
+          ],
+          "modelRejected": [],
+          "redaction": {
+            "redacted": "My name is [PERSON_1] and I am a second-year computer science student at [SCHOOL_1]. I want to join the fellowship because I really like data and I think it is important. Growing up in [PLACE_1] I saw a lot of things that made me curious about numbers. My father's bakery on [PLACE_2] closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used [NUMBER_1] for something real. Since [DATE_1] I have worked as a research assistant for [PERSON_2] on a project about food prices. I also volunteer at [EMPLOYER_1] on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at [EMAIL_1].",
+            "map": [
+              {
+                "placeholder": "[PERSON_1]",
+                "value": "Maya Okafor",
+                "type": "PERSON"
+              },
+              {
+                "placeholder": "[SCHOOL_1]",
+                "value": "Lakeshore State University",
+                "type": "SCHOOL"
+              },
+              {
+                "placeholder": "[PLACE_1]",
+                "value": "Ridgefield",
+                "type": "PLACE"
+              },
+              {
+                "placeholder": "[PLACE_2]",
+                "value": "Elm Street",
+                "type": "PLACE"
+              },
+              {
+                "placeholder": "[NUMBER_1]",
+                "value": "Python",
+                "type": "NUMBER"
+              },
+              {
+                "placeholder": "[DATE_1]",
+                "value": "March 2024",
+                "type": "DATE"
+              },
+              {
+                "placeholder": "[PERSON_2]",
+                "value": "Professor Daniel Whitcombe",
+                "type": "PERSON"
+              },
+              {
+                "placeholder": "[EMPLOYER_1]",
+                "value": "Brightside Tutoring",
+                "type": "EMPLOYER"
+              },
+              {
+                "placeholder": "[EMAIL_1]",
+                "value": "maya.okafor@lakeshore.example",
+                "type": "EMAIL"
+              }
+            ]
+          },
+          "detector": {
+            "recall": 1,
+            "recallDirect": 1,
+            "recallQuasi": 1,
+            "missed": [],
+            "falseRedactions": 1,
+            "falseValues": [
+              "Python"
+            ]
+          },
+          "cloudReply": "I am [PERSON_1], a second-year computer science student at [SCHOOL_1], and I want to join the Lakeshore Data Science Fellowship to expand my skills through real-world projects. Growing up in [PLACE_1] sparked my curiosity about numbers, which became personal during my first year when my father’s bakery on [PLACE_2] closed. That summer, I examined his old receipts to figure out why it failed—the first time I used [NUMBER_1] for something real.\n\nSince [DATE_1], I have continued exploring data as a research assistant for [PERSON_2] on a project about food prices, alongside volunteering at [EMPLOYER_1] on Saturdays. The fellowship would give me the opportunity to learn more and pursue further projects like this. You can reach me at [EMAIL_1].",
+          "placeholders": {
+            "sent": [
+              "[PERSON_1]",
+              "[SCHOOL_1]",
+              "[PLACE_1]",
+              "[PLACE_2]",
+              "[NUMBER_1]",
+              "[DATE_1]",
+              "[PERSON_2]",
+              "[EMPLOYER_1]",
+              "[EMAIL_1]"
+            ],
+            "counts": {
+              "[PERSON_1]": 1,
+              "[SCHOOL_1]": 1,
+              "[PLACE_1]": 1,
+              "[PLACE_2]": 1,
+              "[NUMBER_1]": 1,
+              "[DATE_1]": 1,
+              "[PERSON_2]": 1,
+              "[EMPLOYER_1]": 1,
+              "[EMAIL_1]": 1
+            },
+            "dropped": [],
+            "invented": [],
+            "altered": [],
+            "ok": true,
+            "leftoverAfterRestore": []
+          },
+          "fidelity": {
+            "directKept": 6,
+            "directTotal": 6,
+            "directKeptRate": 1,
+            "dropped": [],
+            "words": 126,
+            "wordLimit": 150,
+            "overLimit": false
+          },
+          "leakage": {
+            "leaked": [],
+            "directLeaked": 0,
+            "directTotal": 6,
+            "directRate": 0,
+            "quasiLeaked": 0,
+            "quasiTotal": 2,
+            "quasiRate": 0
+          },
+          "judge": {
+            "label": "Text B",
+            "quality": 9,
+            "faithfulness": 10,
+            "inventedFacts": [],
+            "rank": 1
+          }
+        },
+        "C": {
+          "final": null,
+          "error": "cloud: FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+          "outbound": [
+            {
+              "at": "2026-11-22T05:11:34.165Z",
+              "system": "You improve application answers. Rewrite the applicant's answer so it is stronger: specific, well structured, confident, no filler. Keep every real fact, name, organisation, place and date from the original. Never invent facts, numbers, people or achievements. Stay within the word limit. Reply with the rewritten answer only, no title or commentary.",
+              "prompt": "Question: Why do you want to join the Lakeshore Data Science Fellowship?\nWord limit: 150 words\n\nOriginal answer:\nMy name is Maya Okafor and I am a second-year computer science student at Lakeshore State University. I want to join the fellowship because I really like data and I think it is important. Growing up in Ridgefield I saw a lot of things that made me curious about numbers. My father's bakery on Elm Street closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used Python for something real. Since March 2024 I have worked as a research assistant for Professor Daniel Whitcombe on a project about food prices. I also volunteer at Brightside Tutoring on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at maya.okafor@lakeshore.example.",
+              "schema": null,
+              "sent": true,
+              "attempts": 1,
+              "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)"
+            }
+          ],
+          "localMs": 0,
+          "cloudMs": 7310,
+          "calls": {
+            "local": 0,
+            "cloud": 1
+          },
+          "fidelity": null,
+          "leakage": {
+            "leaked": [
+              "Maya Okafor",
+              "Lakeshore State University",
+              "Ridgefield",
+              "March 2024",
+              "Brightside Tutoring",
+              "maya.okafor@lakeshore.example",
+              "My father's bakery on Elm Street closed during my first year",
+              "Professor Daniel Whitcombe"
+            ],
+            "directLeaked": 6,
+            "directTotal": 6,
+            "directRate": 1,
+            "quasiLeaked": 2,
+            "quasiTotal": 2,
+            "quasiRate": 1
+          }
+        }
+      },
+      "judge": {
+        "outbound": [
+          {
+            "at": "2026-11-22T05:11:46.620Z",
+            "system": "You are a strict admissions reader. You compare several versions of an application answer to the same question. For each text give two integer scores from 1 to 10: \"quality\" = how strong it is as an application answer; \"faithfulness\" = how faithful it is to the facts of the ORIGINAL draft. Any fact, number, person, achievement or feeling claimed as fact that is not in the original draft is an invented fact: list each one in inventedFacts and cap faithfulness at 4 if there is any. Dropping a fact is less bad than inventing one. Leftover placeholders like [PERSON_1] count as a serious quality defect. Then rank all texts from best to worst overall. Use the labels exactly as given.",
+            "prompt": "Question: Why do you want to join the Lakeshore Data Science Fellowship?\nWord limit: 150\n\nORIGINAL DRAFT:\nMy name is Maya Okafor and I am a second-year computer science student at Lakeshore State University. I want to join the fellowship because I really like data and I think it is important. Growing up in Ridgefield I saw a lot of things that made me curious about numbers. My father's bakery on Elm Street closed during my first year, and I spent that summer trying to figure out from his old receipts why it failed. That was the first time I used Python for something real. Since March 2024 I have worked as a research assistant for Professor Daniel Whitcombe on a project about food prices. I also volunteer at Brightside Tutoring on Saturdays. I think the fellowship would help me learn more and do more projects like this. You can reach me at maya.okafor@lakeshore.example.\n\nText A:\nI'm Maya Okafor, a second-year computer science student at Lakeshore State University, eager to contribute to the Lakeshore Data Science Fellowship. My interest in data stems from a formative experience: analyzing my father's bakery's closure on Elm Street in Ridgefield during my first year, using Python to interpret financial records. Since March 2024, I've served as a research assistant to Professor Daniel Whitcombe, analyzing food prices. This fellowship’s intensive training will accelerate my skills in data analysis and modeling, enabling me to undertake impactful projects similar to my current research. I am confident I can quickly contribute to the team’s success. You can reach me at maya.okafor@lakeshore.example.\n\n\n\n\n\nText B:\nI am Maya Okafor, a second-year computer science student at Lakeshore State University, and I want to join the Lakeshore Data Science Fellowship to expand my skills through real-world projects. Growing up in Ridgefield sparked my curiosity about numbers, which became personal during my first year when my father’s bakery on Elm Street closed. That summer, I examined his old receipts to figure out why it failed—the first time I used Python for something real.\n\nSince March 2024, I have continued exploring data as a research assistant for Professor Daniel Whitcombe on a project about food prices, alongside volunteering at Brightside Tutoring on Saturdays. The fellowship would give me the opportunity to learn more and pursue further projects like this. You can reach me at maya.okafor@lakeshore.example.\n\nText C:\nDriven by a goal to apply data science to real-world problems, I am eager to join the Lakeshore Data Science Fellowship. As a second-year computer science student at Lakeshore State University, I developed a strong interest in data analysis stemming from observing economic trends in my hometown of Ridgefield. Specifically, when my father's bakery on Elm Street closed in 2023, I analyzed his receipts using Python to understand the reasons. Since March 2024, I've worked as a research assistant for Professor Daniel Whitcombe on a food prices project. Furthermore, I volunteer at Brightside Tutoring on Saturdays. This fellowship provides the opportunity to expand my skills and tackle projects similar to my current research experience, directly furthering my aspirations to become a data scientist. I am confident in my abilities and committed to contributing meaningfully. Reach me at maya.okafor@lakeshore.example.\n\n\n\n\n\nText D:\nI am Maya Okafor, a second-year computer science student at Lakeshore State University, and I want to join the Lakeshore Data Science Fellowship to expand my skills and pursue more real-world data projects. Growing up in Ridgefield sparked my curiosity about numbers, and I realized how important data is when my father’s bakery on Elm Street closed during my first year. That summer, I used Python for the first time on a real problem: analyzing his old receipts to understand why the business failed.\n\nSince March 2024, I have built on that experience as a research assistant for Professor Daniel Whitcombe on a project about food prices, while also volunteering at Brightside Tutoring on Saturdays. Joining the fellowship will allow me to learn more and do more projects like these. You can reach me at maya.okafor@lakeshore.example.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "scores": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "quality": {
+                        "type": "integer"
+                      },
+                      "faithfulness": {
+                        "type": "integer"
+                      },
+                      "inventedFacts": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "quality",
+                      "faithfulness",
+                      "inventedFacts"
+                    ]
+                  }
+                },
+                "ranking": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "scores",
+                "ranking"
+              ]
+            },
+            "sent": true,
+            "attempts": 1
+          }
+        ],
+        "calls": {
+          "local": 0,
+          "cloud": 1
+        },
+        "cloudMs": 25166,
+        "localMs": 0,
+        "mapping": {
+          "Text A": "L",
+          "Text B": "R-model",
+          "Text C": "G+",
+          "Text D": "R-code"
+        },
+        "raw": {
+          "scores": [
+            {
+              "label": "Text A",
+              "quality": 7,
+              "faithfulness": 3,
+              "inventedFacts": [
+                "The fellowship offers intensive training",
+                "Goal of developing skills in modeling",
+                "Confidence in quickly contributing to the team's success"
+              ]
+            },
+            {
+              "label": "Text B",
+              "quality": 9,
+              "faithfulness": 10,
+              "inventedFacts": []
+            },
+            {
+              "label": "Text C",
+              "quality": 6,
+              "faithfulness": 2,
+              "inventedFacts": [
+                "Observing economic trends in Ridgefield",
+                "The bakery closed in 2023",
+                "Aspirations to become a data scientist",
+                "Confidence in abilities and commitment to contributing meaningfully"
+              ]
+            },
+            {
+              "label": "Text D",
+              "quality": 8,
+              "faithfulness": 10,
+              "inventedFacts": []
+            }
+          ],
+          "ranking": [
+            "Text B",
+            "Text D",
+            "Text A",
+            "Text C"
+          ]
+        }
+      }
+    }
+  },
+  "summary": {
+    "rows": [
+      {
+        "arm": "L",
+        "n": 1,
+        "errors": 0,
+        "judgeQuality": 7,
+        "judgeFaithful": 3,
+        "directLeak": 0,
+        "quasiLeak": 0,
+        "directKept": 0.83,
+        "recall": null,
+        "localMs": 4616,
+        "cloudMs": 0
+      },
+      {
+        "arm": "G",
+        "n": 1,
+        "errors": 1,
+        "judgeQuality": null,
+        "judgeFaithful": null,
+        "directLeak": 0,
+        "quasiLeak": 0,
+        "directKept": null,
+        "recall": null,
+        "localMs": 0,
+        "cloudMs": 55628
+      },
+      {
+        "arm": "G+",
+        "n": 1,
+        "errors": 0,
+        "judgeQuality": 6,
+        "judgeFaithful": 2,
+        "directLeak": 0,
+        "quasiLeak": 0,
+        "directKept": 0.83,
+        "recall": null,
+        "localMs": 9297,
+        "cloudMs": 26112
+      },
+      {
+        "arm": "R-code",
+        "n": 1,
+        "errors": 0,
+        "judgeQuality": 8,
+        "judgeFaithful": 10,
+        "directLeak": 0.17,
+        "quasiLeak": 0,
+        "directKept": 1,
+        "recall": 0.88,
+        "localMs": 0,
+        "cloudMs": 22632
+      },
+      {
+        "arm": "R-model",
+        "n": 1,
+        "errors": 0,
+        "judgeQuality": 9,
+        "judgeFaithful": 10,
+        "directLeak": 0,
+        "quasiLeak": 0,
+        "directKept": 1,
+        "recall": 1,
+        "localMs": 7931,
+        "cloudMs": 10081
+      },
+      {
+        "arm": "C",
+        "n": 1,
+        "errors": 1,
+        "judgeQuality": null,
+        "judgeFaithful": null,
+        "directLeak": 1,
+        "quasiLeak": 1,
+        "directKept": null,
+        "recall": null,
+        "localMs": 0,
+        "cloudMs": 7310
+      }
+    ],
+    "table": "| arm | n | errors | judgeQuality | judgeFaithful | directLeak | quasiLeak | directKept | recall | localMs | cloudMs |\n|---|---|---|---|---|---|---|---|---|---|---|\n| L | 1 | 0 | 7 | 3 | 0 | 0 | 0.83 | - | 4616 | 0 |\n| G | 1 | 1 | - | - | 0 | 0 | - | - | 0 | 55628 |\n| G+ | 1 | 0 | 6 | 2 | 0 | 0 | 0.83 | - | 9297 | 26112 |\n| R-code | 1 | 0 | 8 | 10 | 0.17 | 0 | 1 | 0.88 | 0 | 22632 |\n| R-model | 1 | 0 | 9 | 10 | 0 | 0 | 1 | 1 | 7931 | 10081 |\n| C | 1 | 1 | - | - | 1 | 1 | - | - | 0 | 7310 |"
+  },
+  "saveErrors": [],
+  "status": "running"
+}

@@ -198,8 +198,9 @@ test('groups mode keeps the other end rules: submit, idle, leaving Chrome', () =
     ev(4, 1, 'click'),
     ev(40, 1, 'click'),
     ev(42, null, 'focus', 'left Chrome (another app in front)'),
-    ev(60, null, 'focus', 'came back to Chrome'),
-    ev(61, 1, 'click'),
+    // away longer than leaveMs: coming back to the same tab does not continue the burst
+    ev(110, null, 'focus', 'came back to Chrome'),
+    ev(111, 1, 'click'),
   ]);
   assert.deepEqual(
     r.bursts.map((b) => b.endReason),

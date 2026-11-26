@@ -5,22 +5,31 @@
 // extension.
 
 import { createModel, languageModelAdapter, chromeAvailability } from './model.js';
-import { createPipeline, TICK_MS } from './pipeline.js';
+import { createPipeline, pageTitles, TICK_MS } from './pipeline.js';
 import { createAgent, docsFromEpisodes } from './agent.js';
 import { createIdbStore } from './store.js';
+import { createNudgeEngine } from './nudge.js';
+import { createResearchEngine } from './research.js';
 
 const RECHECK_MS = 30_000; // how often to look at the model again while it is not ready
+export const NUDGE_TICK_MS = 1_000; // how often the reminder engine checks a dwell or an expiry (pure code, cheap)
+const NUDGE_KEY = 'nudge'; // the reminder settings and counts, in the store's kv
+const RESEARCH_KEY = 'research'; // research settings, records, what was considered and the sent log, in the store's kv
 
 /**
- * createCore({ generate, availability, store, send, clock })
+ * createCore({ generate, availability, store, send, clock, cloud })
  *   send(msg) -> Promise: chrome.runtime.sendMessage (broadcasts to the panel and requests to the service worker)
+ *   cloud({ question, search }) -> Promise: the research cloud call (cloud-gen.js, or fake.js's createFakeCloud);
+ *     null or absent means not configured, and nothing can be sent
  */
-export function createCore({ generate, availability = chromeAvailability, store, send, clock = () => Date.now() }) {
+export function createCore({ generate, availability = chromeAvailability, store, send, clock = () => Date.now(), cloud = null }) {
   let paused = false;
   let started = false;
   let lastStateKey = null;
   let lastCheck = 0;
   const early = []; // events that arrive before start() has loaded the log
+  let lastBadge = null;
+  let saving = Promise.resolve();
 
   const post = (msg) => {
     try {
@@ -40,10 +49,68 @@ export function createCore({ generate, availability = chromeAvailability, store,
     isPaused: () => paused,
     onNote: (note) => post({ to: 'panel', type: 'note', note }),
     onChange: () => pushState(),
+    onMerge: (m) => {
+      nudges.merged(m, clock()); // a reminder or mute on the merged-away episode goes
+      research.merged(m); // and its research record
+    },
   });
+  const nudges = createNudgeEngine({
+    episodes: () => pipeline.episodes(),
+    joinPlaces: (ep) => pipeline.joinPlaces(ep),
+    isPaused: () => paused,
+    onChange: () => {
+      syncBadge();
+      pushState();
+    },
+    onPersist: (settings) => {
+      // One write at a time, in order; a failed write is not fatal (the counts are local and best effort).
+      saving = saving.then(() => store.setKv?.(NUDGE_KEY, settings)).catch((e) => console.warn('sidekick: saving reminder settings failed', e));
+    },
+  });
+  // Background research: leave detection reads the reminder engine's presence, so the two agree on where the person is.
+  const research = createResearchEngine({
+    episodes: () => pipeline.episodes(),
+    joinPlaces: (ep) => pipeline.joinPlaces(ep),
+    presence: () => nudges.presence(),
+    docFor: (ep) => ({ title: ep.title ?? '', about: ep.about ?? '', pages: pageTitles(ep, 8) }),
+    notesFor: (id) => pipeline.filed().filter((b) => b.ok && b.episodeId === id).map((b) => b.note ?? ''),
+    ask: (req) => model.ask(req),
+    // A decide call starts only when the model is ready and idle: it never waits ahead of notes, and a model that is not ready is not asked every second.
+    modelIdle: () => {
+      const w = model.work();
+      return model.raw() === 'available' && !w.busy && w.waiting === 0;
+    },
+    cloud: typeof cloud === 'function' ? cloud : null,
+    isPaused: () => paused,
+    clock,
+    onChange: () => {
+      syncBadge();
+      pushState();
+    },
+    onPersist: (saved) => {
+      saving = saving.then(() => store.setKv?.(RESEARCH_KEY, saved)).catch((e) => console.warn('sidekick: saving research failed', e));
+    },
+  });
+
+  /** The toolbar badge, sent to the service worker only when it changes. */
+  function syncBadge() {
+    if (!started) return;
+    // A waiting reminder wins (even one already seen, whose badge is ''); else '?' while a research offer waits.
+    const text = nudges.nudge() ? nudges.badge() : research.badge();
+    if (text === lastBadge) return;
+    lastBadge = text;
+    post({ to: 'sw', type: 'badge', text });
+  }
+
   const agent = createAgent({
     ask: model.ask,
-    memory: () => docsFromEpisodes(pipeline.episodes()),
+    clock,
+    // The model plans what to read (one extra call), then answers. Chosen on the chat eval
+    // (dev/evals/chat-cases.mjs, 2026-11-25): 28 of 28 against 27 for code gathering with a
+    // timeline and 22 for a free tool loop, at about 5 s an answer instead of 3.
+    plan: 'model',
+    // Each doc also carries `research`: the research engine's public record for that episode (the contract's Research), or null.
+    memory: () => docsFromEpisodes(pipeline.episodes(), pipeline.filed()).map((d) => ({ ...d, research: research.detail(d.id) })),
     front: () => pipeline.front(),
     emit: (conversationId, step, requestId) => post({ to: 'panel', type: 'agent-step', conversationId, requestId, step }),
   });
@@ -55,8 +122,39 @@ export function createCore({ generate, availability = chromeAvailability, store,
       capture: { paused, eventCount: events.length, lastEventT: events.length ? events[events.length - 1].t : null },
       memory: { episodeCount: pipeline.episodes().length, burstCount: pipeline.burstCount(), lastNote: pipeline.lastNote() },
       work: model.work(),
-      cloud: { configured: false },
+      cloud: { configured: research.configured() },
+      research: research.view(),
+      nudge: nudges.nudge(),
+      nudges: nudges.view(),
     };
+  }
+
+  /** Everything for the developer's debug file: the raw log and the stored memory, as plain data. */
+  function exportDebug() {
+    let extensionVersion = null;
+    try {
+      extensionVersion = globalThis.chrome?.runtime?.getManifest?.().version ?? null;
+    } catch {
+      extensionVersion = null;
+    }
+    const next = pipeline.nextBurst();
+    const b = next ? next.burst || next.waiting : null;
+    const { stats } = pipeline;
+    const data = {
+      exportedAt: clock(),
+      extensionVersion,
+      state: state(),
+      events: pipeline.events(),
+      meta: pipeline.meta(),
+      episodes: pipeline.episodes(),
+      bursts: pipeline.filed(),
+      stats: { lateLinesMissed: stats.lateLinesMissed, failed: stats.failed, retries: stats.retries },
+      waiting: b ? { settled: !!next.burst, startT: b.startT ?? null, endT: b.endT ?? null, eventCount: b.events.length } : null,
+      nudge: nudges.settings(), // the reminder settings and counts as saved: { enabled, awayMs, muted, counts }
+      research: research.debug(), // { enabled, auto, leaveMs, counts, records, sent }
+    };
+    // A copy, so the reply never shares objects with live memory.
+    return structuredClone(data);
   }
 
   function pushState() {
@@ -76,18 +174,45 @@ export function createCore({ generate, availability = chromeAvailability, store,
   async function start() {
     const p = await post({ to: 'sw', type: 'get-paused' });
     paused = !!p?.paused;
+    try {
+      const saved = await store.getKv?.(NUDGE_KEY);
+      if (saved) nudges.load(saved);
+    } catch (e) {
+      console.warn('sidekick: loading reminder settings failed', e);
+    }
+    try {
+      const saved = await store.getKv?.(RESEARCH_KEY);
+      if (saved) research.load(saved);
+    } catch (e) {
+      console.warn('sidekick: loading research failed', e);
+    }
     const r = await post({ to: 'sw', type: 'get-events' });
     await pipeline.start(Array.isArray(r?.events) ? r.events : []);
-    for (const e of early.splice(0)) pipeline.addEvent(e);
+    nudges.rebuild(pipeline.events()); // what was in front and when each page was last seen
+    for (const e of early.splice(0)) if (pipeline.addEvent(e)) nudges.event(e);
     started = true;
+    syncBadge(); // a badge left from before the core restarted is cleared
     await checkModel();
     pushState();
     pipeline.tick();
   }
 
+  /** The reminder engine's own check, between events (a dwell or an expiry). */
+  function nudgeTick() {
+    if (!started) return;
+    nudges.tick(clock());
+    research.tick(clock()); // leaving a task (pure code; a decide call only when one qualifies)
+  }
+
+  /** Summaries and details with the task's research (decorated here; the filing code does not know about it). */
+  const withResearch = (x) => (x ? { ...x, research: research.stateOf(x.id) } : x);
+  const detailWithResearch = (d) => (d ? { ...withResearch(d), researchDetail: research.detail(d.id) } : null);
+
   /** The timer: file what has settled, and look at the model again now and then while it is not ready. */
   async function tick() {
     if (!started) return;
+    nudges.tick(clock());
+    research.tick(clock());
     if (model.raw() !== 'available' && clock() - lastCheck >= RECHECK_MS) await checkModel();
     await pipeline.tick();
   }
@@ -98,20 +223,28 @@ export function createCore({ generate, availability = chromeAvailability, store,
     switch (msg.type) {
       case 'event':
         if (!started) early.push(msg.event);
-        else if (pipeline.addEvent(msg.event)) pipeline.tick();
+        else if (pipeline.addEvent(msg.event)) {
+          nudges.event(msg.event);
+          research.tick(clock());
+          pipeline.tick();
+        }
         return Promise.resolve({ ok: true });
       case 'get-state':
         return Promise.resolve(state());
       case 'list-episodes':
-        return Promise.resolve(pipeline.summaries());
+        return Promise.resolve(pipeline.summaries().map(withResearch));
       case 'get-episode':
-        return Promise.resolve(pipeline.detail(msg.id));
+        return Promise.resolve(detailWithResearch(pipeline.detail(msg.id)));
+      case 'export-debug':
+        return Promise.resolve().then(exportDebug);
       case 'ask': {
         // Answered at once; the agent starts after the reply has gone out.
         const id = String(msg.conversationId ?? '');
         const text = String(msg.text ?? '');
         const requestId = msg.requestId ?? null;
-        setTimeout(() => agent.start(id, text, requestId), 0);
+        const episodeId = msg.episodeId == null || msg.episodeId === '' ? null : Number(msg.episodeId);
+        const opts = Number.isFinite(episodeId) ? { episodeId } : {};
+        setTimeout(() => agent.start(id, text, requestId, opts), 0);
         return Promise.resolve({ ok: true });
       }
       case 'reply': {
@@ -138,9 +271,37 @@ export function createCore({ generate, availability = chromeAvailability, store,
           await pipeline.clear();
           await post({ to: 'sw', type: 'clear-events' });
           early.length = 0;
+          nudges.clear(clock()); // muted episodes and counts go; enabled and awayMs are written back
+          research.clear(); // records, the sent log and counts go; enabled, auto and leaveMs are written back
           pushState();
           return state();
         })();
+      case 'nudge-action':
+        nudges.action(String(msg.id ?? ''), String(msg.action ?? ''), clock());
+        return Promise.resolve(state());
+      case 'set-nudge-options':
+        nudges.setOptions(
+          {
+            ...(typeof msg.enabled === 'boolean' ? { enabled: msg.enabled } : {}),
+            ...(typeof msg.awayMs === 'number' && Number.isFinite(msg.awayMs) ? { awayMs: msg.awayMs } : {}),
+          },
+          clock(),
+        );
+        return Promise.resolve(state());
+      case 'research-action': {
+        const opts = msg.action === 'send' && typeof msg.question === 'string' ? { question: msg.question } : {};
+        research.action(msg.episodeId, String(msg.action ?? ''), opts); // 'send' starts the request and replies at once
+        return Promise.resolve(state());
+      }
+      case 'set-research-options':
+        research.setOptions({
+          ...(typeof msg.enabled === 'boolean' ? { enabled: msg.enabled } : {}),
+          ...(typeof msg.auto === 'boolean' ? { auto: msg.auto } : {}),
+          ...(typeof msg.leaveMs === 'number' && Number.isFinite(msg.leaveMs) ? { leaveMs: msg.leaveMs } : {}),
+        });
+        return Promise.resolve(state());
+      case 'get-research-log':
+        return Promise.resolve(research.log());
       case 'recheck-model':
         return (async () => {
           await checkModel();
@@ -153,14 +314,22 @@ export function createCore({ generate, availability = chromeAvailability, store,
     }
   }
 
-  return { start, handle, tick, state, model, pipeline, agent };
+  return { start, handle, tick, nudgeTick, state, model, pipeline, agent, nudges, research, saved: () => saving };
 }
 
 // ---------- in the extension ----------
 
 async function boot() {
   const { createFirebaseGenerate } = await import('./firebase-gen.js');
+  const { createCloudResearch } = await import('./cloud-gen.js');
+  let cloud = null;
+  try {
+    cloud = await createCloudResearch(); // null without a packaged firebase-config.json: nothing can be sent
+  } catch (e) {
+    console.warn('sidekick: the cloud config could not be loaded', e);
+  }
   const core = createCore({
+    cloud,
     generate: createFirebaseGenerate(),
     availability: chromeAvailability,
     store: createIdbStore(),
@@ -175,6 +344,13 @@ async function boot() {
   });
   await core.start();
   setInterval(() => core.tick().catch((e) => console.warn('sidekick: tick failed', e)), TICK_MS);
+  setInterval(() => {
+    try {
+      core.nudgeTick();
+    } catch (e) {
+      console.warn('sidekick: reminder check failed', e);
+    }
+  }, NUDGE_TICK_MS);
 }
 
 if (typeof document !== 'undefined' && globalThis.chrome?.runtime?.id) {

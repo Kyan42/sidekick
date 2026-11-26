@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { SAMPLE_EVENTS } from '../../capture-test/extension/sample-log.js';
 import { createMemoryStore } from '../src/store.js';
-import { createPipeline, SETTLE_MS, IDLE_MS } from '../src/pipeline.js';
+import { createPipeline, SETTLE_MS, IDLE_MS, pageTitles } from '../src/pipeline.js';
 import { createFakeGenerate } from '../src/fake.js';
 import { batchRun, liveRun, batchShape, liveShape, firstDifference, fakeStack, ev } from './helpers.mjs';
 
@@ -79,6 +79,7 @@ test('a burst followed by another is not filed until its end and the next line a
   assert.equal(p.filed().length, 1);
   assert.equal(p.filed()[0].firstId, log[0].id);
   assert.equal(p.filed()[0].lastId, log[3].id);
+  assert.equal(p.filed()[0].page, 'Page 2', 'the page its last activity was on (the click in tab 2), kept for the agent');
 });
 
 test('the last burst waits for the idle gap', async () => {
@@ -338,7 +339,7 @@ test('notes are broadcast with the episode and how the burst was filed', async (
   for (const n of notes) {
     assert.equal(typeof n.t, 'number');
     assert.equal(typeof n.episodeId, 'number');
-    assert.ok(['place', 'link', 'match', 'new'].includes(n.how));
+    assert.ok(['place', 'link', 'standing', 'match', 'new'].includes(n.how));
     assert.ok(n.note.length > 0 && n.subject.length > 0 && n.episodeTitle.length > 0);
   }
   const d = pipeline.detail(notes[0].episodeId);
@@ -455,4 +456,215 @@ test('cap: rebuilding the note-two state mid-run (rebuildAfter: 5) changes nothi
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(liveShape(rebuilt.pipeline), liveShape(plain.pipeline));
   assert.equal(rebuilt.pipeline.filed().length, 30);
+});
+
+test('idle-state lines change nothing: the same bursts and episodes, the same front page, and they do not hold the last burst open', async () => {
+  const sorted = [...SAMPLE_EVENTS].sort((a, b) => a.t - b.t);
+  const idle = (t, text) => ({ id: `idle-${t}`, t, tabId: null, title: '', url: '', kind: 'idle', text });
+  const withIdle = [...sorted];
+  for (let i = 0; i < sorted.length - 1; i += 7) withIdle.push(idle(sorted[i].t + 500, i % 2 ? 'went idle' : 'active again'));
+  const a = await liveRun(sorted);
+  const b = await liveRun(withIdle);
+  assert.equal(firstDifference(liveShape(b.pipeline), liveShape(a.pipeline)), null);
+  assert.deepEqual(b.pipeline.front(), a.pipeline.front());
+  assert.deepEqual(b.pipeline.episodes().map((e) => [e.id, Object.keys(e.places)]), a.pipeline.episodes().map((e) => [e.id, Object.keys(e.places)]));
+  // The last burst settles after the idle gap even when an idle line came later.
+  const { LM } = fakeStack();
+  const clock = { now: 0 };
+  const p = createPipeline({ LM, store: createMemoryStore(), clock: () => clock.now });
+  const lines = [ev(0, 1, 'click'), ev(5, 1, 'click', 'clicked button: Save')];
+  await p.start(lines);
+  p.addEvent(idle(lines[1].t + 20_000, 'went idle'));
+  clock.now = lines[1].t + IDLE_MS + 1;
+  await p.tick();
+  assert.equal(p.filed().length, 1);
+});
+
+// ---------- look back ----------
+
+test('a look-back merge: stored entries re-pointed, the merged-away episode gone after a reload, onMerge once', async () => {
+  const COMPOSE = { title: 'Compose - Wrenpost', url: 'mail.wrenpost.net/compose' };
+  const events = [
+    ev(0, 1, 'typed', 'typed "Dear hiring team," into textbox: Message', COMPOSE),
+    ev(60, 2, 'click', 'clicked link: About', { title: 'Quillstack - About', url: 'quillstack.dev/about' }),
+    ev(120, 2, 'click', 'clicked link: Team', { title: 'Quillstack - Team', url: 'quillstack.dev/team' }),
+    ev(200, 1, 'typed', 'typed "I have used Quillstack for a year." into textbox: Message', COMPOSE),
+  ];
+  const store = createMemoryStore();
+  const merges = [];
+  const { pipeline } = await liveRun(events, { store, options: { onMerge: (m) => merges.push(m) } });
+  const filed = pipeline.filed();
+  assert.equal(filed.length, 4);
+  assert.deepEqual(merges, [{ from: 2, into: 1 }]);
+  assert.deepEqual(filed.map((b) => b.episodeId), [1, 1, 1, 1]);
+  assert.deepEqual(filed[3].merged, [{ from: 2, into: 1, word: 'quillstack', signal: 'site' }]);
+  assert.ok(filed.slice(0, 3).every((b) => !('merged' in b)));
+  assert.equal(pipeline.meta().prevEpisode, 1);
+  assert.deepEqual(pipeline.episodes().map((e) => e.id), [1]);
+  assert.equal(pipeline.detail(1).notes.length, 4);
+  const saved = await store.load();
+  assert.deepEqual(saved.episodes.map((e) => e.id), [1]);
+  assert.deepEqual(saved.bursts.map((b) => b.episodeId), [1, 1, 1, 1]);
+  // A new pipeline on the same store sees the same memory.
+  const again = createPipeline({ LM: fakeStack().LM, store, clock: () => events.at(-1).t + 600_000 });
+  await again.start(events);
+  assert.deepEqual(again.episodes().map((e) => e.id), [1]);
+  assert.deepEqual(again.filed().map((b) => b.episodeId), [1, 1, 1, 1]);
+  assert.ok(!again.joinPlaces(again.episodes()[0]).includes('Quillstack - About'), 'side pages do not identify the task');
+});
+
+test('a model that becomes unavailable during the task call after a look-back merge rolls the merge back', async () => {
+  const COMPOSE = { title: 'Compose - Wrenpost', url: 'mail.wrenpost.net/compose' };
+  const clock = { now: 0 };
+  const fake = createFakeGenerate();
+  let stack;
+  let armed = false;
+  const generate = async (req) => {
+    const out = await fake(req);
+    if (armed) {
+      armed = false;
+      stack.availability.set('downloading'); // after the describe call of the merging burst
+    }
+    return out;
+  };
+  stack = fakeStack({ generate });
+  const p = createPipeline({ LM: stack.LM, store: createMemoryStore(), clock: () => clock.now });
+  await p.start([]);
+  const lines = [
+    ev(0, 1, 'typed', 'typed "Dear hiring team," into textbox: Message', COMPOSE),
+    ev(60, 2, 'click', 'clicked link: About', { title: 'Quillstack - About', url: 'quillstack.dev/about' }),
+    ev(120, 2, 'click', 'clicked link: Team', { title: 'Quillstack - Team', url: 'quillstack.dev/team' }),
+  ];
+  for (const e of lines) {
+    clock.now = e.t;
+    p.addEvent(e);
+    await p.tick();
+  }
+  clock.now = lines.at(-1).t + 60_000;
+  await p.tick();
+  assert.equal(p.filed().length, 3);
+  const last = ev(300, 1, 'typed', 'typed "I have used Quillstack for a year." into textbox: Message', COMPOSE);
+  clock.now = last.t;
+  p.addEvent(last);
+  armed = true;
+  clock.now = last.t + 60_000;
+  assert.equal(await p.tick(), 'not-ready');
+  assert.deepEqual(p.episodes().map((e) => e.id), [1, 2], 'the merge was rolled back');
+  assert.deepEqual(p.filed().map((b) => b.episodeId), [1, 2, 2]);
+  stack.availability.set('available');
+  await p.tick();
+  assert.deepEqual(p.episodes().map((e) => e.id), [1]);
+  assert.deepEqual(p.filed().map((b) => b.episodeId), [1, 1, 1, 1]);
+});
+
+test('page titles of an episode leave out a site’s hub pages and stored addresses', () => {
+  const ep = {
+    places: { 'Feed | Fernhill': 5, 'Search | Fernhill': 4, 'Maple Grove | Fernhill': 2, 'fernhill.example.com/messaging/thread/2-a8Fk3Lq9/': 3 },
+    placeUrls: { 'fernhill.example.com/messaging/thread/2-a8Fk3Lq9/': true },
+    transit: { 'Feed | Fernhill': 'hub' }, // "Search | Fernhill" stored before the mark
+    siteCounts: { 'fernhill.example.com': 6 },
+  };
+  assert.deepEqual(pageTitles(ep), ['Maple Grove | Fernhill']);
+});
+
+// ---------- leaving Chrome and coming back to the same tab ----------
+
+import { LEAVE_MS } from '../src/pipeline.js';
+import { shrinkAbsences } from '../../capture-test/tests/leave-helpers.mjs';
+
+const LEFT = (sec) => ({ ...ev(sec, null, 'focus', 'left Chrome (another app in front)'), title: '', url: '' });
+const BACK = (sec) => ({ ...ev(sec, null, 'focus', 'came back to Chrome'), title: '', url: '' });
+
+test('a burst ending in "left Chrome" is not filed until leaveMs has passed', async () => {
+  assert.equal(LEAVE_MS, 60_000);
+  const clock = { now: 0 };
+  const { LM } = fakeStack();
+  const p = createPipeline({ LM, store: createMemoryStore(), clock: () => clock.now });
+  await p.start([]);
+  const log = [ev(0, 1, 'click'), ev(2, 1, 'click', 'clicked button: Save'), LEFT(5), BACK(10)];
+  for (const e of log) {
+    clock.now = e.t;
+    p.addEvent(e);
+  }
+  const leftT = log[2].t;
+  for (const after of [SETTLE_MS, IDLE_MS + 5_000, LEAVE_MS]) {
+    clock.now = leftT + after;
+    await p.tick();
+    assert.equal(p.filed().length, 0, `not filed ${after} ms after the leave`);
+  }
+  clock.now = leftT + LEAVE_MS + 1;
+  await p.tick();
+  assert.equal(p.filed().length, 1);
+  assert.equal(p.filed()[0].endReason, 'left Chrome');
+});
+
+test('a return to the same tab within leaveMs extends the burst, and it is filed once, whole', async () => {
+  const log = [
+    ev(0, 1, 'click'),
+    ev(3, 1, 'typed', 'typed "first part" into textbox: Message'),
+    LEFT(4),
+    BACK(44),
+    ev(45, 1, 'typed', 'typed "second part" into textbox: Message'),
+    ev(47, 1, 'click', 'clicked button: Send'),
+    ev(60, 2, 'tab'),
+    ev(61, 2, 'click'),
+  ];
+  const { pipeline } = await liveRun(log);
+  const filed = pipeline.filed();
+  assert.equal(filed.length, 2);
+  assert.deepEqual(filed[0].eventIds, log.slice(0, 6).map((e) => e.id));
+  assert.equal(filed[0].endReason, 'tab switch');
+  const batch = await batchRun(log);
+  assert.equal(firstDifference(liveShape(pipeline), batchShape(batch)), null);
+});
+
+test('leave and return: live and batch agree (within leaveMs, just outside it, another tab), at several tick rates', async () => {
+  const around = (away, returnTab) => [
+    ev(0, 1, 'click'),
+    ev(2, 1, 'typed', 'typed "notes" into textbox: Body'),
+    LEFT(5),
+    ev(5.3, 1, 'typed', 'typed "notes, more" into textbox: Body'),
+    BACK(5 + away - 0.5),
+    ...(returnTab === 1 ? [] : [ev(5 + away, returnTab, 'tab')]),
+    ev(5 + away + 0.5, returnTab, 'click', 'clicked button: Next'),
+    ev(5 + away + 9, returnTab, 'click', 'clicked link: Details'),
+    ev(5 + away + 20, 3, 'tab'),
+    ev(5 + away + 21, 3, 'click'),
+  ];
+  const cases = {
+    within: [around(59, 1), 1],
+    outside: [around(61, 1), 2],
+    otherTab: [around(5, 2), 2],
+  };
+  for (const [name, [log, burstsBeforeTab3]] of Object.entries(cases)) {
+    const batch = await batchRun(log);
+    const want = batchShape(batch);
+    assert.equal(want.length, burstsBeforeTab3 + 1, `${name}: batch burst count`);
+    // The late typing line stays with the first burst in every case.
+    assert.ok(batch.cut.bursts[0].events.some((e) => e.text.includes('more')), name);
+    for (const opts of [{}, { tickMs: 250 }, { phaseMs: 1700 }, { phaseMs: 3900 }]) {
+      const { pipeline } = await liveRun(log, opts);
+      const diff = firstDifference(liveShape(pipeline), want);
+      assert.equal(diff, null, `${name}, ${JSON.stringify(opts)}: ${diff}`);
+      assert.equal(pipeline.stats.lateLinesMissed, 0, name);
+    }
+  }
+});
+
+test('a return that looks like a switch to another tab but flicks back is not filed early', async () => {
+  // The switch to tab 2 at 45 s does not stick (back to tab 1 at 48 s), so the burst goes on.
+  const log = [ev(0, 1, 'click'), LEFT(5), BACK(44), ev(45, 2, 'tab'), ev(48, 1, 'tab'), ev(49, 1, 'click'), ev(55, 1, 'click', 'clicked link: More')];
+  const batch = await batchRun(log);
+  assert.equal(batch.cut.bursts.length, 1);
+  for (const opts of [{}, { tickMs: 250 }]) {
+    const { pipeline } = await liveRun(log, opts);
+    assert.equal(firstDifference(liveShape(pipeline), batchShape(batch)), null, JSON.stringify(opts));
+  }
+});
+
+test('acceptance: the sample log with 20 s absences, live equals batch', async () => {
+  const events = shrinkAbsences(SAMPLE_EVENTS, 20_000);
+  const { diff, a, b } = await compareLiveAndBatch(events);
+  assert.equal(diff, null, diff ?? '');
+  assert.equal(a.length, b.length);
 });

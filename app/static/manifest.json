@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sidekick (dev)",
   "version": "0.1.0",
-  "description": "Keeps an on-device memory of what you do in Chrome and answers questions from it. Nothing leaves this browser.",
+  "description": "Keeps an on-device memory of what you do in Chrome and answers questions from it. Only a research question you approve is ever sent anywhere.",
   "minimum_chrome_version": "139",
   "action": { "default_title": "Open Sidekick" },
   "side_panel": { "default_path": "panel.html" },
@@ -16,6 +16,6 @@
       "match_about_blank": true
     }
   ],
-  "permissions": ["sidePanel", "storage", "tabs", "scripting", "offscreen"],
+  "permissions": ["sidePanel", "storage", "tabs", "scripting", "offscreen", "idle"],
   "host_permissions": ["<all_urls>"]
 }

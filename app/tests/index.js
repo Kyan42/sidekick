@@ -5,3 +5,7 @@ import './pipeline.test.mjs';
 import './agent.test.mjs';
 import './core.test.mjs';
 import './sw.test.mjs';
+import './nudge.test.mjs';
+import './nudge-core.test.mjs';
+import './research.test.mjs';
+import './research-core.test.mjs';

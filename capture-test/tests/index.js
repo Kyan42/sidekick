@@ -4,4 +4,5 @@ import './bursts.test.mjs';
 import './groups.test.mjs';
 import './two.test.mjs';
 import './link.test.mjs';
+import './transit.test.mjs';
 import './dev.test.mjs';

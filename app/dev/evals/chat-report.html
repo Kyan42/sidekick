@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat eval review</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f7f7f5; --fg: #1c1c1a; --muted: #6a6a64; --line: #dcdcd6; --card: #fff; --ok: #1f7a4d; --bad: #b3261e; --okbg: #e4f3ea; --badbg: #fbe9e7; --accent: #3b5bdb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17171a; --fg: #ececea; --muted: #9c9c96; --line: #34343a; --card: #202024; --ok: #6fcf97; --bad: #f28b82; --okbg: #1d3327; --badbg: #3a2020; --accent: #8fa6ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 36px 0 8px; }
+  p.lead, p.small { color: var(--muted); margin: 0 0 14px; }
+  p.small { font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .case { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .q { font-weight: 600; font-size: 16px; }
+  .checks { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+  .variant { margin-top: 10px; }
+  .variant > .name { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 600; }
+  .ans { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); }
+  .ans:first-of-type { border-top: 0; }
+  .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 8px; height: fit-content; text-align: center; }
+  .pass { color: var(--ok); background: var(--okbg); }
+  .fail { color: var(--bad); background: var(--badbg); }
+  .text { white-space: pre-wrap; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .why { color: var(--bad); font-size: 12px; margin-top: 2px; }
+  .filters { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 0; font-size: 13px; }
+  code { font: 12px ui-monospace, monospace; }
+  .empty { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chat eval review</h1>
+  <p class="lead">Every question, what each check looks for, and every answer each chat variant gave, on a frozen made-up day. Answers come from Chrome's on-device model, so they vary from run to run.</p>
+  <div id="root"><div class="empty">Loading…</div></div>
+</main>
+<script type="module">
+import { CASES, scoreTurn } from './chat-cases.mjs';
+
+const NAMES = { code: 'Code gathers (current)', timeline: 'Code gathers + timeline', plan: 'Model plans what to look at', loop: 'Loose tool loop (model decides everything)', steps: 'Old step-by-step chat' };
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (k === 'class') el.className = v; else el.setAttribute(k, v);
+  for (const kid of kids.flat()) el.append(kid?.nodeType ? kid : document.createTextNode(String(kid ?? '')));
+  return el;
+};
+const words = (re) => String(re.source).replace(/\\b|\(\?:|\\/g, '').replace(/[()?]/g, '').split('|').slice(0, 6).join(', ');
+function checksText(turn) {
+  const out = [];
+  if (turn.tasks === 'none') out.push('looks at no task');
+  else if (turn.tasks) out.push(`looks at a task about: ${words(turn.tasks)}`);
+  if (Array.isArray(turn.must)) for (const re of turn.must) out.push(`says one of: ${words(re)}`);
+  else if (turn.must) out.push(`says at least ${turn.must.n} of: ${turn.must.of.map(words).join(' / ')}`);
+  for (const re of turn.mustNot || []) out.push(`never says: ${words(re)}`);
+  return out;
+}
+const whyFailed = (t) => [!t.answer ? 'no answer' : '', t.score.tasks === false ? 'looked at the wrong task' : '', t.score.must === false ? 'a required fact is missing' : '', t.score.clean === false ? 'said something it must not' : ''].filter(Boolean).join('; ');
+
+async function main() {
+  const root = document.getElementById('root');
+  let data;
+  try {
+    const res = await fetch('./fixtures/chat-eval-results.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error();
+    data = await res.json();
+  } catch {
+    root.replaceChildren(h('div', { class: 'empty' }, 'No results saved yet. Run the eval in the preview (window.__eval), then __eval.saveResults().'));
+    return;
+  }
+  const runs = Object.values(data.runs || {});
+  // Score with the checks as they are now: fixing a check needs no new run.
+  for (const r of runs) for (const t of r.turns) {
+    const turn = CASES.find((c) => c.id === t.caseId)?.turns[t.turn];
+    if (turn) t.score = scoreTurn(turn, t);
+  }
+  const out = [];
+  out.push(h('p', { class: 'small' }, `Saved ${new Date(data.savedAt).toLocaleString()}. Memory: ${data.memory?.episodes ?? '?'} tasks, ${data.memory?.notes ?? '?'} notes.`));
+
+  // Summary
+  const rows = runs.map((r) => {
+    const n = r.turns.length;
+    const pass = r.turns.filter((t) => t.score.pass).length;
+    const model = r.turns.filter((t) => t.calls > 0);
+    const avg = (f) => (model.length ? model.reduce((a, t) => a + f(t), 0) / model.length : 0);
+    return h('tr', {},
+      h('td', {}, NAMES[r.variant] || r.variant),
+      h('td', { class: 'num' }, `${pass} of ${n}`),
+      h('td', { class: 'num' }, String(r.turns.filter((t) => t.score.tasks === false).length)),
+      h('td', { class: 'num' }, String(r.turns.filter((t) => t.score.must === false).length)),
+      h('td', { class: 'num' }, String(r.turns.filter((t) => t.score.clean === false).length)),
+      h('td', { class: 'num' }, `${(avg((t) => t.ms) / 1000).toFixed(1)} s`),
+      h('td', { class: 'num' }, avg((t) => t.calls).toFixed(1)));
+  });
+  out.push(h('h2', {}, 'Summary'));
+  out.push(h('table', {}, h('thead', {}, h('tr', {}, ...['Variant', 'Answers passing', 'Wrong task', 'Missing fact', 'Forbidden claim', 'Time per answer', 'Model calls'].map((x) => h('th', {}, x)))), h('tbody', {}, rows)));
+  out.push(h('p', { class: 'small' }, 'The checks are word matches. Read the answers below: a pass can still read badly, and a fail can be a check that is too strict.'));
+
+  // Per case
+  out.push(h('h2', {}, 'Every answer'));
+  for (const c of CASES) {
+    for (const [i, turn] of c.turns.entries()) {
+      const card = h('div', { class: 'case' });
+      card.append(h('div', { class: 'q' }, `${i > 0 ? '…then: ' : ''}“${turn.q}”`));
+      card.append(h('div', { class: 'checks' }, `Passes when it ${checksText(turn).join('; ')}.`));
+      for (const r of runs) {
+        const mine = r.turns.filter((t) => t.caseId === c.id && t.turn === i);
+        if (!mine.length) continue;
+        const v = h('div', { class: 'variant' }, h('div', { class: 'name' }, `${NAMES[r.variant] || r.variant}: ${mine.filter((t) => t.score.pass).length} of ${mine.length}`));
+        for (const t of mine) {
+          v.append(h('div', { class: 'ans' },
+            h('span', { class: `badge ${t.score.pass ? 'pass' : 'fail'}` }, t.score.pass ? 'pass' : 'fail'),
+            h('div', {},
+              h('div', { class: 'text' }, t.answer || `(no answer: ${t.final})`),
+              h('div', { class: 'meta' }, `${(t.ms / 1000).toFixed(1)} s · ${t.calls} model call${t.calls === 1 ? '' : 's'}${t.source === 'code' ? ' · answered by code' : ''}${t.looked ? ` · looked at: ${t.looked.slice(0, 160)}` : ' · looked at nothing'}`),
+              t.score.pass ? '' : h('div', { class: 'why' }, whyFailed(t)))));
+        }
+        card.append(v);
+      }
+      out.push(card);
+    }
+  }
+  root.replaceChildren(...out);
+}
+main();
+</script>
+</body>
+</html>

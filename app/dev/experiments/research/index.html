@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidekick research experiment</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+  pre { background: #f4f4f4; padding: 8px; overflow-x: auto; white-space: pre; }
+  #brief { margin-top: 16px; }
+  @media (prefers-color-scheme: dark) { body { background: #121316; color: #eee; } pre { background: #1d1e22; } }
+</style>
+</head>
+<body>
+<h1>Sidekick research experiment</h1>
+<p>Console: <code>exp.cloud({ repeats: 3 })</code>, <code>exp.device({ arms: ['notes', 'full'], repeats: 3 })</code>, <code>exp.brief({ taskId: 'rs1' })</code>, <code>exp.status()</code>, <code>exp.stop()</code>, <code>exp.results()</code>. Results are PUT to <code>/results/research-cloud.json</code> and <code>/results/research-device.json</code>. Made-up data only.</p>
+<pre id="status">loading…</pre>
+<div id="brief"></div>
+<script src="./cloud-bundle.js"></script>
+<script type="module">
+  import { createRunner } from './exp.js';
+  import { chromeAvailability } from '../../../src/model.js';
+
+  let generate = null;
+  const runner = createRunner({
+    cloudCall: (args) => (globalThis.cloud ? globalThis.cloud.call(args) : Promise.resolve({ ok: false, error: 'cloud-bundle.js not loaded' })),
+    save: async (name, r) => {
+      const res = await fetch(`/results/${name}.json`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r, null, 2) });
+      if (!res.ok) throw new Error(`save failed: HTTP ${res.status}`);
+    },
+    // Exactly 'available' or nothing runs: chromeAvailability never creates a session, so it never starts a download.
+    availability: () => chromeAvailability(),
+    // The extension's own on-device call (Firebase AI Logic, ONLY_ON_DEVICE), loaded only for a device run.
+    getGenerate: async () => (generate ??= (await import('../../real-gen.bundle.js')).createFirebaseGenerate()),
+    defaultModel: globalThis.cloud?.CLOUD_MODEL,
+    sentLog: () => globalThis.cloud?.sent ?? [],
+  });
+  window.exp = {
+    cloud: runner.cloud,
+    device: runner.device,
+    brief: (opts) => { const html = runner.brief(opts); document.getElementById('brief').innerHTML = html; return html; },
+    status: runner.status,
+    stop: runner.stop,
+    results: runner.results,
+  };
+  const count = (r) => (r ? { status: r.status, rows: r.rows?.length ?? r.tasks?.length ?? 0 } : null);
+  const show = () => {
+    const res = runner.results();
+    const s = runner.status();
+    document.getElementById('status').textContent = JSON.stringify({
+      running: s.running, done: s.done, total: s.total, errors: s.errors, error: s.error,
+      cloud: count(res.cloud), device: count(res.device),
+      cloudBundle: !!globalThis.cloud, sentCalls: globalThis.cloud?.sent?.length ?? 0, onDeviceApi: !!globalThis.LanguageModel,
+    }, null, 2);
+  };
+  show();
+  setInterval(show, 1000);
+</script>
+</body>
+</html>

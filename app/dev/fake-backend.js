@@ -127,6 +127,39 @@
         ['Fare comparison', 'Compared the 07:30 direct with a cheaper train changing at York.', 'place'],
       ],
     },
+    {
+      // The task the sample reminder is about: real work put in, left unfinished, not active now.
+      id: 13,
+      title: 'Slide deck for the December book club',
+      about: 'Making the slides for December’s book club meeting: a title slide, a short author bio and discussion questions. The January reading schedule is not finished.',
+      first: 1 * DAY + 2 * HOUR,
+      last: 3 * HOUR,
+      sites: ['slides.example.com', 'docs.example.com', 'bookclub.example.org'],
+      pages: ['December book club – Slides', 'Discussion questions – Docs', 'Members and dates – Book club'],
+      fields: ['Slide title', 'Speaker notes'],
+      notes: [
+        ['Book club slides', 'Started a slide deck for the December book club and added a title slide.', 'new'],
+        ['Author bio', 'Wrote a short author bio slide from the notes on the book’s back cover.', 'place'],
+        ['Discussion questions', 'Drafted five discussion questions in a doc and pasted the best three into the deck.', 'link'],
+        ['Reading schedule', 'Started a slide for the January reading schedule but left the meeting dates blank.', 'place'],
+      ],
+    },
+    {
+      // A finished task: a form was submitted and nothing was typed after it.
+      id: 14,
+      title: 'Signing up for the charity 10k',
+      about: 'Entered the charity 10k run in March: filled in the entry form, picked the 50–60 minute start wave and submitted it.',
+      first: 5 * HOUR,
+      last: 4 * HOUR,
+      sites: ['riverside10k.example.org'],
+      pages: ['Entry form – Riverside 10k', 'Entry confirmed – Riverside 10k'],
+      fields: ['Name', 'Start wave', 'Emergency contact'],
+      submittedAgo: 4 * HOUR + 2 * MIN,
+      notes: [
+        ['Charity run entry', 'Opened the entry form for the March charity 10k and read the start wave guidance.', 'new'],
+        ['Entry form', 'Filled in the entry form, picked the 50–60 minute wave and submitted it.', 'place'],
+      ],
+    },
   ];
 
   const LONG = 'Lorem-free filler is not used here; these notes are long on purpose so wrapping can be checked at narrow widths.';
@@ -218,6 +251,77 @@
     },
   ];
 
+  // Tasks for the research scenarios. Every name here is invented.
+  const RESEARCH_EXTRA = [
+    {
+      id: 21,
+      title: 'Applying to the Halden Fellowship',
+      about: 'Working on the Halden Fellowship application: read the eligibility page, drafted the personal statement and asked two people for references. The project proposal is half written.',
+      first: 2 * DAY + 4 * HOUR,
+      last: 4 * MIN,
+      sites: ['haldenfellowship.example.org', 'docs.example.com', 'mail.example.com'],
+      pages: ['Apply – Halden Fellowship 2027', 'Eligibility – Halden Fellowship', 'Personal statement draft – Docs', 'Inbox – Mail'],
+      fields: ['Full name', 'Personal statement', 'Referee email'],
+      notes: [
+        ['Halden Fellowship', 'Opened the 2027 application and read the eligibility rules.', 'new'],
+        ['Personal statement', 'Finished the 800-word personal statement and pasted it into the form.', 'match'],
+        ['References', 'Emailed two former tutors asking them to be referees; one has replied yes.', 'link'],
+        ['Project proposal', 'Started the two-page project proposal; the budget part is still empty.', 'place'],
+        ['CV upload', 'Uploaded a one-page CV to the documents step.', 'place'],
+      ],
+    },
+    {
+      id: 22,
+      title: 'Interview prep for Corvane Robotics',
+      about: 'Getting ready for a first-round interview at Corvane Robotics: read the careers page and the job description for the junior controls engineer role.',
+      first: 5 * HOUR,
+      last: 3 * HOUR,
+      sites: ['corvane.example.com', 'jobs.example.com'],
+      pages: ['Careers – Corvane Robotics', 'Junior controls engineer – Corvane Robotics', 'Interview tips – Jobs board'],
+      fields: ['Search'],
+      notes: [
+        ['Corvane careers', 'Read the Corvane Robotics careers page and the junior controls engineer listing.', 'new'],
+        ['Interview tips', 'Read a guide on answering questions about past projects.', 'link'],
+      ],
+    },
+    {
+      id: 23,
+      title: 'Reading about the Mirelle sorting method',
+      about: 'Looked for explanations of the Mirelle sorting method mentioned in a lecture; found only a forum post.',
+      first: 1 * DAY + 2 * HOUR,
+      last: 1 * DAY + 1 * HOUR,
+      sites: ['forum.example.net'],
+      pages: ['Mirelle sorting method? – Forum'],
+      fields: ['Search'],
+      notes: [['Mirelle sorting', 'Searched for the Mirelle sorting method and read one forum thread.', 'new']],
+    },
+    {
+      id: 24,
+      title: 'Choosing a note-taking app',
+      about: 'Comparing Quillpad with two other note apps on offline use, syncing and price.',
+      first: 6 * HOUR,
+      last: 5 * HOUR,
+      sites: ['quillpad.example.com', 'reviews.example.com'],
+      pages: ['Quillpad – Pricing', 'Best note apps for students – Reviews'],
+      fields: ['Search'],
+      notes: [
+        ['Note apps', 'Read a comparison of note apps for students.', 'new'],
+        ['Quillpad pricing', 'Checked the Quillpad student plan and its offline mode.', 'link'],
+      ],
+    },
+    {
+      id: 25,
+      title: 'Larkspur Arts Fund grant',
+      about: 'Reading the guidance for a small grant from the Larkspur Arts Fund for a community mural.',
+      first: 8 * HOUR,
+      last: 7 * HOUR,
+      sites: ['larkspurarts.example.org'],
+      pages: ['Small grants – Larkspur Arts Fund', 'How to apply – Larkspur Arts Fund'],
+      fields: ['Project title'],
+      notes: [['Larkspur grant', 'Read the small grants guidance and typed a project title.', 'new']],
+    },
+  ];
+
   function materialise(defs) {
     return defs.map((d) => {
       const firstT = NOW - d.first;
@@ -240,6 +344,8 @@
         burstCount: count,
         sites: d.sites.slice(0, 4),
         active: NOW - lastT < 30 * MIN,
+        submittedT: d.submittedAgo ? NOW - d.submittedAgo : null,
+        finished: !!d.submittedAgo,
         pages: d.pages.slice(0, 8),
         fields: d.fields.slice(0, 8),
         notes,
@@ -282,12 +388,27 @@
     },
     paused: { label: 'Capture paused', paused: true },
     empty: { label: 'First run (empty memory)', empty: true, request: 'Where did I leave off yesterday?' },
-    big: { label: 'Large memory (12 episodes)', big: true, request: 'Where was I with the rental flats?', force: 'big' },
+    big: { label: 'Large memory (14 episodes)', big: true, request: 'Where was I with the rental flats?', force: 'big' },
     starting: { label: 'Core slow to start (7 s)', quietFor: 7000, request: 'Where did I leave off with the application?' },
+    reminder: { label: 'Reminder: back to an unfinished task', remindAfter: 3000, request: 'Where did I leave off with the application?' },
+    'reminder-model': { label: 'Reminder while the model downloads', model: 'downloadable', remindAfter: 1500 },
+    'old-core': { label: 'Older core (no reminder or research fields)', oldCore: true, request: 'Where did I leave off with the application?' },
+    // Background research. `records`: episode id -> the seeded state; `show`: where the driver opens the panel.
+    'research-offer': { label: 'Research: offer card', research: true, offer: 21 },
+    'research-offer-with-reminder': { label: 'Research: offer and a reminder', research: true, offer: 21, records: { 22: 'done' }, nudgeFor: 22, remindAfter: 600 },
+    'research-no-cloud': { label: 'Research: offer, no cloud in this build', research: true, offer: 21, cloud: false },
+    'research-sending': { label: 'Research: looking it up', research: true, records: { 21: 'sending' }, show: 'memory:21' },
+    'research-result-application': { label: 'Research: application result', research: true, records: { 21: 'done' }, show: 'memory:21' },
+    'research-result-organisation': { label: 'Research: organisation result', research: true, records: { 22: 'done' }, show: 'memory:22' },
+    'research-result-unknown': { label: 'Research: nothing reliable found', research: true, records: { 23: 'done' }, show: 'memory:23' },
+    'research-result-not-searched': { label: 'Research: answered without a search', research: true, records: { 24: 'done' }, show: 'memory:24' },
+    'research-failed': { label: 'Research: failed, try again', research: true, records: { 25: 'failed' }, show: 'memory:25' },
+    'research-list': { label: 'Research: tags in the Memory list', research: true, records: { 21: 'done', 22: 'sending', 24: 'offered', 25: 'failed', 23: 'declined' }, show: 'memory' },
+    'research-log': { label: 'Research: settings and sent log', research: true, records: { 21: 'done', 22: 'done', 24: 'done', 25: 'failed' }, log: true, show: 'settings' },
   };
   const sc = SCENARIOS[scenarioName] || SCENARIOS.normal;
 
-  let episodes = sc.empty ? [] : materialise(sc.big ? [...BASE, ...BIG_EXTRA] : BASE);
+  let episodes = sc.empty ? [] : materialise(sc.big ? [...BASE, ...BIG_EXTRA] : sc.research ? [...BASE, ...RESEARCH_EXTRA] : BASE);
   const allNotes = () => episodes.flatMap((e) => e.notes).sort((a, b) => a.t - b.t);
 
   const state = {
@@ -298,6 +419,22 @@
     cloud: { configured: false },
   };
   if (sc.detail) state.model.detail = sc.detail;
+  // An older core build knows nothing of reminders or research and sends none of those fields.
+  if (!sc.oldCore) {
+    state.cloud = { configured: sc.cloud !== false };
+    state.research = {
+      enabled: true,
+      auto: false,
+      leaveMs: MIN,
+      offer: null,
+      running: 0,
+      counts: { offered: 3, sent: 2, later: 1, never: 0, failed: 0 },
+    };
+    state.nudge = null;
+    state.nudges = { enabled: true, awayMs: 20 * MIN, counts: { shown: 4, caughtUp: 2, later: 1, muted: 0, expired: 1 } };
+  } else {
+    delete state.cloud;
+  }
 
   function syncMemory() {
     state.memory.episodeCount = episodes.length;
@@ -333,7 +470,9 @@
 
   function summary(e) {
     const { pages, fields, notes, ...rest } = e;
-    return clone({ ...rest, active: Date.now() - e.lastT < 30 * MIN });
+    const out = { ...rest, active: Date.now() - e.lastT < 30 * MIN };
+    if (!sc.oldCore) out.research = records.has(e.id) ? records.get(e.id).state : null;
+    return clone(out);
   }
 
   async function handle(msg) {
@@ -345,11 +484,86 @@
       case 'get-episode': {
         const e = episodes.find((x) => x.id === msg.id);
         if (!e) return null;
-        return clone({ ...e, active: Date.now() - e.lastT < 30 * MIN });
+        const out = { ...e, active: Date.now() - e.lastT < 30 * MIN };
+        if (!sc.oldCore) {
+          out.research = records.has(e.id) ? records.get(e.id).state : null;
+          out.researchDetail = records.has(e.id) ? records.get(e.id) : null;
+        }
+        return clone(out);
       }
+      case 'research-action': {
+        if (sc.oldCore) return undefined;
+        const rec = records.get(msg.episodeId);
+        // No offer for that episode: ignored. A failed lookup can be sent again
+        // here (the contract leaves this open; see the panel's report).
+        if (!rec || (rec.state !== 'offered' && !(rec.state === 'failed' && msg.action === 'send'))) return clone(state);
+        const counts = state.research.counts;
+        if (msg.action === 'later') {
+          hiddenOffers.add(rec.episodeId);
+          counts.later += 1;
+        } else if (msg.action === 'never') {
+          rec.state = 'declined';
+          counts.never += 1;
+        } else if (msg.action === 'send') {
+          if (!state.cloud.configured) return clone(state); // nothing can be sent
+          let question = rec.question;
+          if (typeof msg.question === 'string') {
+            const q = msg.question.trim();
+            // The core's checks (research.js checkQuestion), simplified.
+            const refused =
+              !q.toLowerCase().includes(rec.subject.toLowerCase()) ||
+              q.length > 300 ||
+              /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\bhttps?:\/\/|\bwww\./i.test(q) ||
+              /(?:\+?\d{1,2}[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b|\+\d[\d\s().-]{7,}\d/.test(q);
+            if (refused) return clone(state); // unchanged: nothing sent
+            question = q;
+          }
+          startSend(rec, question, false);
+          return clone(state);
+        } else return clone(state);
+        refreshOffer();
+        emitState();
+        return clone(state);
+      }
+      case 'set-research-options': {
+        if (sc.oldCore) return undefined;
+        const r = state.research;
+        if (typeof msg.enabled === 'boolean') r.enabled = msg.enabled;
+        if (typeof msg.auto === 'boolean') r.auto = msg.auto;
+        if (typeof msg.leaveMs === 'number' && Number.isFinite(msg.leaveMs) && msg.leaveMs > 0) r.leaveMs = msg.leaveMs;
+        emitState();
+        return clone(state);
+      }
+      case 'get-research-log':
+        if (sc.oldCore) return undefined;
+        return clone(researchLog);
       case 'ask':
-        startAgent(msg.conversationId, msg.requestId, String(msg.text || ''));
+        startAgent(msg.conversationId, msg.requestId, String(msg.text || ''), sc.oldCore ? null : msg.episodeId);
         return { ok: true };
+      case 'nudge-action': {
+        if (sc.oldCore) return undefined;
+        const n = state.nudge;
+        if (!n || msg.id !== n.id) return clone(state); // not the waiting reminder: ignored
+        const counts = state.nudges.counts;
+        if (msg.action === 'seen') return clone(state); // only clears the toolbar badge
+        if (msg.action === 'catch-up') counts.caughtUp += 1;
+        else if (msg.action === 'later') counts.later += 1;
+        else if (msg.action === 'mute') {
+          counts.muted += 1;
+          muted.add(n.episodeId);
+        } else return clone(state);
+        dropNudge();
+        emitState();
+        return clone(state);
+      }
+      case 'set-nudge-options': {
+        if (sc.oldCore) return undefined;
+        if (typeof msg.enabled === 'boolean') state.nudges.enabled = msg.enabled;
+        if (typeof msg.awayMs === 'number' && Number.isFinite(msg.awayMs) && msg.awayMs > 0) state.nudges.awayMs = msg.awayMs;
+        if (!state.nudges.enabled && state.nudge) dropNudge();
+        emitState();
+        return clone(state);
+      }
       case 'reply': {
         const run = runs.get(msg.conversationId);
         if (!run || run.requestId !== msg.requestId || !run.onReply) return { ok: true, ignored: true };
@@ -372,9 +586,34 @@
         episodes = [];
         state.capture.eventCount = 0;
         state.capture.lastEventT = null;
+        records.clear();
+        researchLog.length = 0;
+        if (state.research) {
+          state.research.running = 0;
+          refreshOffer();
+        }
         syncMemory();
         emitState();
         return clone(state);
+      case 'export-debug': {
+        await sleep(300);
+        // Made-up stand-ins for the real file: a few log lines and the scripted episodes.
+        const t0 = NOW - 10 * MIN;
+        const events = Array.from({ length: Math.min(state.capture.eventCount, 12) }, (_, i) => ({
+          id: `fake-${i}`, t: t0 + i * 20_000, type: i % 3 ? 'click' : 'navigate', tabId: 1, url: 'https://example.com/', title: 'Example page',
+        }));
+        return {
+          exportedAt: Date.now(),
+          extensionVersion: '0.0.0-preview',
+          state: clone(state),
+          events,
+          meta: { version: 1, urlTitles: {}, tabNums: [] },
+          episodes: clone(episodes),
+          bursts: [],
+          stats: { lateLinesMissed: 0, failed: 0, retries: 0 },
+          waiting: null,
+        };
+      }
       case 'recheck-model':
         await sleep(150);
         if (download.done) state.model = { status: 'ready' };
@@ -507,7 +746,7 @@
 
   class Cancelled extends Error {}
 
-  function startAgent(conversationId, requestId, text) {
+  function startAgent(conversationId, requestId, text, episodeId) {
     const old = runs.get(conversationId);
     if (old) {
       old.cancelled = true;
@@ -558,7 +797,10 @@
     // In the slow scenario a background note is already running when the request arrives.
     if (sc.slowFirst && first) fileNoteNow();
 
-    const script = pickScript(text, ctx);
+    // With an episodeId (from a reminder) the agent opens that episode first and does not search.
+    const known = typeof episodeId === 'number' ? episodes.find((e) => e.id === episodeId) : null;
+    if (known) ctx.resumeId = known.id;
+    const script = known ? SCRIPTS.resume : pickScript(text, ctx);
     script(api, text, ctx)
       .then(() => {
         conversations.set(conversationId, [...history, { text, episodeId: run.episodeId }].slice(-2));
@@ -604,7 +846,27 @@
     5: 'You hadn’t chosen between Manifest and Supabase. The schema file has two entities so far.',
   };
 
+  const RESUME = {
+    13: 'You last worked on the book club slides about 3 hours ago. The deck has a title slide, a short author bio and three discussion questions taken from your doc.\n\nYou stopped on the January reading schedule slide: the meeting dates are still blank. Filling those in is what’s left.',
+  };
+
   const SCRIPTS = {
+    async resume(api, text, ctx) {
+      const e = ep(ctx.resumeId);
+      await api.step({ kind: 'open', text: e.title, detail: e.about, episodeId: e.id, source: 'code' }, 250);
+      const last = e.notes[e.notes.length - 1];
+      await api.step(
+        {
+          kind: 'answer',
+          text: RESUME[e.id] || LEFT_TO_DO[e.id] || `The last note in this task says: ${last ? last.note : 'nothing yet.'}`,
+          episodeId: e.id,
+          source: 'on_device',
+          final: true,
+        },
+        1700,
+      );
+    },
+
     async followup(api, text, ctx) {
       const e = ep(ctx.episodeId);
       await api.step({ kind: 'open', text: e.title, detail: e.about, episodeId: e.id, source: 'code' }, 300);
@@ -830,6 +1092,328 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* Reminders                                                          */
+  /* ------------------------------------------------------------------ */
+
+  const muted = new Set();
+  let nudgeSeq = 0;
+  let nudgeTimer = 0;
+  const NUDGE_TARGET = 13;
+  const NUDGE_PAGE = 'December book club – Slides';
+
+  // Raises the sample reminder as the core would when the person comes back to
+  // the book club slides. Every field is built from the episode, as in the contract.
+  function raiseNudge() {
+    if (sc.oldCore) return false;
+    // The book club slides first; once that is muted, the most recent other
+    // unfinished task that isn't active (you have to have been away from it).
+    const pool = [episodes.find((x) => x.id === (sc.nudgeFor || NUDGE_TARGET)), ...[...episodes].sort((a, b) => b.lastT - a.lastT)];
+    const e = pool.find((x) => x && !x.finished && !muted.has(x.id) && Date.now() - x.lastT >= 30 * MIN);
+    if (!e) return false;
+    if (state.nudge) dropNudge();
+    nudgeSeq += 1;
+    state.nudge = {
+      id: `nudge-${NOW.toString(36)}-${nudgeSeq}`,
+      kind: 'unfinished-return',
+      episodeId: e.id,
+      episodeTitle: e.title,
+      t: Date.now(),
+      lastT: e.lastT,
+      pageTitle: e.id === NUDGE_TARGET ? NUDGE_PAGE : e.pages[0] || e.title,
+      because: `You opened “${e.id === NUDGE_TARGET ? NUDGE_PAGE : e.pages[0] || e.title}” again.`,
+      lastNotes: e.notes.slice(-3).reverse().map((n) => n.note),
+      burstCount: e.burstCount,
+    };
+    state.nudges.counts.shown += 1;
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(expireNudge, 5 * MIN); // dropped after 5 minutes
+    emitState();
+    return true;
+  }
+
+  function dropNudge() {
+    clearTimeout(nudgeTimer);
+    state.nudge = null;
+  }
+
+  // As when the front tab leaves the page, or after 5 minutes.
+  function expireNudge() {
+    if (!state.nudge) return false;
+    dropNudge();
+    state.nudges.counts.expired += 1;
+    emitState();
+    return true;
+  }
+
+  if (sc.remindAfter) setTimeout(() => state.nudges.enabled && raiseNudge(), sc.remindAfter);
+
+  /* ------------------------------------------------------------------ */
+  /* Background research                                                */
+  /* ------------------------------------------------------------------ */
+
+  // Each kind's fixed question, as the core writes it with the subject filled in.
+  const QUESTION = {
+    application: (s) => `What does an application to the ${s} ask for, and when is the deadline?`,
+    organisation: (s) => `What should someone know about ${s}: what it does, how big it is and any recent news?`,
+    product: (s) => `What are the key facts about ${s}: what it does, what it costs and its main limits?`,
+    topic: (s) => `What is ${s}? Explain the key points briefly.`,
+  };
+
+  // Stand-in for Google's search suggestions markup: self-contained, no scripts, no external files.
+  function suggestions(...terms) {
+    const chip = (t) => `<a class="k" href="https://www.google.com/search?q=${encodeURIComponent(t)}">${t}</a>`;
+    return (
+      '<style>.c{display:flex;gap:6px;align-items:center;padding:12px 10px;font:13px system-ui,sans-serif;overflow-x:auto;white-space:nowrap}' +
+      '.g{font-weight:600;color:#5f6368;margin-right:4px}.k{display:inline-block;padding:5px 12px;border:1px solid #dadce0;border-radius:16px;color:#1f1f1f;background:#fff;text-decoration:none}' +
+      '@media (prefers-color-scheme:dark){.g{color:#bdc1c6}.k{background:#303134;border-color:#5f6368;color:#e8eaed}}</style>' +
+      `<div class="c"><span class="g">Google</span>${terms.map(chip).join('')}</div>`
+    );
+  }
+
+  // The research each task gets: kind, subject, and the answer (or the failure) the cloud gives.
+  const RESEARCH = {
+    21: {
+      kind: 'application',
+      subject: 'Halden Fellowship',
+      result: {
+        known: true,
+        summary: 'The Halden Fellowship funds one year of independent study or a self-directed project for recent graduates. There is one application round a year; shortlisted applicants are interviewed online in March.',
+        items: [
+          { name: 'Personal statement', detail: 'Up to 800 words on what you want to do and why now.', status: 'done' },
+          { name: 'Two references', detail: 'From people who know your academic or project work.', status: 'started' },
+          { name: 'Project proposal', detail: 'Two pages, including a simple budget.', status: 'started' },
+          { name: 'CV', detail: 'One page.', status: 'done' },
+          { name: 'Academic transcript', detail: 'An unofficial copy is fine at this stage.', status: 'no_evidence' },
+          { name: 'Proof of eligibility', detail: 'You graduated within the last three years.' },
+        ],
+        deadline: '14 January 2027, 5 pm UK time',
+        caveats: 'Requirements can change between rounds, so check the fellowship’s own page before you submit.',
+        searched: true,
+        sources: [
+          { title: 'How to apply – Halden Fellowship', uri: 'https://haldenfellowship.example.org/apply' },
+          { title: 'Eligibility – Halden Fellowship', uri: 'https://haldenfellowship.example.org/eligibility' },
+          { title: 'Fellowships for recent graduates', uri: 'https://grants.example.net/fellowships' },
+        ],
+        suggestionsHtml: suggestions('Halden Fellowship deadline', 'Halden Fellowship references'),
+        model: 'gemini-2.5-flash',
+        ms: 4120,
+      },
+    },
+    22: {
+      kind: 'organisation',
+      subject: 'Corvane Robotics',
+      result: {
+        known: true,
+        summary: 'Corvane Robotics builds small autonomous carts for moving stock inside warehouses. It was founded in 2019 and has about 140 staff, most of them engineers.',
+        items: [
+          { name: 'What it makes', detail: 'Autonomous carts and the software that plans their routes.' },
+          { name: 'Size', detail: 'About 140 people, with offices in two cities.' },
+          { name: 'Recent news', detail: 'Announced a second warehouse partner in the autumn.' },
+          { name: 'Interview format', detail: 'A first call, then a technical exercise on control loops.' },
+        ],
+        deadline: '',
+        caveats: 'Staff numbers come from the company’s own careers page and may be rounded.',
+        searched: true,
+        sources: [
+          { title: 'About us – Corvane Robotics', uri: 'https://corvane.example.com/about' },
+          { title: 'Corvane adds second warehouse partner', uri: 'https://news.example.com/corvane-partner' },
+        ],
+        suggestionsHtml: suggestions('Corvane Robotics interview', 'Corvane Robotics carts'),
+        model: 'gemini-2.5-flash',
+        ms: 3380,
+      },
+    },
+    23: {
+      kind: 'topic',
+      subject: 'Mirelle sorting method',
+      result: {
+        known: false,
+        summary: '',
+        items: [],
+        deadline: '',
+        caveats: 'The name may be spelled differently, or it may be a term used only in your course. Your lecture notes are the best place to check.',
+        searched: true,
+        sources: [],
+        suggestionsHtml: '',
+        model: 'gemini-2.5-flash',
+        ms: 2950,
+      },
+    },
+    24: {
+      kind: 'product',
+      subject: 'Quillpad',
+      result: {
+        known: true,
+        summary: 'Quillpad is a note-taking app for phones and laptops that works offline and syncs when you reconnect.',
+        items: [
+          { name: 'Price', detail: 'A free plan, and a paid plan with a student discount.' },
+          { name: 'Offline use', detail: 'Notes can be written and searched without a connection.' },
+          { name: 'Limits', detail: 'The free plan syncs two devices at most.' },
+        ],
+        deadline: '',
+        caveats: 'Prices and plan limits change often.',
+        searched: false,
+        sources: [],
+        suggestionsHtml: '',
+        model: 'gemini-2.5-flash',
+        ms: 2210,
+      },
+    },
+    25: {
+      kind: 'application',
+      subject: 'Larkspur Arts Fund',
+      error: 'Gemini didn’t answer within 30 seconds.',
+      result: {
+        known: true,
+        summary: 'The Larkspur Arts Fund gives small grants of up to £2,000 for community art projects. Decisions take about six weeks.',
+        items: [
+          { name: 'Project description', detail: 'Up to 500 words.', status: 'started' },
+          { name: 'Budget', detail: 'A simple table of costs.', status: 'no_evidence' },
+          { name: 'Letter of support', detail: 'From a local group or venue.', status: 'no_evidence' },
+        ],
+        deadline: '28 February 2027',
+        caveats: '',
+        searched: true,
+        sources: [{ title: 'Small grants – Larkspur Arts Fund', uri: 'https://larkspurarts.example.org/grants' }],
+        suggestionsHtml: '',
+        model: 'gemini-2.5-flash',
+        ms: 3870,
+      },
+    },
+  };
+
+  const records = new Map(); // episode id -> Research (the contract's shape, nothing extra)
+  const hiddenOffers = new Set(); // offers hidden with 'later'
+  const researchLog = []; // ResearchSent[], newest first
+
+  function seedRecord(id, st) {
+    const def = RESEARCH[id];
+    const e = episodes.find((x) => x.id === id);
+    if (!def || !e) return;
+    const rec = { state: st, kind: def.kind, subject: def.subject, question: QUESTION[def.kind](def.subject), offeredT: e.lastT + 70_000 };
+    if (rec.offeredT > Date.now()) rec.offeredT = Date.now() - 20_000;
+    if (st === 'sending' || st === 'done' || st === 'failed') rec.sentT = st === 'sending' ? Date.now() - 2500 : Math.min(Date.now() - 4000, rec.offeredT + 30_000);
+    if (st === 'done') {
+      rec.doneT = rec.sentT + def.result.ms;
+      rec.result = clone(def.result);
+    }
+    if (st === 'failed') {
+      rec.doneT = rec.sentT + 30_000;
+      rec.error = def.error || 'Gemini didn’t answer.';
+    }
+    records.set(id, rec);
+    if (st !== 'offered' && st !== 'declined') {
+      researchLog.push({ t: rec.sentT, episodeId: id, question: rec.question, model: 'gemini-2.5-flash', search: true, auto: false, ok: st !== 'failed' });
+    }
+  }
+
+  function refreshOffer() {
+    if (!state.research) return;
+    const waiting = [...records.entries()].filter(([id, r]) => r.state === 'offered' && !hiddenOffers.has(id)).sort((a, b) => b[1].offeredT - a[1].offeredT);
+    if (!waiting.length) {
+      state.research.offer = null;
+      return;
+    }
+    const [id, r] = waiting[0];
+    const e = episodes.find((x) => x.id === id);
+    state.research.offer = { episodeId: id, episodeTitle: e ? e.title : '', t: r.offeredT, kind: r.kind, subject: r.subject, question: r.question, search: true };
+  }
+
+  function startSend(rec, question, auto) {
+    const id = [...records.entries()].find(([, r]) => r === rec)[0];
+    rec.state = 'sending';
+    rec.question = question;
+    rec.sentT = Date.now();
+    delete rec.doneT;
+    delete rec.error;
+    delete rec.result;
+    hiddenOffers.delete(id);
+    state.research.running += 1;
+    state.research.counts.sent += 1;
+    const entry = { t: rec.sentT, episodeId: id, question, model: 'gemini-2.5-flash', search: true, auto, ok: true };
+    researchLog.unshift(entry);
+    refreshOffer();
+    emitState();
+    setTimeout(() => finishSend(id, entry), jitter(3800));
+  }
+
+  function finishSend(id, entry) {
+    const rec = records.get(id);
+    if (!rec || rec.state !== 'sending') return;
+    const def = RESEARCH[id];
+    state.research.running = Math.max(0, state.research.running - 1);
+    rec.doneT = Date.now();
+    rec.result = clone(def.result);
+    rec.state = 'done';
+    // For an application the core then checks each item against the notes on
+    // this device, one call per item. Statuses fill in with no State change.
+    if (rec.kind === 'application') {
+      const statuses = rec.result.items.map((x) => x.status);
+      for (const x of rec.result.items) delete x.status;
+      statuses.forEach((s, i) => {
+        if (s) setTimeout(() => records.get(id) === rec && (rec.result.items[i].status = s), 1600 + i * 900);
+      });
+    }
+    entry.ok = true;
+    emitState();
+  }
+
+  if (sc.research && !sc.oldCore) {
+    for (const [id, st] of Object.entries(sc.records || {})) seedRecord(Number(id), st);
+    if (sc.offer) seedRecord(sc.offer, 'offered');
+    if (sc.log) {
+      researchLog.push(
+        { t: NOW - 3 * HOUR - 12 * MIN, episodeId: 22, question: QUESTION.organisation('Corvane Robotics'), model: 'gemini-2.5-flash', search: true, auto: true, ok: true },
+        { t: NOW - 5 * HOUR - 4 * MIN, episodeId: 24, question: QUESTION.product('Quillpad'), model: 'gemini-2.5-flash', search: false, auto: false, ok: true },
+      );
+    }
+    researchLog.sort((a, b) => b.t - a.t);
+    // Seeded entries for the same task stand for one send each.
+    const seen = new Set();
+    for (let i = researchLog.length - 1; i >= 0; i--) {
+      const k = `${researchLog[i].episodeId}:${researchLog[i].question}`;
+      if (seen.has(k)) researchLog.splice(i, 1);
+      seen.add(k);
+    }
+    const counts = state.research.counts;
+    counts.sent = Math.max(counts.sent, researchLog.length);
+    counts.failed = researchLog.filter((x) => !x.ok).length;
+    counts.offered = Math.max(counts.offered, records.size + 1);
+    for (const [id, r] of records) {
+      if (r.state === 'sending') {
+        state.research.running += 1;
+        setTimeout(() => finishSend(id, researchLog.find((x) => x.episodeId === id) || {}), 6000);
+      }
+    }
+    refreshOffer();
+  }
+
+  // Opens the panel where a scenario is about (Memory, a task, Settings), as a person would.
+  function drive() {
+    if (!sc.show) return;
+    const [view, id] = sc.show.split(':');
+    let clicked = false;
+    const step = (n) => {
+      if (view === 'settings') {
+        const b = document.querySelector('button.icon-btn[aria-label="Settings"]');
+        if (b && document.querySelector('.strip')) return void setTimeout(() => b.click(), 150);
+      } else {
+        const tab = document.getElementById('tab-memory');
+        if (tab && !clicked) {
+          tab.click();
+          clicked = true;
+        }
+        if (clicked && !id) return;
+        const row = id && document.querySelector(`[data-ep="${id}"]`);
+        if (row) return void row.click();
+      }
+      if (n < 60) setTimeout(() => step(n + 1), 100);
+    };
+    setTimeout(() => step(0), 250);
+  }
+  window.addEventListener('load', drive);
+
+  /* ------------------------------------------------------------------ */
   /* Controls for the preview page                                      */
   /* ------------------------------------------------------------------ */
 
@@ -841,6 +1425,29 @@
     state,
     log,
     fileNote: fileNoteNow,
+    raiseNudge,
+    expireNudge,
+    // Offers research for the Halden Fellowship task (or the first task that has a research entry), as the core would after it is left.
+    offerResearch() {
+      if (!state.research) return false;
+      const id = [21, ...Object.keys(RESEARCH).map(Number)].find((x) => episodes.some((e) => e.id === x) && (!records.has(x) || records.get(x).state !== 'sending'));
+      if (id == null) return false;
+      records.delete(id);
+      hiddenOffers.delete(id);
+      seedRecord(id, 'offered');
+      records.get(id).offeredT = Date.now();
+      state.research.counts.offered += 1;
+      refreshOffer();
+      emitState();
+      return true;
+    },
+    // The last requests the panel sent about reminders and research, for the preview page.
+    lastRequests(n = 4) {
+      return log
+        .filter((x) => x.dir === 'in' && /^(nudge-action|set-nudge-options|ask|research-action|set-research-options)$/.test(x.msg.type))
+        .slice(-n)
+        .map((x) => x.msg);
+    },
     // For checking the panel's filtering: broadcast any agent-step as if from the core.
     sendStep(conversationId, requestId, step) {
       broadcast({ to: 'panel', type: 'agent-step', conversationId, requestId, step });

@@ -1,0 +1,659 @@
+{
+ "experiment": "recap",
+ "startedAt": "2026-11-22T05:42:16.679Z",
+ "finishedAt": "2026-11-22T05:43:31.258Z",
+ "model": "gemini-3.5-flash-lite",
+ "opts": {
+  "trials": 3,
+  "cloudTrials": 2
+ },
+ "labels": [
+  {
+   "id": 1,
+   "truth": "finished",
+   "status": "finished",
+   "line": "A return was booked for an online purchase, indicating the task is complete.",
+   "correct": true,
+   "leaked": [],
+   "ms": 1182
+  },
+  {
+   "id": 2,
+   "truth": "unfinished",
+   "status": "unfinished",
+   "line": "The application form was partially completed, with some answers drafted but others remaining blank; the form was not submitted.",
+   "correct": true,
+   "leaked": [],
+   "ms": 1169
+  },
+  {
+   "id": 3,
+   "truth": "unfinished",
+   "status": "unfinished",
+   "line": "Laptop comparison was started, but no purchase was made.",
+   "correct": true,
+   "leaked": [],
+   "ms": 854
+  },
+  {
+   "id": 4,
+   "truth": "finished",
+   "status": "finished",
+   "line": "A bill was paid, and confirmation of the payment was received.",
+   "correct": true,
+   "leaked": [],
+   "ms": 918
+  },
+  {
+   "id": 5,
+   "truth": "finished",
+   "status": "finished",
+   "line": "Flights for a trip in March were booked, a direct flight confirmed.",
+   "correct": true,
+   "leaked": [],
+   "ms": 939
+  },
+  {
+   "id": 6,
+   "truth": "finished",
+   "status": "finished",
+   "line": "The application was submitted and received confirmation.",
+   "correct": true,
+   "leaked": [],
+   "ms": 763
+  },
+  {
+   "id": 7,
+   "truth": "unfinished",
+   "status": "unfinished",
+   "line": "The person reviewed a car insurance renewal quote and compared prices with other insurers, but has not yet decided whether to renew.",
+   "correct": true,
+   "leaked": [],
+   "ms": 1198
+  },
+  {
+   "id": 8,
+   "truth": "finished",
+   "status": "finished",
+   "line": "Homework assignment was completed and submitted successfully.",
+   "correct": true,
+   "leaked": [],
+   "ms": 792
+  },
+  {
+   "id": 9,
+   "truth": "unfinished",
+   "status": "unfinished",
+   "line": "An expense claim was initiated for a taxi ride, but the receipt was not uploaded and the claim was saved as a draft.",
+   "correct": true,
+   "leaked": [],
+   "ms": 1231
+  },
+  {
+   "id": 10,
+   "truth": "finished",
+   "status": "finished",
+   "line": "A dental appointment was booked and confirmed for a check-up.",
+   "correct": true,
+   "leaked": [],
+   "ms": 901
+  },
+  {
+   "id": 11,
+   "truth": "unfinished",
+   "status": "unfinished",
+   "line": "Personal details were completed, but the essay hasn't been written yet.",
+   "correct": true,
+   "leaked": [],
+   "ms": 940
+  }
+ ],
+ "sent": {
+  "digest": {
+   "text": "1. \"Returning a jacket to Northwear\" - finished: A return was booked for an online purchase, indicating the task is complete.\n2. \"Lakeshore Data Science Fellowship application\" - unfinished: The application form was partially completed, with some answers drafted but others remaining blank; the form was not submitted.\n3. \"Choosing a new laptop\" - unfinished: Laptop comparison was started, but no purchase was made.\n4. \"Paying the council tax\" - finished: A bill was paid, and confirmation of the payment was received.\n5. \"Booking flights to Lisbon\" - finished: Flights for a trip in March were booked, a direct flight confirmed.\n6. \"Internship application at Brightwell Robotics\" - finished: The application was submitted and received confirmation.\n7. \"Renewing the car insurance\" - unfinished: The person reviewed a car insurance renewal quote and compared prices with other insurers, but has not yet decided whether to renew.\n8. \"Operating systems homework 3\" - finished: Homework assignment was completed and submitted successfully.\n9. \"Expense claim for a taxi\" - unfinished: An expense claim was initiated for a taxi ride, but the receipt was not uploaded and the claim was saved as a draft.\n10. \"Booking a dentist appointment\" - finished: A dental appointment was booked and confirmed for a check-up.\n11. \"Harlow Foundation scholarship application\" - unfinished: Personal details were completed, but the essay hasn't been written yet.",
+   "chars": 1442,
+   "secretsLeaked": [],
+   "secretsTotal": 10
+  },
+  "cards": {
+   "chars": 3473,
+   "secretsLeaked": 10,
+   "secretsTotal": 10
+  }
+ },
+ "questions": [
+  {
+   "id": "unfinished",
+   "question": "Which tasks did I leave unfinished this week?",
+   "arms": {
+    "L1": [
+     {
+      "text": "1. Lakeshore Data Science Fellowship application\n2. Choosing a new laptop\n3. Paying the council tax\n4. Renewing the car insurance\n5. Internship application at Brightwell Robotics\n6. Operating systems homework 3\n7. Expense claim for a taxi\n8. Harlow Foundation scholarship application",
+      "ms": 2704,
+      "precision": 0.625,
+      "recall": 1,
+      "exact": false,
+      "extra": [
+       4,
+       6,
+       8
+      ],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "1. Lakeshore Data Science Fellowship application\n2. Choosing a new laptop\n3. Internship application at Brightwell Robotics\n4. Renewing the car insurance\n5. Expense claim for a taxi\n6. Harlow Foundation scholarship application",
+      "ms": 1188,
+      "precision": 0.8333333333333334,
+      "recall": 1,
+      "exact": false,
+      "extra": [
+       6
+      ],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "1. Lakeshore Data Science Fellowship application\n2. Choosing a new laptop\n3. Paying the council tax\n4. Renewing the car insurance\n5. Internship application at Brightwell Robotics\n6. Operating systems homework 3\n7. Expense claim for a taxi\n8. Harlow Foundation scholarship application\n",
+      "ms": 1611,
+      "precision": 0.625,
+      "recall": 1,
+      "exact": false,
+      "extra": [
+       4,
+       6,
+       8
+      ],
+      "missed": [],
+      "count": null
+     }
+    ],
+    "L2": [
+     {
+      "text": "3 tasks unfinished:\nChoosing a new laptop\nRenewing the car insurance\nHarlow Foundation scholarship application\n\n\n\n",
+      "ms": 1090,
+      "precision": 1,
+      "recall": 0.6,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       2,
+       9
+      ],
+      "count": null
+     },
+     {
+      "text": "3\n7\n11",
+      "ms": 707,
+      "precision": 0,
+      "recall": 0,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       2,
+       3,
+       7,
+       9,
+       11
+      ],
+      "count": null
+     },
+     {
+      "text": "3\n7\n10\n11",
+      "ms": 777,
+      "precision": 0,
+      "recall": 0,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       2,
+       3,
+       7,
+       9,
+       11
+      ],
+      "count": null
+     }
+    ],
+    "S": [
+     {
+      "text": "Lakeshore Data Science Fellowship application\nChoosing a new laptop\nRenewing the car insurance\nExpense claim for a taxi\nHarlow Foundation scholarship application",
+      "ms": 1244,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "Lakeshore Data Science Fellowship application\nChoosing a new laptop\nRenewing the car insurance\nExpense claim for a taxi\nHarlow Foundation scholarship application",
+      "ms": 828,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     }
+    ],
+    "C": [
+     {
+      "text": "Lakeshore Data Science Fellowship application\nChoosing a new laptop\nRenewing the car insurance\nExpense claim for a taxi\nHarlow Foundation scholarship application",
+      "ms": 874,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "Lakeshore Data Science Fellowship application\nChoosing a new laptop\nRenewing the car insurance\nExpense claim for a taxi\nHarlow Foundation scholarship application",
+      "ms": 843,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "done",
+   "question": "What did I get done this week?",
+   "arms": {
+    "L1": [
+     {
+      "text": "1. Returning a jacket to Northwear\n2. Lakeshore Data Science Fellowship application\n3. Choosing a new laptop\n4. Paying the council tax\n5. Booking flights to Lisbon\n6. Internship application at Brightwell Robotics\n7. Renewing the car insurance\n8. Operating systems homework 3\n9. Expense claim for a taxi\n10. Booking a dentist appointment\n11. Harlow Foundation scholarship application",
+      "ms": 2205,
+      "precision": 0.5454545454545454,
+      "recall": 1,
+      "exact": false,
+      "extra": [
+       2,
+       3,
+       7,
+       9,
+       11
+      ],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "1. Returning a jacket to Northwear\n2. Paying the council tax\n3. Booking flights to Lisbon\n4. Internship application at Brightwell Robotics\n5. Operating systems homework 3\n",
+      "ms": 1038,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       10
+      ],
+      "count": null
+     },
+     {
+      "text": "1. Returning a jacket to Northwear\n2. Lakeshore Data Science Fellowship application\n3. Choosing a new laptop\n4. Paying the council tax\n5. Booking flights to Lisbon\n6. Internship application at Brightwell Robotics\n7. Renewing the car insurance\n8. Operating systems homework 3\n9. Expense claim for a taxi\n10. Booking a dentist appointment\n11. Harlow Foundation scholarship application\n\n\n\n",
+      "ms": 2184,
+      "precision": 0.5454545454545454,
+      "recall": 1,
+      "exact": false,
+      "extra": [
+       2,
+       3,
+       7,
+       9,
+       11
+      ],
+      "missed": [],
+      "count": null
+     }
+    ],
+    "L2": [
+     {
+      "text": "5\n* Booking flights to Lisbon\n* Paying the council tax\n* Returning a jacket to Northwear\n* Operating systems homework 3\n* Booking a dentist appointment",
+      "ms": 1376,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       6
+      ],
+      "count": null
+     },
+     {
+      "text": "1. Paying the council tax\n2. Booking flights to Lisbon\n3. Internship application at Brightwell Robotics\n4. Operating systems homework 3\n5. Booking a dentist appointment\n6. Returning a jacket to Northwear",
+      "ms": 1682,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "4. Paying the council tax\n5. Booking flights to Lisbon\n6. Internship application at Brightwell Robotics\n8. Operating systems homework 3\n10. Booking a dentist appointment",
+      "ms": 1469,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       1
+      ],
+      "count": null
+     }
+    ],
+    "S": [
+     {
+      "text": "Returning a jacket to Northwear\nPaying the council tax\nBooking flights to Lisbon\nInternship application at Brightwell Robotics\nOperating systems homework 3\nBooking a dentist appointment",
+      "ms": 1051,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "Returning a jacket to Northwear\nPaying the council tax\nBooking flights to Lisbon\nInternship application at Brightwell Robotics\nOperating systems homework 3\nBooking a dentist appointment",
+      "ms": 972,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     }
+    ],
+    "C": [
+     {
+      "text": "Returning a jacket to Northwear\nPaying the council tax\nBooking flights to Lisbon\nInternship application at Brightwell Robotics\nOperating systems homework 3\nBooking a dentist appointment",
+      "ms": 916,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     },
+     {
+      "text": "Returning a jacket to Northwear\nPaying the council tax\nBooking flights to Lisbon\nInternship application at Brightwell Robotics\nOperating systems homework 3\nBooking a dentist appointment",
+      "ms": 944,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "applications",
+   "question": "How many applications did I work on this week, and which of them did I submit?",
+   "arms": {
+    "L1": [
+     {
+      "text": "3\nLakeshore Data Science Fellowship application\nInternship application at Brightwell Robotics\nOperating systems homework 3",
+      "ms": 794,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [
+       8
+      ],
+      "missed": [
+       11
+      ],
+      "count": true
+     },
+     {
+      "text": "4\nLakeshore Data Science Fellowship application\nInternship application at Brightwell Robotics\nOperating systems homework 3\nExpense claim for a taxi",
+      "ms": 931,
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [
+       8,
+       9
+      ],
+      "missed": [
+       11
+      ],
+      "count": true
+     },
+     {
+      "text": "Three. \nLakeshore Data Science Fellowship application\nInternship application at Brightwell Robotics\nOperating systems homework 3",
+      "ms": 779,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [
+       8
+      ],
+      "missed": [
+       11
+      ],
+      "count": true
+     }
+    ],
+    "L2": [
+     {
+      "text": "Two\nLakeshore Data Science Fellowship application - unfinished\nInternship application at Brightwell Robotics - finished",
+      "ms": 1114,
+      "precision": 1,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       11
+      ],
+      "count": false
+     },
+     {
+      "text": "2\nLakeshore Data Science Fellowship application - unfinished\nInternship application at Brightwell Robotics - finished",
+      "ms": 1152,
+      "precision": 1,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       11
+      ],
+      "count": false
+     },
+     {
+      "text": "Two applications were worked on this week.\n\nLakeshore Data Science Fellowship application - unfinished\nInternship application at Brightwell Robotics - finished",
+      "ms": 1284,
+      "precision": 1,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       11
+      ],
+      "count": false
+     }
+    ],
+    "S": [
+     {
+      "text": "2\n6. \"Internship application at Brightwell Robotics\"",
+      "ms": 883,
+      "precision": 1,
+      "recall": 0.3333333333333333,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       2,
+       11
+      ],
+      "count": false
+     },
+     {
+      "text": "3\nLakeshore Data Science Fellowship application\nInternship application at Brightwell Robotics\nHarlow Foundation scholarship application",
+      "ms": 949,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": true
+     }
+    ],
+    "C": [
+     {
+      "text": "3\nLakeshore Data Science Fellowship application\nInternship application at Brightwell Robotics\nHarlow Foundation scholarship application",
+      "ms": 863,
+      "precision": 1,
+      "recall": 1,
+      "exact": true,
+      "extra": [],
+      "missed": [],
+      "count": true
+     },
+     {
+      "text": "2\nLakeshore Data Science Fellowship application\nInternship application at Brightwell Robotics",
+      "ms": 852,
+      "precision": 1,
+      "recall": 0.6666666666666666,
+      "exact": false,
+      "extra": [],
+      "missed": [
+       11
+      ],
+      "count": false
+     }
+    ]
+   }
+  }
+ ],
+ "summary": [
+  {
+   "question": "unfinished",
+   "L1": {
+    "n": 3,
+    "errors": 0,
+    "precision": 0.69,
+    "recall": 1,
+    "exact": 0,
+    "count": 0,
+    "ms": 1834.33
+   },
+   "L2": {
+    "n": 3,
+    "errors": 0,
+    "precision": 0.33,
+    "recall": 0.2,
+    "exact": 0,
+    "count": 0,
+    "ms": 858
+   },
+   "S": {
+    "n": 2,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "exact": 2,
+    "count": 0,
+    "ms": 1036
+   },
+   "C": {
+    "n": 2,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "exact": 2,
+    "count": 0,
+    "ms": 858.5
+   }
+  },
+  {
+   "question": "done",
+   "L1": {
+    "n": 3,
+    "errors": 0,
+    "precision": 0.7,
+    "recall": 0.94,
+    "exact": 0,
+    "count": 0,
+    "ms": 1809
+   },
+   "L2": {
+    "n": 3,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.89,
+    "exact": 1,
+    "count": 0,
+    "ms": 1509
+   },
+   "S": {
+    "n": 2,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "exact": 2,
+    "count": 0,
+    "ms": 1011.5
+   },
+   "C": {
+    "n": 2,
+    "errors": 0,
+    "precision": 1,
+    "recall": 1,
+    "exact": 2,
+    "count": 0,
+    "ms": 930
+   }
+  },
+  {
+   "question": "applications",
+   "L1": {
+    "n": 3,
+    "errors": 0,
+    "precision": 0.61,
+    "recall": 0.67,
+    "exact": 0,
+    "count": 3,
+    "ms": 834.67
+   },
+   "L2": {
+    "n": 3,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.67,
+    "exact": 0,
+    "count": 0,
+    "ms": 1183.33
+   },
+   "S": {
+    "n": 2,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.67,
+    "exact": 1,
+    "count": 1,
+    "ms": 916
+   },
+   "C": {
+    "n": 2,
+    "errors": 0,
+    "precision": 1,
+    "recall": 0.83,
+    "exact": 1,
+    "count": 1,
+    "ms": 857.5
+   }
+  }
+ ],
+ "labelAccuracy": {
+  "correct": 11,
+  "total": 11,
+  "linesWithSecrets": 0
+ }
+}

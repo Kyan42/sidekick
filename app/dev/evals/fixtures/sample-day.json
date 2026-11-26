@@ -1,0 +1,1185 @@
+{
+ "exportedAt": 1795373411000,
+ "extensionVersion": "0.1.0",
+ "state": {
+  "model": {
+   "status": "ready"
+  },
+  "capture": {
+   "paused": false,
+   "eventCount": 63,
+   "lastEventT": 1795373351000
+  },
+  "memory": {
+   "episodeCount": 4,
+   "burstCount": 12,
+   "lastNote": null
+  },
+  "work": {
+   "busy": false,
+   "doing": null,
+   "waiting": 0
+  },
+  "cloud": {
+   "configured": false
+  }
+ },
+ "events": [
+  {
+   "id": "1795365000000-lhs8wj",
+   "t": 1795365000000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795365002000-aruhxd",
+   "t": 1795365002000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "page",
+   "text": "read page: about 310 words, 9 form fields, headings: New expense report | Trip details | Items",
+   "frame": ""
+  },
+  {
+   "id": "1795365025000-jit6bg",
+   "t": 1795365025000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "typed",
+   "text": "typed \"Lisbon offsite\" into textbox: Report name",
+   "frame": ""
+  },
+  {
+   "id": "1795365041000-zj9rch",
+   "t": 1795365041000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "typed",
+   "text": "typed \"11/16/2026\" into textbox: Start date",
+   "frame": ""
+  },
+  {
+   "id": "1795365050000-o75hdy",
+   "t": 1795365050000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "typed",
+   "text": "typed \"11/19/2026\" into textbox: End date",
+   "frame": ""
+  },
+  {
+   "id": "1795365072000-j1uhpz",
+   "t": 1795365072000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "chose",
+   "text": "chose \"Travel\" in combobox: Category",
+   "frame": ""
+  },
+  {
+   "id": "1795365123000-vbdr4j",
+   "t": 1795365123000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "click",
+   "text": "clicked button: Add item",
+   "frame": ""
+  },
+  {
+   "id": "1795365270000-2omnn9",
+   "t": 1795365270000,
+   "tabId": 911200302,
+   "title": "Receipts - Google Drive",
+   "url": "drive.google.com/drive/folders/1aB",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795365272000-zwlfvg",
+   "t": 1795365272000,
+   "tabId": 911200302,
+   "title": "Receipts - Google Drive",
+   "url": "drive.google.com/drive/folders/1aB",
+   "kind": "page",
+   "text": "read page: about 120 words, 1 form fields, headings: Receipts",
+   "frame": ""
+  },
+  {
+   "id": "1795365290000-7joobw",
+   "t": 1795365290000,
+   "tabId": 911200302,
+   "title": "Receipts - Google Drive",
+   "url": "drive.google.com/drive/folders/1aB",
+   "kind": "click",
+   "text": "clicked link: Hotel Alfama invoice.pdf",
+   "frame": ""
+  },
+  {
+   "id": "1795365320000-6yl5jh",
+   "t": 1795365320000,
+   "tabId": 911200302,
+   "title": "Receipts - Google Drive",
+   "url": "drive.google.com/drive/folders/1aB",
+   "kind": "selected",
+   "text": "selected \"Total: EUR 612.40\"",
+   "frame": ""
+  },
+  {
+   "id": "1795365322000-zqm7s9",
+   "t": 1795365322000,
+   "tabId": 911200302,
+   "title": "Receipts - Google Drive",
+   "url": "drive.google.com/drive/folders/1aB",
+   "kind": "copied",
+   "text": "copied \"612.40\"",
+   "frame": ""
+  },
+  {
+   "id": "1795365330000-24iamt",
+   "t": 1795365330000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795365340000-dtqwtk",
+   "t": 1795365340000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "pasted",
+   "text": "pasted \"612.40\" into textbox: Amount",
+   "frame": ""
+  },
+  {
+   "id": "1795365362000-137ib8",
+   "t": 1795365362000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "chose",
+   "text": "chose \"EUR\" in combobox: Currency",
+   "frame": ""
+  },
+  {
+   "id": "1795365780000-o93euo",
+   "t": 1795365780000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795365782000-x9irun",
+   "t": 1795365782000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "page",
+   "text": "read page: about 540 words, 2 form fields, headings: Inbox",
+   "frame": ""
+  },
+  {
+   "id": "1795365800000-t57pgr",
+   "t": 1795365800000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "click",
+   "text": "clicked link: Re: Thursday planning",
+   "frame": ""
+  },
+  {
+   "id": "1795365845000-qomj69",
+   "t": 1795365845000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "click",
+   "text": "clicked button: Reply",
+   "frame": ""
+  },
+  {
+   "id": "1795365880000-2aklap",
+   "t": 1795365880000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "typed",
+   "text": "typed \"Thursday at 2 works for me.\" into textbox: Message Body",
+   "frame": ""
+  },
+  {
+   "id": "1795365892000-m92y0i",
+   "t": 1795365892000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "click",
+   "text": "clicked button: Send",
+   "frame": ""
+  },
+  {
+   "id": "1795366140000-7c93gr",
+   "t": 1795366140000,
+   "tabId": 911200304,
+   "title": "14 inch laptops - Northwind Electronics",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795366142000-w4g19b",
+   "t": 1795366142000,
+   "tabId": 911200304,
+   "title": "14 inch laptops - Northwind Electronics",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "page",
+   "text": "read page: about 1400 words, 12 form fields, headings: Laptops | Filters",
+   "frame": ""
+  },
+  {
+   "id": "1795366170000-2hb7jr",
+   "t": 1795366170000,
+   "tabId": 911200304,
+   "title": "14 inch laptops - Northwind Electronics",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "enter",
+   "text": "pressed Enter in searchbox: Search with \"14 inch laptop 32GB\"",
+   "frame": ""
+  },
+  {
+   "id": "1795366171000-swcajo",
+   "t": 1795366171000,
+   "tabId": 911200304,
+   "title": "",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "nav",
+   "text": "went to www.northwind-electronics.example/c/laptops",
+   "frame": ""
+  },
+  {
+   "id": "1795366210000-59nu18",
+   "t": 1795366210000,
+   "tabId": 911200304,
+   "title": "14 inch laptops - Northwind Electronics",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "click",
+   "text": "clicked checkbox: 32 GB",
+   "frame": ""
+  },
+  {
+   "id": "1795366260000-0z9asd",
+   "t": 1795366260000,
+   "tabId": 911200304,
+   "title": "14 inch laptops - Northwind Electronics",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "click",
+   "text": "clicked link: Fabrikam Air 14",
+   "frame": ""
+  },
+  {
+   "id": "1795366350000-pskh7j",
+   "t": 1795366350000,
+   "tabId": 911200304,
+   "title": "14 inch laptops - Northwind Electronics",
+   "url": "www.northwind-electronics.example/c/laptops",
+   "kind": "click",
+   "text": "clicked link: Contoso Book 14",
+   "frame": ""
+  },
+  {
+   "id": "1795366620000-v2q22j",
+   "t": 1795366620000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795366640000-tfmwi0",
+   "t": 1795366640000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "click",
+   "text": "clicked button: Add item",
+   "frame": ""
+  },
+  {
+   "id": "1795366660000-u39i8k",
+   "t": 1795366660000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "typed",
+   "text": "typed \"Taxi airport to hotel\" into textbox: Description",
+   "frame": ""
+  },
+  {
+   "id": "1795366678000-qqaf07",
+   "t": 1795366678000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "typed",
+   "text": "typed \"38.00\" into textbox: Amount",
+   "frame": ""
+  },
+  {
+   "id": "1795366710000-1awukn",
+   "t": 1795366710000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "click",
+   "text": "clicked button: Add item",
+   "frame": ""
+  },
+  {
+   "id": "1795366735000-c7ctvb",
+   "t": 1795366735000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "typed",
+   "text": "typed \"Taxi hotel to airport\" into textbox: Description",
+   "frame": ""
+  },
+  {
+   "id": "1795371000000-dsgvav",
+   "t": 1795371000000,
+   "tabId": 911200305,
+   "title": "Fabrikam Air 14 vs Contoso Book 14 - LaptopLab",
+   "url": "www.laptoplab.example/compare/air14-vs-book14",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795371002000-as1ct0",
+   "t": 1795371002000,
+   "tabId": 911200305,
+   "title": "Fabrikam Air 14 vs Contoso Book 14 - LaptopLab",
+   "url": "www.laptoplab.example/compare/air14-vs-book14",
+   "kind": "page",
+   "text": "read page: about 2100 words, 0 form fields, headings: Fabrikam Air 14 vs Contoso Book 14 | Battery | Screen",
+   "frame": ""
+  },
+  {
+   "id": "1795371075000-sg2wxe",
+   "t": 1795371075000,
+   "tabId": 911200305,
+   "title": "Fabrikam Air 14 vs Contoso Book 14 - LaptopLab",
+   "url": "www.laptoplab.example/compare/air14-vs-book14",
+   "kind": "click",
+   "text": "clicked tab: Battery",
+   "frame": ""
+  },
+  {
+   "id": "1795371160000-b9i5jc",
+   "t": 1795371160000,
+   "tabId": 911200305,
+   "title": "Fabrikam Air 14 vs Contoso Book 14 - LaptopLab",
+   "url": "www.laptoplab.example/compare/air14-vs-book14",
+   "kind": "selected",
+   "text": "selected \"14 h 20 min vs 11 h 05 min\"",
+   "frame": ""
+  },
+  {
+   "id": "1795371210000-vhaa5l",
+   "t": 1795371210000,
+   "tabId": 911200305,
+   "title": "Fabrikam Air 14 vs Contoso Book 14 - LaptopLab",
+   "url": "www.laptoplab.example/compare/air14-vs-book14",
+   "kind": "click",
+   "text": "clicked tab: Weight",
+   "frame": ""
+  },
+  {
+   "id": "1795371480000-77xhjp",
+   "t": 1795371480000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795371490000-gmrc2n",
+   "t": 1795371490000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "click",
+   "text": "clicked button: Archive",
+   "frame": ""
+  },
+  {
+   "id": "1795371500000-knzc3k",
+   "t": 1795371500000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "click",
+   "text": "clicked button: Archive",
+   "frame": ""
+  },
+  {
+   "id": "1795371511000-exzsln",
+   "t": 1795371511000,
+   "tabId": 911200303,
+   "title": "Inbox (4) - jo.bloggs@example.com - Gmail",
+   "url": "mail.google.com/mail/u/0/",
+   "kind": "click",
+   "text": "clicked button: Archive",
+   "frame": ""
+  },
+  {
+   "id": "1795371720000-u8zgee",
+   "t": 1795371720000,
+   "tabId": 911200306,
+   "title": "Weather - Seattle - Forecast",
+   "url": "www.weather.example/seattle",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795371722000-lmmiql",
+   "t": 1795371722000,
+   "tabId": 911200306,
+   "title": "Weather - Seattle - Forecast",
+   "url": "www.weather.example/seattle",
+   "kind": "page",
+   "text": "read page: about 600 words, 1 form fields, headings: Seattle | 10-day forecast",
+   "frame": ""
+  },
+  {
+   "id": "1795371750000-cptymj",
+   "t": 1795371750000,
+   "tabId": 911200306,
+   "title": "Weather - Seattle - Forecast",
+   "url": "www.weather.example/seattle",
+   "kind": "click",
+   "text": "clicked tab: Weekend",
+   "frame": ""
+  },
+  {
+   "id": "1795371900000-l4kyrj",
+   "t": 1795371900000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795371902000-edpfqv",
+   "t": 1795371902000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "page",
+   "text": "read page: about 380 words, 6 form fields, headings: Book an appointment | Choose a time",
+   "frame": ""
+  },
+  {
+   "id": "1795371930000-knjyoa",
+   "t": 1795371930000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "chose",
+   "text": "chose \"Cleaning\" in combobox: Reason for visit",
+   "frame": ""
+  },
+  {
+   "id": "1795371970000-8jm71v",
+   "t": 1795371970000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "click",
+   "text": "clicked button: Next week",
+   "frame": ""
+  },
+  {
+   "id": "1795372020000-33s1n2",
+   "t": 1795372020000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "click",
+   "text": "clicked button: Tue 9:30 AM",
+   "frame": ""
+  },
+  {
+   "id": "1795372380000-iwhiop",
+   "t": 1795372380000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "typed",
+   "text": "typed \"Jo Bloggs\" into textbox: Full name",
+   "frame": ""
+  },
+  {
+   "id": "1795372400000-gdape4",
+   "t": 1795372400000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "typed",
+   "text": "typed \"(555) 010-0199\" into textbox: Phone",
+   "frame": ""
+  },
+  {
+   "id": "1795372430000-ambmup",
+   "t": 1795372430000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "click",
+   "text": "clicked button: Book appointment",
+   "frame": ""
+  },
+  {
+   "id": "1795372431000-g9o2hk",
+   "t": 1795372431000,
+   "tabId": 911200307,
+   "title": "Book an appointment - Bright Smile Dental",
+   "url": "www.brightsmile.example/book",
+   "kind": "submitted",
+   "text": "submitted form: Book an appointment",
+   "frame": ""
+  },
+  {
+   "id": "1795372800000-rrgil5",
+   "t": 1795372800000,
+   "tabId": 911200308,
+   "title": "Fabrikam Air 14 review: great battery, dim screen <img src=x onerror=alert(1)>",
+   "url": "www.techreviews.example/fabrikam-air-14",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795372802000-7a91jf",
+   "t": 1795372802000,
+   "tabId": 911200308,
+   "title": "Fabrikam Air 14 review: great battery, dim screen <img src=x onerror=alert(1)>",
+   "url": "www.techreviews.example/fabrikam-air-14",
+   "kind": "page",
+   "text": "read page: about 2800 words, 0 form fields, headings: Verdict | Battery | Screen <b>bold</b>",
+   "frame": ""
+  },
+  {
+   "id": "1795372900000-4cd4eu",
+   "t": 1795372900000,
+   "tabId": 911200308,
+   "title": "Fabrikam Air 14 review: great battery, dim screen <img src=x onerror=alert(1)>",
+   "url": "www.techreviews.example/fabrikam-air-14",
+   "kind": "click",
+   "text": "clicked link: Screen",
+   "frame": ""
+  },
+  {
+   "id": "1795372950000-ultth1",
+   "t": 1795372950000,
+   "tabId": 911200308,
+   "title": "Fabrikam Air 14 review: great battery, dim screen <img src=x onerror=alert(1)>",
+   "url": "www.techreviews.example/fabrikam-air-14",
+   "kind": "selected",
+   "text": "selected \"only 300 nits <script>alert(1)</script>\"",
+   "frame": "embedded frame"
+  },
+  {
+   "id": "1795373280000-m8daq0",
+   "t": 1795373280000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "tab",
+   "text": "switched to this tab",
+   "frame": ""
+  },
+  {
+   "id": "1795373310000-xk58do",
+   "t": 1795373310000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "click",
+   "text": "clicked button: Review report",
+   "frame": ""
+  },
+  {
+   "id": "1795373350000-8yaybk",
+   "t": 1795373350000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "click",
+   "text": "clicked button: Submit for approval",
+   "frame": ""
+  },
+  {
+   "id": "1795373351000-han24q",
+   "t": 1795373351000,
+   "tabId": 911200301,
+   "title": "Lisbon offsite - New expense report - Contoso Expenses",
+   "url": "expenses.contoso.example/reports/new",
+   "kind": "submitted",
+   "text": "submitted form: Expense report",
+   "frame": ""
+  }
+ ],
+ "meta": {
+  "version": 1,
+  "nextSeq": 13,
+  "watermark": {
+   "id": "1795373351000-han24q",
+   "t": 1795373351000
+  },
+  "prevEpisode": null,
+  "urlTitles": {},
+  "tabNums": []
+ },
+ "episodes": [
+  {
+   "id": 1,
+   "title": "Filing the Lisbon expense report",
+   "about": "Building an expense report for the Lisbon offsite: hotel and taxi receipts so far.",
+   "firstT": 1795365000000,
+   "lastT": 1795372020000,
+   "siteCounts": {},
+   "sites": [
+    "expenses.contoso.example",
+    "drive.google.com",
+    "www.brightsmile.example"
+   ],
+   "places": {
+    "Lisbon offsite - New expense report - Contoso Expenses": 16,
+    "Receipts - Google Drive": 5,
+    "Book an appointment - Bright Smile Dental": 5
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {},
+   "notes": [
+    "Started a new expense report for the Lisbon offsite and filled in the trip dates.",
+    "Found the hotel receipt in Drive and copied the total into the report.",
+    "Added two taxi fares to the Lisbon expense report.",
+    "Looked for a cleaning appointment next week and picked Tuesday morning."
+   ],
+   "lastNote": "Looked for a cleaning appointment next week and picked Tuesday morning.",
+   "bursts": [
+    1,
+    2,
+    5,
+    9
+   ],
+   "descriptions": []
+  },
+  {
+   "id": 2,
+   "standing": "mail",
+   "title": "Email",
+   "about": "Reading and answering email.",
+   "firstT": 1795365780000,
+   "lastT": 1795371511000,
+   "siteCounts": {},
+   "sites": [
+    "mail.google.com"
+   ],
+   "places": {
+    "Inbox (4) - jo.bloggs@example.com - Gmail": 10
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {},
+   "notes": [
+    "Read two new emails and replied to one about Thursday's meeting.",
+    "Archived three newsletters."
+   ],
+   "lastNote": "Archived three newsletters.",
+   "bursts": [
+    3,
+    7
+   ],
+   "descriptions": []
+  },
+  {
+   "id": 3,
+   "title": "Comparing 14-inch laptops",
+   "about": "Comparing the Fabrikam Air 14 and Contoso Book 14 on battery, weight and price.",
+   "firstT": 1795366140000,
+   "lastT": 1795371750000,
+   "siteCounts": {},
+   "sites": [
+    "www.northwind-electronics.example",
+    "www.laptoplab.example",
+    "www.weather.example"
+   ],
+   "places": {
+    "14 inch laptops - Northwind Electronics": 6,
+    "Fabrikam Air 14 vs Contoso Book 14 - LaptopLab": 5,
+    "Weather - Seattle - Forecast": 3
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {},
+   "notes": [
+    "Searched for 14-inch laptops with 32 GB of memory and opened two product pages.",
+    "Compared the Fabrikam Air 14 and Contoso Book 14 on battery life and weight.",
+    "Checked the weekend forecast for Seattle."
+   ],
+   "lastNote": "Checked the weekend forecast for Seattle.",
+   "bursts": [
+    4,
+    6,
+    8
+   ],
+   "descriptions": []
+  },
+  {
+   "id": 4,
+   "title": "Fabrikam Air 14 review",
+   "about": "Reading a review of the Fabrikam Air 14.",
+   "firstT": 1795372800000,
+   "lastT": 1795372950000,
+   "siteCounts": {},
+   "sites": [
+    "www.techreviews.example"
+   ],
+   "places": {
+    "Fabrikam Air 14 review: great battery, dim screen <img src=x onerror=alert(1)>": 4
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {},
+   "notes": [
+    "Read a review of the Fabrikam Air 14 that praises the battery but calls the screen dim."
+   ],
+   "lastNote": "Read a review of the Fabrikam Air 14 that praises the battery but calls the screen dim.",
+   "bursts": [
+    11
+   ],
+   "descriptions": []
+  }
+ ],
+ "bursts": [
+  {
+   "seq": 1,
+   "firstId": "1795365000000-lhs8wj",
+   "lastId": "1795365123000-vbdr4j",
+   "startT": 1795365000000,
+   "endT": 1795365123000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795365000000-lhs8wj",
+    "1795365002000-aruhxd",
+    "1795365025000-jit6bg",
+    "1795365041000-zj9rch",
+    "1795365050000-o75hdy",
+    "1795365072000-j1uhpz",
+    "1795365123000-vbdr4j"
+   ],
+   "activityIds": [
+    "1795365025000-jit6bg",
+    "1795365041000-zj9rch",
+    "1795365050000-o75hdy",
+    "1795365072000-j1uhpz",
+    "1795365123000-vbdr4j"
+   ],
+   "tabIds": [
+    911200301
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "new",
+   "subject": "Lisbon expense report",
+   "note": "Started a new expense report for the Lisbon offsite and filled in the trip dates.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2997
+  },
+  {
+   "seq": 2,
+   "firstId": "1795365270000-2omnn9",
+   "lastId": "1795365362000-137ib8",
+   "startT": 1795365270000,
+   "endT": 1795365362000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795365270000-2omnn9",
+    "1795365272000-zwlfvg",
+    "1795365290000-7joobw",
+    "1795365320000-6yl5jh",
+    "1795365322000-zqm7s9",
+    "1795365330000-24iamt",
+    "1795365340000-dtqwtk",
+    "1795365362000-137ib8"
+   ],
+   "activityIds": [
+    "1795365290000-7joobw",
+    "1795365320000-6yl5jh",
+    "1795365322000-zqm7s9",
+    "1795365340000-dtqwtk",
+    "1795365362000-137ib8"
+   ],
+   "tabIds": [
+    911200302,
+    911200301
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Hotel receipt",
+   "note": "Found the hotel receipt in Drive and copied the total into the report.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 973
+  },
+  {
+   "seq": 3,
+   "firstId": "1795365780000-o93euo",
+   "lastId": "1795365892000-m92y0i",
+   "startT": 1795365780000,
+   "endT": 1795365892000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795365780000-o93euo",
+    "1795365782000-x9irun",
+    "1795365800000-t57pgr",
+    "1795365845000-qomj69",
+    "1795365880000-2aklap",
+    "1795365892000-m92y0i"
+   ],
+   "activityIds": [
+    "1795365800000-t57pgr",
+    "1795365845000-qomj69",
+    "1795365880000-2aklap",
+    "1795365892000-m92y0i"
+   ],
+   "tabIds": [
+    911200303
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "standing",
+   "subject": "Inbox",
+   "note": "Read two new emails and replied to one about Thursday's meeting.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 1990
+  },
+  {
+   "seq": 4,
+   "firstId": "1795366140000-7c93gr",
+   "lastId": "1795366350000-pskh7j",
+   "startT": 1795366140000,
+   "endT": 1795366350000,
+   "endReason": "idle",
+   "eventIds": [
+    "1795366140000-7c93gr",
+    "1795366142000-w4g19b",
+    "1795366170000-2hb7jr",
+    "1795366171000-swcajo",
+    "1795366210000-59nu18",
+    "1795366260000-0z9asd",
+    "1795366350000-pskh7j"
+   ],
+   "activityIds": [
+    "1795366170000-2hb7jr",
+    "1795366210000-59nu18",
+    "1795366260000-0z9asd",
+    "1795366350000-pskh7j"
+   ],
+   "tabIds": [
+    911200304
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "new",
+   "subject": "Laptop shopping",
+   "note": "Searched for 14-inch laptops with 32 GB of memory and opened two product pages.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2573
+  },
+  {
+   "seq": 5,
+   "firstId": "1795366620000-v2q22j",
+   "lastId": "1795366750000-5er6h8",
+   "startT": 1795366620000,
+   "endT": 1795366750000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795366620000-v2q22j",
+    "1795366640000-tfmwi0",
+    "1795366660000-u39i8k",
+    "1795366678000-qqaf07",
+    "1795366710000-1awukn",
+    "1795366735000-c7ctvb",
+    "1795366750000-5er6h8"
+   ],
+   "activityIds": [
+    "1795366640000-tfmwi0",
+    "1795366660000-u39i8k",
+    "1795366678000-qqaf07",
+    "1795366710000-1awukn",
+    "1795366735000-c7ctvb",
+    "1795366750000-5er6h8"
+   ],
+   "tabIds": [
+    911200301
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Taxi receipts",
+   "note": "Added two taxi fares to the Lisbon expense report.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2381
+  },
+  {
+   "seq": 6,
+   "firstId": "1795371000000-dsgvav",
+   "lastId": "1795371210000-vhaa5l",
+   "startT": 1795371000000,
+   "endT": 1795371210000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795371000000-dsgvav",
+    "1795371002000-as1ct0",
+    "1795371075000-sg2wxe",
+    "1795371160000-b9i5jc",
+    "1795371210000-vhaa5l"
+   ],
+   "activityIds": [
+    "1795371075000-sg2wxe",
+    "1795371160000-b9i5jc",
+    "1795371210000-vhaa5l"
+   ],
+   "tabIds": [
+    911200305
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "match",
+   "subject": "Laptop comparison",
+   "note": "Compared the Fabrikam Air 14 and Contoso Book 14 on battery life and weight.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2139
+  },
+  {
+   "seq": 7,
+   "firstId": "1795371480000-77xhjp",
+   "lastId": "1795371511000-exzsln",
+   "startT": 1795371480000,
+   "endT": 1795371511000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795371480000-77xhjp",
+    "1795371490000-gmrc2n",
+    "1795371500000-knzc3k",
+    "1795371511000-exzsln"
+   ],
+   "activityIds": [
+    "1795371490000-gmrc2n",
+    "1795371500000-knzc3k",
+    "1795371511000-exzsln"
+   ],
+   "tabIds": [
+    911200303
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "standing",
+   "subject": "Inbox",
+   "note": "Archived three newsletters.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 1516
+  },
+  {
+   "seq": 8,
+   "firstId": "1795371720000-u8zgee",
+   "lastId": "1795371750000-cptymj",
+   "startT": 1795371720000,
+   "endT": 1795371750000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795371720000-u8zgee",
+    "1795371722000-lmmiql",
+    "1795371750000-cptymj"
+   ],
+   "activityIds": [
+    "1795371750000-cptymj"
+   ],
+   "tabIds": [
+    911200306
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "place",
+   "subject": "Weekend weather",
+   "note": "Checked the weekend forecast for Seattle.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2522
+  },
+  {
+   "seq": 9,
+   "firstId": "1795371900000-l4kyrj",
+   "lastId": "1795372020000-33s1n2",
+   "startT": 1795371900000,
+   "endT": 1795372020000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795371900000-l4kyrj",
+    "1795371902000-edpfqv",
+    "1795371930000-knjyoa",
+    "1795371970000-8jm71v",
+    "1795372020000-33s1n2"
+   ],
+   "activityIds": [
+    "1795371930000-knjyoa",
+    "1795371970000-8jm71v",
+    "1795372020000-33s1n2"
+   ],
+   "tabIds": [
+    911200307
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "match",
+   "subject": "Dentist appointment",
+   "note": "Looked for a cleaning appointment next week and picked Tuesday morning.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2219
+  },
+  {
+   "seq": 10,
+   "firstId": "1795372380000-iwhiop",
+   "lastId": "1795372431000-g9o2hk",
+   "startT": 1795372380000,
+   "endT": 1795372431000,
+   "endReason": "submit",
+   "eventIds": [
+    "1795372380000-iwhiop",
+    "1795372400000-gdape4",
+    "1795372430000-ambmup",
+    "1795372431000-g9o2hk"
+   ],
+   "activityIds": [
+    "1795372380000-iwhiop",
+    "1795372400000-gdape4",
+    "1795372430000-ambmup",
+    "1795372431000-g9o2hk"
+   ],
+   "tabIds": [
+    911200307
+   ],
+   "ok": true,
+   "episodeId": 5,
+   "how": "link",
+   "subject": "Appointment booked",
+   "note": "Entered contact details and booked the Tuesday 9:30 cleaning.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 991
+  },
+  {
+   "seq": 11,
+   "firstId": "1795372800000-rrgil5",
+   "lastId": "1795372950000-ultth1",
+   "startT": 1795372800000,
+   "endT": 1795372950000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "1795372800000-rrgil5",
+    "1795372802000-7a91jf",
+    "1795372900000-4cd4eu",
+    "1795372950000-ultth1"
+   ],
+   "activityIds": [
+    "1795372900000-4cd4eu",
+    "1795372950000-ultth1"
+   ],
+   "tabIds": [
+    911200308
+   ],
+   "ok": true,
+   "episodeId": 4,
+   "how": "new",
+   "subject": "Fabrikam Air 14 review",
+   "note": "Read a review of the Fabrikam Air 14 that praises the battery but calls the screen dim.",
+   "error": null,
+   "calls": 2,
+   "modelMs": 2249
+  },
+  {
+   "seq": 12,
+   "firstId": "1795373280000-m8daq0",
+   "lastId": "1795373351000-han24q",
+   "startT": 1795373280000,
+   "endT": 1795373351000,
+   "endReason": "end of log",
+   "eventIds": [
+    "1795373280000-m8daq0",
+    "1795373310000-xk58do",
+    "1795373350000-8yaybk",
+    "1795373351000-han24q"
+   ],
+   "activityIds": [
+    "1795373310000-xk58do",
+    "1795373350000-8yaybk",
+    "1795373351000-han24q"
+   ],
+   "tabIds": [
+    911200301
+   ],
+   "ok": false,
+   "episodeId": null,
+   "how": null,
+   "subject": null,
+   "note": "",
+   "error": "Error: model returned an empty answer",
+   "calls": 1,
+   "modelMs": 1744
+  }
+ ],
+ "stats": {
+  "lateLinesMissed": 0,
+  "failed": 1,
+  "retries": 1
+ },
+ "waiting": null
+}

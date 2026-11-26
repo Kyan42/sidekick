@@ -1,0 +1,954 @@
+{
+ "savedAt": 1795656559231,
+ "now": 1795184812000,
+ "episodes": [
+  {
+   "id": 1,
+   "title": "Applying for Senior Designer Role",
+   "about": "The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio URL, and stating how they found the job posting.",
+   "firstT": 1795183200000,
+   "lastT": 1795184098000,
+   "siteCounts": {
+    "careers.northwindlabs.com": 16,
+    "docs.google.com": 1
+   },
+   "sites": [
+    "careers.northwindlabs.com",
+    "docs.google.com"
+   ],
+   "places": {
+    "Senior Product Designer - Northwind Labs": 1,
+    "Cover letter - Northwind - Google Docs": 1,
+    "Apply - Senior Product Designer - Northwind Labs": 3,
+    "Thanks for applying - Northwind Labs": 1
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {
+    "Cover letter": 1,
+    "Portfolio URL": 1,
+    "How did you hear about us?": 1,
+    "Notice period": 1,
+    "Why Northwind?": 1
+   },
+   "notes": [
+    "Read the webpage for the Senior Product Designer position at Northwind Labs. Then, selected the requirement of having 5+ years designing B2B products.",
+    "Copied a sentence from a cover letter about designing tools for operations teams, mentioning experience at Halcyon and a scheduling product redesign.",
+    "Wrote a cover letter for a Senior Product Designer role at Northwind Labs, describing experience leading a product redesign. Also provided a Portfolio URL (samrivera.design) and indicated they saw the job posting on LinkedIn.",
+    "Clicked Next on the application form for Senior Product Designer. The applicant read the 'Questions' section and responded to the 'Why Northwind?' question, stating their desire to design tools and their reliance on Northwind's scheduling product, and chose a two-week notice period.",
+    "Applied for a Senior Product Designer role at Northwind Labs, uploading their resume, agreeing to the privacy notice, and submitting the application form with 11 fields.",
+    "Navigated to the thanks page after applying, and read a short message about the review process. Then, selected a statement about review timelines."
+   ],
+   "lastNote": "Navigated to the thanks page after applying, and read a short message about the review process. Then, selected a statement about review timelines.",
+   "bursts": [
+    0,
+    1,
+    2,
+    5,
+    12,
+    13
+   ],
+   "descriptions": [
+    {
+     "atBurst": 0,
+     "size": 1,
+     "ok": true,
+     "ms": 1860,
+     "title": "Product Designer job search",
+     "about": "The person is looking for a Senior Product Designer position at Northwind Labs and is examining the requirements for the role, focusing on experience with B2B product design."
+    },
+    {
+     "atBurst": 2,
+     "size": 3,
+     "ok": true,
+     "ms": 4111,
+     "title": "Applying for Senior Designer Role",
+     "about": "The person is applying for a Senior Product Designer position at Northwind Labs. They are writing a cover letter, providing their portfolio URL, and stating how they found the job posting."
+    }
+   ],
+   "inputs": 7,
+   "lastInputT": 1795183544400,
+   "submittedT": 1795184081300
+  },
+  {
+   "id": 2,
+   "title": "Comparing 14-inch laptops",
+   "about": "The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, pricing, and availability.",
+   "firstT": 1795183362500,
+   "lastT": 1795184652000,
+   "siteCounts": {
+    "www.bestbuy.com": 19,
+    "www.bhphotovideo.com": 12
+   },
+   "sites": [
+    "www.bestbuy.com",
+    "www.bhphotovideo.com"
+   ],
+   "places": {
+    "laptop 14 inch - Best Buy": 1,
+    "14 inch laptop 32GB - Best Buy": 1,
+    "Lenovo ThinkPad X1 Carbon Gen 13 - Best Buy": 3,
+    "Dell XPS 14 Laptop | B&H Photo": 4,
+    "Compare - Best Buy": 2,
+    "Open-Box Lenovo ThinkPad X1 Carbon Gen 13 - Best Buy": 1,
+    "Cart | B&H Photo": 1
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {
+    "Search Best Buy": 1,
+    "Sort by": 1,
+    "Configuration": 1,
+    "Quantity": 1
+   },
+   "notes": [
+    "Searched for a 14 inch laptop with 32GB of memory on Best Buy. Filtered results by 32GB, sorted by price low to high, and selected 'Battery life: up to 15 hours' before copying the price of $1,649.99.",
+    "Read the Dell XPS 14 Laptop page on B&H Photo and configured the laptop with 32GB RAM / 1TB SSD for $1,799.00, selecting battery life up to 13 hours.",
+    "Clicked the Compare button for the Lenovo ThinkPad X1 Carbon Gen 13, then viewed the comparison page. Selected 'Weight 2.4 pounds' and removed the HP Spectre x360 14.",
+    "Opened the Specs tab for the Dell XPS 14 Laptop on B&H Photo. The user selected the weight of 3.0 lb and added the laptop to their wish list.",
+    "Navigated to the Lenovo ThinkPad X1 Carbon Gen 13 product page on Best Buy. The person read the specifications and reviews then clicked on the Open-Box option, and selected the free returns policy.",
+    "Browsed an open-box Lenovo laptop on Best Buy and selected a price.  They copied the price, then clicked to check nearby stores.",
+    "Selected the option 'In stock: ships tomorrow' for the Dell XPS 14 laptop on B&H Photo.",
+    "Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'Apply coupon'."
+   ],
+   "lastNote": "Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'Apply coupon'.",
+   "bursts": [
+    3,
+    4,
+    10,
+    11,
+    14,
+    15,
+    19,
+    20
+   ],
+   "descriptions": [
+    {
+     "atBurst": 3,
+     "size": 1,
+     "ok": true,
+     "ms": 1953,
+     "title": "Laptop price comparison search",
+     "about": "The person is researching laptop prices at Best Buy, looking for a 14-inch model with 32GB of memory and considering battery life."
+    },
+    {
+     "atBurst": 10,
+     "size": 3,
+     "ok": true,
+     "ms": 2367,
+     "title": "Laptop research and comparison",
+     "about": "The person is researching 14 inch laptops, comparing specifications and prices from Best Buy and B&H Photo, and comparing the Lenovo ThinkPad X1 Carbon Gen 13 with other models."
+    },
+    {
+     "atBurst": 20,
+     "size": 8,
+     "ok": true,
+     "ms": 2442,
+     "title": "Comparing 14-inch laptops",
+     "about": "The person is researching 14-inch laptops with 32GB of RAM, comparing models from Best Buy and B&H Photo, and considering specifications, pricing, and availability."
+    }
+   ],
+   "inputs": 4,
+   "lastInputT": null,
+   "submittedT": null
+  },
+  {
+   "id": 3,
+   "title": "Expense report for Berlin visit",
+   "about": "The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details such as amount, description, and currency.",
+   "firstT": 1795183544000,
+   "lastT": 1795184310000,
+   "siteCounts": {
+    "expenses.contoso.com": 19
+   },
+   "sites": [
+    "expenses.contoso.com"
+   ],
+   "places": {
+    "New expense report - Contoso Expenses": 4,
+    "Report 8841 - Contoso Expenses": 1
+   },
+   "placeUrls": {},
+   "transit": {},
+   "fields": {
+    "Report name": 1,
+    "Category": 2,
+    "Amount": 2,
+    "Description": 2,
+    "Currency": 1
+   },
+   "notes": [
+    "Opened a new expense report for Contoso Expenses and started filling it out. They named the report \"Berlin client visit, Nov 12-14\", selected \"Travel\" as the category, added a line item and uploaded a receipt.",
+    "Pasted 23.40 into the amount textbox, then typed 'Taxi, airport to client office' into the description. The currency was set to EUR.",
+    "Saved a draft of a new expense report for a Berlin client visit. The total amount for the report is EUR 23.40.",
+    "Started a new expense report on Contoso Expenses, adding a line item for client dinner with 3 people, categorized as 'Meals' for an amount of 96.50, and submitted the report.",
+    "Navigated to Report 8841, then read about a Berlin client visit from Nov 12-14. Selected the status 'Submitted for approval'."
+   ],
+   "lastNote": "Navigated to Report 8841, then read about a Berlin client visit from Nov 12-14. Selected the status 'Submitted for approval'.",
+   "bursts": [
+    6,
+    8,
+    9,
+    16,
+    17
+   ],
+   "descriptions": [
+    {
+     "atBurst": 6,
+     "size": 1,
+     "ok": true,
+     "ms": 1783,
+     "title": "Filling out expense report",
+     "about": "The person is creating a new expense report for a Berlin client visit, categorizing it as 'Travel', and attaching a receipt to a line item."
+    },
+    {
+     "atBurst": 9,
+     "size": 3,
+     "ok": true,
+     "ms": 2138,
+     "title": "Expense report for Berlin visit",
+     "about": "The user is creating an expense report for a client visit in Berlin, including travel expenses like a taxi fare. They've entered details such as amount, description, and currency."
+    }
+   ],
+   "inputs": 9,
+   "lastInputT": 1795184286000,
+   "submittedT": 1795184292200
+  },
+  {
+   "id": 4,
+   "standing": "mail",
+   "title": "Email",
+   "about": "The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip.",
+   "firstT": 1795183605000,
+   "lastT": 1795184402000,
+   "siteCounts": {
+    "mail.google.com": 12
+   },
+   "sites": [
+    "mail.google.com"
+   ],
+   "places": {
+    "Inbox (3) - sam.rivera@example.com - Gmail": 1,
+    "Search results - sam.rivera@example.com - Gmail": 1,
+    "Your Tuesday evening trip with Uber - Gmail": 2,
+    "Inbox (4) - sam.rivera@example.com - Gmail": 1,
+    "Application received - Northwind Labs - Gmail": 1
+   },
+   "placeUrls": {},
+   "transit": {
+    "Inbox (3) - sam.rivera@example.com - Gmail": "mail",
+    "Search results - sam.rivera@example.com - Gmail": "mail",
+    "Your Tuesday evening trip with Uber - Gmail": "mail",
+    "Inbox (4) - sam.rivera@example.com - Gmail": "mail",
+    "Application received - Northwind Labs - Gmail": "mail"
+   },
+   "fields": {
+    "Search mail": 1
+   },
+   "notes": [
+    "Searched Gmail for an Uber receipt from Berlin. They found a receipt for a Tuesday evening trip costing EUR 23.40, then selected and copied the amount.",
+    "Opened an email about a Northwind Labs application and read the application details. Then, selected 'interview slots next week', starred the email, and added it to the calendar."
+   ],
+   "lastNote": "Opened an email about a Northwind Labs application and read the application details. Then, selected 'interview slots next week', starred the email, and added it to the calendar.",
+   "bursts": [
+    7,
+    18
+   ],
+   "descriptions": [
+    {
+     "atBurst": 7,
+     "size": 1,
+     "ok": true,
+     "ms": 1718,
+     "title": "Email",
+     "about": "The user searched their Gmail inbox for an Uber receipt from Berlin. The user located a receipt and copied the amount of the trip."
+    }
+   ],
+   "inputs": 0,
+   "lastInputT": null,
+   "submittedT": null
+  }
+ ],
+ "bursts": [
+  {
+   "seq": 0,
+   "firstId": "sample-1",
+   "lastId": "sample-3",
+   "startT": 1795183200000,
+   "endT": 1795183220000,
+   "endReason": "end of log",
+   "eventIds": [
+    "sample-1",
+    "sample-2",
+    "sample-3"
+   ],
+   "activityIds": [
+    "sample-3"
+   ],
+   "tabIds": [
+    1843201101
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "new",
+   "subject": "Senior Product Designer job posting",
+   "note": "Read the webpage for the Senior Product Designer position at Northwind Labs. Then, selected the requirement of having 5+ years designing B2B products.",
+   "page": "Senior Product Designer - Northwind Labs",
+   "error": null,
+   "calls": 2,
+   "modelMs": 4499
+  },
+  {
+   "seq": 1,
+   "firstId": "sample-14",
+   "lastId": "sample-15",
+   "startT": 1795183298000,
+   "endT": 1795183312000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-14",
+    "sample-15"
+   ],
+   "activityIds": [
+    "sample-15"
+   ],
+   "tabIds": [
+    1843201105
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "match",
+   "subject": "Cover letter - Northwind",
+   "note": "Copied a sentence from a cover letter about designing tools for operations teams, mentioning experience at Halcyon and a scheduling product redesign.",
+   "page": "Cover letter - Northwind - Google Docs",
+   "error": null,
+   "calls": 3,
+   "modelMs": 4506
+  },
+  {
+   "seq": 2,
+   "firstId": "sample-16",
+   "lastId": "sample-20",
+   "startT": 1795183317000,
+   "endT": 1795183361000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-16",
+    "sample-17",
+    "sample-18",
+    "sample-19",
+    "sample-20"
+   ],
+   "activityIds": [
+    "sample-17",
+    "sample-18",
+    "sample-19"
+   ],
+   "tabIds": [
+    1843201101
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "link",
+   "subject": "Senior Product Designer application",
+   "note": "Wrote a cover letter for a Senior Product Designer role at Northwind Labs, describing experience leading a product redesign. Also provided a Portfolio URL (samrivera.design) and indicated they saw the job posting on LinkedIn.",
+   "page": "Apply - Senior Product Designer - Northwind Labs",
+   "error": null,
+   "calls": 2,
+   "modelMs": 7076
+  },
+  {
+   "seq": 3,
+   "firstId": "sample-21",
+   "lastId": "sample-31",
+   "startT": 1795183362500,
+   "endT": 1795183445000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-21",
+    "sample-22",
+    "sample-23",
+    "sample-24",
+    "sample-25",
+    "sample-26",
+    "sample-27",
+    "sample-28",
+    "sample-29",
+    "sample-30",
+    "sample-31"
+   ],
+   "activityIds": [
+    "sample-22",
+    "sample-25",
+    "sample-26",
+    "sample-27",
+    "sample-30",
+    "sample-31"
+   ],
+   "tabIds": [
+    1843201102
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "new",
+   "subject": "Lenovo ThinkPad X1 Carbon Gen 13 Laptop",
+   "note": "Searched for a 14 inch laptop with 32GB of memory on Best Buy. Filtered results by 32GB, sorted by price low to high, and selected 'Battery life: up to 15 hours' before copying the price of $1,649.99.",
+   "page": "Lenovo ThinkPad X1 Carbon Gen 13 - Best Buy",
+   "error": null,
+   "calls": 3,
+   "modelMs": 7670
+  },
+  {
+   "seq": 4,
+   "firstId": "sample-32",
+   "lastId": "sample-36",
+   "startT": 1795183452000,
+   "endT": 1795183495000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-32",
+    "sample-33",
+    "sample-34",
+    "sample-35",
+    "sample-36"
+   ],
+   "activityIds": [
+    "sample-34",
+    "sample-35",
+    "sample-36"
+   ],
+   "tabIds": [
+    1843201103
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "match",
+   "subject": "Dell XPS 14 Laptop configuration",
+   "note": "Read the Dell XPS 14 Laptop page on B&H Photo and configured the laptop with 32GB RAM / 1TB SSD for $1,799.00, selecting battery life up to 13 hours.",
+   "page": "Dell XPS 14 Laptop | B&H Photo",
+   "error": null,
+   "calls": 3,
+   "modelMs": 5400
+  },
+  {
+   "seq": 5,
+   "firstId": "sample-37",
+   "lastId": "sample-43",
+   "startT": 1795183510000,
+   "endT": 1795183544400,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-37",
+    "sample-38",
+    "sample-39",
+    "sample-40",
+    "sample-41",
+    "sample-43"
+   ],
+   "activityIds": [
+    "sample-38",
+    "sample-41",
+    "sample-43"
+   ],
+   "tabIds": [
+    1843201101
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Senior Product Designer Application",
+   "note": "Clicked Next on the application form for Senior Product Designer. The applicant read the 'Questions' section and responded to the 'Why Northwind?' question, stating their desire to design tools and their reliance on Northwind's scheduling product, and chose a two-week notice period.",
+   "page": "Apply - Senior Product Designer - Northwind Labs",
+   "error": null,
+   "calls": 1,
+   "modelMs": 3347
+  },
+  {
+   "seq": 6,
+   "firstId": "sample-42",
+   "lastId": "sample-48",
+   "startT": 1795183544000,
+   "endT": 1795183591000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-42",
+    "sample-44",
+    "sample-45",
+    "sample-46",
+    "sample-47",
+    "sample-48"
+   ],
+   "activityIds": [
+    "sample-45",
+    "sample-46",
+    "sample-47",
+    "sample-48"
+   ],
+   "tabIds": [
+    1843201106
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "new",
+   "subject": "New expense report - Contoso",
+   "note": "Opened a new expense report for Contoso Expenses and started filling it out. They named the report \"Berlin client visit, Nov 12-14\", selected \"Travel\" as the category, added a line item and uploaded a receipt.",
+   "page": "New expense report - Contoso Expenses",
+   "error": null,
+   "calls": 3,
+   "modelMs": 6053
+  },
+  {
+   "seq": 7,
+   "firstId": "sample-49",
+   "lastId": "sample-56",
+   "startT": 1795183605000,
+   "endT": 1795183641000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-49",
+    "sample-50",
+    "sample-51",
+    "sample-52",
+    "sample-53",
+    "sample-54",
+    "sample-55",
+    "sample-56"
+   ],
+   "activityIds": [
+    "sample-50",
+    "sample-53",
+    "sample-55",
+    "sample-56"
+   ],
+   "tabIds": [
+    1843201104
+   ],
+   "ok": true,
+   "episodeId": 4,
+   "how": "standing",
+   "subject": "Uber receipt berlin",
+   "note": "Searched Gmail for an Uber receipt from Berlin. They found a receipt for a Tuesday evening trip costing EUR 23.40, then selected and copied the amount.",
+   "page": "Your Tuesday evening trip with Uber - Gmail",
+   "error": null,
+   "calls": 2,
+   "modelMs": 4627
+  },
+  {
+   "seq": 8,
+   "firstId": "sample-57",
+   "lastId": "sample-61",
+   "startT": 1795183647000,
+   "endT": 1795183672000,
+   "endReason": "left Chrome",
+   "eventIds": [
+    "sample-57",
+    "sample-58",
+    "sample-59",
+    "sample-60",
+    "sample-61"
+   ],
+   "activityIds": [
+    "sample-58",
+    "sample-59",
+    "sample-60"
+   ],
+   "tabIds": [
+    1843201106
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "place",
+   "subject": "New expense report",
+   "note": "Pasted 23.40 into the amount textbox, then typed 'Taxi, airport to client office' into the description. The currency was set to EUR.",
+   "page": "New expense report - Contoso Expenses",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2636
+  },
+  {
+   "seq": 9,
+   "firstId": "sample-64",
+   "lastId": "sample-67",
+   "startT": 1795183900000,
+   "endT": 1795183915000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-64",
+    "sample-65",
+    "sample-66",
+    "sample-67"
+   ],
+   "activityIds": [
+    "sample-65",
+    "sample-67"
+   ],
+   "tabIds": [
+    1843201106
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "place",
+   "subject": "New expense report - Contoso",
+   "note": "Saved a draft of a new expense report for a Berlin client visit. The total amount for the report is EUR 23.40.",
+   "page": "New expense report - Contoso Expenses",
+   "error": null,
+   "calls": 2,
+   "modelMs": 4784
+  },
+  {
+   "seq": 10,
+   "firstId": "sample-68",
+   "lastId": "sample-73",
+   "startT": 1795183925000,
+   "endT": 1795183975000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-68",
+    "sample-69",
+    "sample-70",
+    "sample-71",
+    "sample-72",
+    "sample-73"
+   ],
+   "activityIds": [
+    "sample-69",
+    "sample-72",
+    "sample-73"
+   ],
+   "tabIds": [
+    1843201102
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Lenovo ThinkPad X1 Carbon Gen 13 comparison",
+   "note": "Clicked the Compare button for the Lenovo ThinkPad X1 Carbon Gen 13, then viewed the comparison page. Selected 'Weight 2.4 pounds' and removed the HP Spectre x360 14.",
+   "page": "Compare - Best Buy",
+   "error": null,
+   "calls": 2,
+   "modelMs": 5565
+  },
+  {
+   "seq": 11,
+   "firstId": "sample-74",
+   "lastId": "sample-77",
+   "startT": 1795183990000,
+   "endT": 1795184030000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-74",
+    "sample-75",
+    "sample-76",
+    "sample-77"
+   ],
+   "activityIds": [
+    "sample-75",
+    "sample-76",
+    "sample-77"
+   ],
+   "tabIds": [
+    1843201103
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Dell XPS 14 Laptop Specs",
+   "note": "Opened the Specs tab for the Dell XPS 14 Laptop on B&H Photo. The user selected the weight of 3.0 lb and added the laptop to their wish list.",
+   "page": "Dell XPS 14 Laptop | B&H Photo",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2802
+  },
+  {
+   "seq": 12,
+   "firstId": "sample-78",
+   "lastId": "sample-83",
+   "startT": 1795184045000,
+   "endT": 1795184081300,
+   "endReason": "submit",
+   "eventIds": [
+    "sample-78",
+    "sample-79",
+    "sample-80",
+    "sample-81",
+    "sample-82",
+    "sample-83"
+   ],
+   "activityIds": [
+    "sample-79",
+    "sample-80",
+    "sample-81",
+    "sample-82",
+    "sample-83"
+   ],
+   "tabIds": [
+    1843201101
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "place",
+   "subject": "Senior Product Designer application",
+   "note": "Applied for a Senior Product Designer role at Northwind Labs, uploading their resume, agreeing to the privacy notice, and submitting the application form with 11 fields.",
+   "page": "Apply - Senior Product Designer - Northwind Labs",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2794
+  },
+  {
+   "seq": 13,
+   "firstId": "sample-84",
+   "lastId": "sample-86",
+   "startT": 1795184082000,
+   "endT": 1795184098000,
+   "endReason": "idle",
+   "eventIds": [
+    "sample-84",
+    "sample-85",
+    "sample-86"
+   ],
+   "activityIds": [
+    "sample-86"
+   ],
+   "tabIds": [
+    1843201101
+   ],
+   "ok": true,
+   "episodeId": 1,
+   "how": "link",
+   "subject": "Northwind Labs job application",
+   "note": "Navigated to the thanks page after applying, and read a short message about the review process. Then, selected a statement about review timelines.",
+   "page": "Thanks for applying - Northwind Labs",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2522
+  },
+  {
+   "seq": 14,
+   "firstId": "sample-87",
+   "lastId": "sample-95",
+   "startT": 1795184150000,
+   "endT": 1795184172000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-87",
+    "sample-88",
+    "sample-89",
+    "sample-90",
+    "sample-91",
+    "sample-92",
+    "sample-95"
+   ],
+   "activityIds": [
+    "sample-88",
+    "sample-91",
+    "sample-95"
+   ],
+   "tabIds": [
+    1843201102
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Lenovo ThinkPad X1 Carbon Gen 13",
+   "note": "Navigated to the Lenovo ThinkPad X1 Carbon Gen 13 product page on Best Buy. The person read the specifications and reviews then clicked on the Open-Box option, and selected the free returns policy.",
+   "page": "Lenovo ThinkPad X1 Carbon Gen 13 - Best Buy",
+   "error": null,
+   "calls": 1,
+   "modelMs": 3300
+  },
+  {
+   "seq": 15,
+   "firstId": "sample-96",
+   "lastId": "sample-99",
+   "startT": 1795184180000,
+   "endT": 1795184232000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-96",
+    "sample-97",
+    "sample-98",
+    "sample-99"
+   ],
+   "activityIds": [
+    "sample-97",
+    "sample-98",
+    "sample-99"
+   ],
+   "tabIds": [
+    1843201107
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "link",
+   "subject": "Lenovo ThinkPad X1 Carbon Gen 13",
+   "note": "Browsed an open-box Lenovo laptop on Best Buy and selected a price.  They copied the price, then clicked to check nearby stores.",
+   "page": "Open-Box Lenovo ThinkPad X1 Carbon Gen 13 - Best Buy",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2678
+  },
+  {
+   "seq": 16,
+   "firstId": "sample-100",
+   "lastId": "sample-106",
+   "startT": 1795184260000,
+   "endT": 1795184292200,
+   "endReason": "submit",
+   "eventIds": [
+    "sample-100",
+    "sample-101",
+    "sample-102",
+    "sample-103",
+    "sample-104",
+    "sample-105",
+    "sample-106"
+   ],
+   "activityIds": [
+    "sample-101",
+    "sample-102",
+    "sample-103",
+    "sample-104",
+    "sample-105",
+    "sample-106"
+   ],
+   "tabIds": [
+    1843201106
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "place",
+   "subject": "New expense report",
+   "note": "Started a new expense report on Contoso Expenses, adding a line item for client dinner with 3 people, categorized as 'Meals' for an amount of 96.50, and submitted the report.",
+   "page": "New expense report - Contoso Expenses",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2897
+  },
+  {
+   "seq": 17,
+   "firstId": "sample-107",
+   "lastId": "sample-109",
+   "startT": 1795184294000,
+   "endT": 1795184310000,
+   "endReason": "idle",
+   "eventIds": [
+    "sample-107",
+    "sample-108",
+    "sample-109"
+   ],
+   "activityIds": [
+    "sample-109"
+   ],
+   "tabIds": [
+    1843201106
+   ],
+   "ok": true,
+   "episodeId": 3,
+   "how": "link",
+   "subject": "Report 8841 Contoso Expenses",
+   "note": "Navigated to Report 8841, then read about a Berlin client visit from Nov 12-14. Selected the status 'Submitted for approval'.",
+   "page": "Report 8841 - Contoso Expenses",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2794
+  },
+  {
+   "seq": 18,
+   "firstId": "sample-110",
+   "lastId": "sample-117",
+   "startT": 1795184350000,
+   "endT": 1795184402000,
+   "endReason": "tab switch",
+   "eventIds": [
+    "sample-110",
+    "sample-111",
+    "sample-112",
+    "sample-113",
+    "sample-114",
+    "sample-115",
+    "sample-116",
+    "sample-117"
+   ],
+   "activityIds": [
+    "sample-111",
+    "sample-113",
+    "sample-115",
+    "sample-116",
+    "sample-117"
+   ],
+   "tabIds": [
+    1843201104
+   ],
+   "ok": true,
+   "episodeId": 4,
+   "how": "standing",
+   "subject": "Northwind Labs application",
+   "note": "Opened an email about a Northwind Labs application and read the application details. Then, selected 'interview slots next week', starred the email, and added it to the calendar.",
+   "page": "Application received - Northwind Labs - Gmail",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2816
+  },
+  {
+   "seq": 19,
+   "firstId": "sample-118",
+   "lastId": "sample-120",
+   "startT": 1795184420000,
+   "endT": 1795184445000,
+   "endReason": "left Chrome",
+   "eventIds": [
+    "sample-118",
+    "sample-119",
+    "sample-120"
+   ],
+   "activityIds": [
+    "sample-119"
+   ],
+   "tabIds": [
+    1843201103
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Dell XPS 14 Laptop",
+   "note": "Selected the option 'In stock: ships tomorrow' for the Dell XPS 14 laptop on B&H Photo.",
+   "page": "Dell XPS 14 Laptop | B&H Photo",
+   "error": null,
+   "calls": 1,
+   "modelMs": 2241
+  },
+  {
+   "seq": 20,
+   "firstId": "sample-121",
+   "lastId": "sample-126",
+   "startT": 1795184630000,
+   "endT": 1795184652000,
+   "endReason": "idle",
+   "eventIds": [
+    "sample-121",
+    "sample-122",
+    "sample-123",
+    "sample-124",
+    "sample-125",
+    "sample-126"
+   ],
+   "activityIds": [
+    "sample-122",
+    "sample-125",
+    "sample-126"
+   ],
+   "tabIds": [
+    1843201103
+   ],
+   "ok": true,
+   "episodeId": 2,
+   "how": "place",
+   "subject": "Dell XPS 14 Laptop",
+   "note": "Clicked 'Add to cart' on the Dell XPS 14 Laptop at B&H Photo Video. Then, went to the cart page, selected a quantity of 1, and clicked 'Apply coupon'.",
+   "page": "Cart | B&H Photo",
+   "error": null,
+   "calls": 2,
+   "modelMs": 5419
+  }
+ ]
+}

@@ -318,6 +318,11 @@ select:focus-visible {
   color: var(--accent);
 }
 
+.tag.how-standing {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent);
+}
+
 .tag.how-new {
   border-color: color-mix(in srgb, var(--browser) 45%, var(--line));
   color: var(--browser);

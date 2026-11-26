@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Recap experiment</title>
+<p>Experiment 5: questions across many memory entries. Made-up memory only.</p>
+<pre id="s">idle</pre>
+<script src="../delegation/cloud-bundle.js"></script>
+<script type="module">
+  import { start, status, stop, getResults } from './exp.js';
+  window.exp = { start, status, stop, results: getResults };
+  setInterval(() => { document.getElementById('s').textContent = JSON.stringify(status(), null, 1); }, 1000);
+</script>

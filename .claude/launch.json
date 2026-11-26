@@ -25,6 +25,33 @@
         "5191"
       ],
       "port": 5191
+    },
+    {
+      "name": "sidekick-evals",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "app/dev/evals/serve.mjs",
+        "5193"
+      ],
+      "port": 5193
+    },
+    {
+      "name": "sidekick-experiments",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "app/dev/experiments/serve.mjs",
+        "5192"
+      ],
+      "port": 5192
+    },
+    {
+      "name": "sidekick-chat-eval",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "app/dev/serve.mjs",
+        "5194"
+      ],
+      "port": 5194
     }
   ]
 }

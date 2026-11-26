@@ -146,6 +146,8 @@ export async function runAll({ LM, run, bursts, nums, signal, onBurst, events = 
       const record = two
         ? await runTwoBurst(two, burst, run.episodes, nums, prevEpisode, options)
         : await runOne(LM, burst, run.episodes, nums, signal, prevEpisode, options);
+      // A look-back merge: earlier records of the merged episode now name the episode that absorbed it.
+      for (const m of record.merged || []) for (const r of run.bursts) if (r.episode === m.from) r.episode = m.into;
       run.bursts.push(record);
       await onBurst?.(record);
     }

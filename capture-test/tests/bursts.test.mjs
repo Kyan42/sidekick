@@ -74,10 +74,11 @@ test('an idle gap ends a burst; a shorter gap does not', () => {
 });
 
 test('leaving Chrome ends a burst and is included', () => {
+  // Away longer than leaveMs, so coming back to the same tab does not continue it.
   const a = ev(0, 1, 'click');
   const f = ev(3, null, 'focus');
-  const back = ev(20, null, 'focus', 'came back to Chrome');
-  const b = ev(22, 1, 'click');
+  const back = ev(70, null, 'focus', 'came back to Chrome');
+  const b = ev(72, 1, 'click');
   const r = cutBursts([a, f, back, b]);
   assert.deepEqual(reasons(r), ['left Chrome', 'end of log']);
   assert.deepEqual(ids(r.bursts[0]), [a.id, f.id]);
@@ -538,4 +539,198 @@ test('the run loop passes the previous episode, and none after a failed burst', 
   const bad = calls.find((c) => c.answer && !c.answer.ok);
   assert.ok(bad && typeof bad.raw === 'string' && bad.error);
   assert.ok(calls.every((c) => c.prompt && Number.isFinite(c.tokens)));
+});
+
+// ---------- idle-state lines (Sidekick) ----------
+
+import { isActivity as isActivityLine, isIdleLine } from '../extension/bursts.js';
+import { renderBurst } from '../extension/note-prompt.js';
+
+test('idle-state lines are not activity, never in a burst, and change no cut; the prompt renderer drops them', () => {
+  const sorted = [...SAMPLE_EVENTS].sort((a, b) => a.t - b.t);
+  const idleLine = (t, text) => ({ id: `idle-${t}-${text}`, t, tabId: null, title: '', url: '', kind: 'idle', text });
+  const withIdle = [];
+  sorted.forEach((e, i) => {
+    withIdle.push(e);
+    const next = sorted[i + 1];
+    if (next) withIdle.push(idleLine(e.t + 1, 'went idle'), idleLine(Math.max(e.t + 1, next.t - 1), 'active again'));
+  });
+  withIdle.push(idleLine(sorted.at(-1).t + 90_000, 'screen locked'));
+  assert.ok(withIdle.every((e) => !isIdleLine(e) || !isActivityLine(e)));
+  for (const cut of ['groups', 'switch']) {
+    const plain = cutAny(sorted, { cut });
+    const mixed = cutAny(withIdle, { cut });
+    const shape = (r) => r.bursts.map((b) => [b.startT, b.endT, b.endReason, b.events.map((e) => e.id)]);
+    assert.deepEqual(shape(mixed), shape(plain), `${cut}: the same bursts`);
+    assert.ok(mixed.bursts.every((b) => b.events.every((e) => e.kind !== 'idle')));
+  }
+  const burst = { index: 0, startT: T0, endT: T0 + 5000, events: [ev(0, 1, 'click'), idleLine(T0 + 1000, 'went idle'), ev(5, 1, 'click', 'clicked button: Save')] };
+  const nums = new Map([[1, 1]]);
+  for (const compact of [false, true]) {
+    const lines = renderBurst(burst, nums, { compact });
+    assert.equal(lines.length, 2);
+    assert.ok(lines.every((l) => !/idle|chrome/.test(l)));
+  }
+});
+
+// ---------- leaving Chrome and coming back to the same tab (leaveMs) ----------
+
+import { readFileSync } from 'node:fs';
+import { shrinkAbsences } from './leave-helpers.mjs';
+
+const leave = (sec) => ev(sec, null, 'focus');
+const back = (sec) => ev(sec, null, 'focus', 'came back to Chrome');
+const MODES = ['switch', 'groups'];
+
+test('leaving and coming back to the same tab within leaveMs keeps one burst; later, two', () => {
+  assert.equal(DEFAULTS.leaveMs, 60_000);
+  for (const cut of MODES) {
+    for (const away of [5, 30, 59, 61]) {
+      const a = ev(0, 1, 'click');
+      const b = ev(10, 1, 'typed');
+      const f = leave(12);
+      const r1 = back(12 + away - 0.5);
+      const c = ev(12 + away, 1, 'click', 'clicked button: Save');
+      const r = cutAny([a, b, f, r1, c], { cut });
+      if (away <= 59) {
+        assert.deepEqual(reasons(r), ['end of log'], `${cut}, ${away} s`);
+        assert.deepEqual(ids(r.bursts[0]), [a, b, f, r1, c].map((e) => e.id));
+        assert.ok(!('leave' in r.bursts[0]));
+      } else {
+        assert.deepEqual(reasons(r), ['left Chrome', 'end of log'], `${cut}, ${away} s`);
+        assert.deepEqual(ids(r.bursts[0]), [a.id, b.id, f.id]);
+        assert.deepEqual(r.bursts[0].leave, { t: f.t, decidedT: null });
+      }
+    }
+  }
+});
+
+test('coming back to a different tab ends the burst at the leave', () => {
+  for (const cut of MODES) {
+    const a = ev(0, 1, 'click');
+    const f = leave(3);
+    const r1 = back(7.5);
+    const s = sw(8, 2);
+    const b = ev(9, 2, 'click');
+    const r = cutAny([a, f, r1, s, b], { cut });
+    assert.deepEqual(reasons(r), ['left Chrome', 'end of log'], cut);
+    assert.deepEqual(ids(r.bursts[0]), [a.id, f.id]);
+    assert.deepEqual(r.bursts[0].leave, { t: f.t, decidedT: s.t });
+    // Activity in another tab (switching windows logs no switch) decides the same way.
+    const w = cutAny([a, f, r1, b], { cut });
+    assert.deepEqual(reasons(w), ['left Chrome', 'end of log'], cut);
+  }
+});
+
+test('the return is shown by a switch that sticks, not by flicking past the tab or a reload while away', () => {
+  const a = ev(0, 1, 'click');
+  // Flicking past tab 1 on the way to tab 2: tab 2 decides.
+  const flick = cutBursts([a, leave(5), back(10), sw(11, 1), sw(12, 2), ev(13, 2, 'click')]);
+  assert.deepEqual(reasons(flick), ['left Chrome', 'end of log']);
+  // A switch back to tab 1 that sticks: one burst.
+  const stick = cutBursts([a, leave(5), back(10), sw(11, 1), ev(40, 1, 'click')]);
+  assert.deepEqual(reasons(stick), ['end of log']);
+  // Tab 1 reloading while the person is away is not a return.
+  const reload = cutBursts([a, leave(5), ev(20, 1, 'page'), back(70), ev(71, 1, 'click')]);
+  assert.deepEqual(reasons(reload), ['left Chrome', 'end of log']);
+  // A page read after coming back is.
+  const read = cutBursts([a, leave(5), back(20), ev(21, 1, 'page'), ev(50, 1, 'click')]);
+  assert.deepEqual(reasons(read), ['end of log']);
+});
+
+test('typing logged just after the leave lands in the right burst, one burst or two', () => {
+  for (const cut of MODES) {
+    const a = ev(0, 1, 'click');
+    const f = leave(10);
+    const late = ev(10.3, 1, 'typed');
+    // Same tab within leaveMs: everything is one burst.
+    const r1 = back(20);
+    const b = ev(21, 1, 'click');
+    const one = cutAny([a, f, late, r1, b], { cut });
+    assert.deepEqual(reasons(one), ['end of log'], cut);
+    assert.deepEqual(ids(one.bursts[0]), [a, f, late, r1, b].map((e) => e.id));
+    // Another tab: the late line still joins the burst that was left.
+    const r2 = back(14);
+    const s = sw(15, 2);
+    const c = ev(16, 2, 'click');
+    const two = cutAny([a, f, late, r2, s, c], { cut });
+    assert.deepEqual(reasons(two), ['left Chrome', 'end of log'], cut);
+    assert.deepEqual(ids(two.bursts[0]), [a.id, f.id, late.id]);
+    assert.ok(!two.bursts[1].events.includes(late));
+  }
+});
+
+test('several leave-and-return rounds make one burst until another rule ends it', () => {
+  const rounds = (n, start = 0) => {
+    const out = [ev(start, 1, 'click')];
+    for (let k = 0; k < n; k++) {
+      const t = start + 10 + k * 40;
+      out.push(leave(t), back(t + 20), ev(t + 21, 1, 'click'));
+    }
+    return out;
+  };
+  for (const cut of MODES) {
+    const log = rounds(4);
+    const r = cutAny(log, { cut });
+    assert.deepEqual(reasons(r), ['end of log'], cut);
+    assert.equal(r.bursts[0].events.length, log.length);
+    // Idle: a 30 s pause in Chrome after the last return still ends it.
+    const lastSec = (log.at(-1).t - T0) / 1000;
+    const idle = cutAny([...log, ev(lastSec + 30, 1, 'click')], { cut });
+    assert.deepEqual(reasons(idle), ['idle', 'end of log'], cut);
+    assert.deepEqual(ids(idle.bursts[0]), log.map((e) => e.id));
+    // Line cap: the focus lines count like any other line.
+    const capped = cutAny(rounds(6), { cut, maxLines: 10 });
+    assert.equal(capped.bursts[0].endReason, 'line cap', cut);
+    assert.equal(capped.bursts[0].events.length, 10);
+    // Submit after a return ends it with reason submit.
+    const sub = cutAny([...rounds(2), ev(95, 1, 'submitted'), ev(97, 1, 'click')], { cut });
+    assert.deepEqual(reasons(sub), ['submit', 'end of log'], cut);
+  }
+});
+
+test('leaveMs: 0 cuts exactly as before the rule (sample log, and the same with short absences)', () => {
+  const before = JSON.parse(readFileSync(new URL('./fixtures/before-leave.json', import.meta.url), 'utf8'));
+  const shape = (cut) => ({ bursts: cut.bursts.map((b) => ({ ids: b.events.map((e) => e.id), endReason: b.endReason, startT: b.startT, endT: b.endT })), skippedBy: cut.skippedBy });
+  const shrunk = shrinkAbsences(SAMPLE_EVENTS, 20_000);
+  for (const cut of MODES) {
+    const zero = cutAny(SAMPLE_EVENTS, { cut, leaveMs: 0 });
+    assert.deepEqual(shape(zero), before[`sample/${cut}`], `sample, ${cut}`);
+    assert.ok(zero.bursts.every((b) => !('leave' in b)));
+    assert.deepEqual(shape(cutAny(shrunk, { cut, leaveMs: 0 })), before[`shrunk/${cut}`], `short absences, ${cut}`);
+    // The sample's absences last minutes, so the default cuts it the same way.
+    assert.deepEqual(shape(cutAny(SAMPLE_EVENTS, { cut })), before[`sample/${cut}`], `sample default, ${cut}`);
+    // With 20 s absences (back to the same tab both times) the default keeps those bursts whole.
+    const joined = cutAny(shrunk, { cut });
+    assert.equal(joined.bursts.length, before[`shrunk/${cut}`].bursts.length - 2, cut);
+    assert.ok(joined.bursts.every((b) => b.endReason !== 'left Chrome'));
+  }
+});
+
+test('the prompt renderer shows focus lines in the middle of a burst', () => {
+  const events = [ev(0, 1, 'click'), leave(5), back(20), ev(21, 1, 'typed', 'typed "draft" into textbox: Notes')];
+  const [burst] = cutAny(events, { cut: 'groups' }).bursts;
+  assert.equal(burst.events.length, 4);
+  const nums = tabNumbers(events);
+  for (const compact of [false, true]) {
+    const lines = renderBurst(burst, nums, { compact });
+    assert.equal(lines.length, 4);
+    assert.match(lines[1], /chrome  -  left Chrome/);
+    assert.match(lines[3], /draft/);
+  }
+});
+
+test('a late line for the tab switched away from does not change which tab was left', () => {
+  // groups: tabs 1 and 2 are linked by a copy and paste, so moving between them keeps one burst.
+  const log = [ev(0, 1, 'copied'), sw(1, 2), ev(1.5, 2, 'pasted'), sw(10, 1), ev(11, 1, 'click'), sw(20, 2)];
+  const late = ev(20.4, 1, 'typed');
+  const rest = [leave(21), back(30), ev(31, 2, 'click')];
+  // (The first switch, before the paste links the tabs, still ends a burst.)
+  const r = cutAny([...log, late, ...rest], { cut: 'groups' });
+  assert.deepEqual(reasons(r), ['tab switch', 'end of log']);
+  assert.ok(r.bursts[1].events.includes(late) && r.bursts[1].events.includes(rest[2]));
+  // The same late line just after the leave does not show a return to tab 1 either.
+  const after = ev(21.4, 1, 'typed');
+  const s = cutAny([...log, leave(21), after, back(30), ev(31, 2, 'click')], { cut: 'groups' });
+  assert.deepEqual(reasons(s), ['tab switch', 'end of log']);
 });

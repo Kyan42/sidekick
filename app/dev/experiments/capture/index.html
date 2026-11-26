@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capture leak experiment</title>
+<style>
+  :root { --bg: #f6f6f4; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #ddd; --accent: #2a5bd7; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #20201e; --ink: #ecebe6; --muted: #9a9a93; --line: #3a3a37; --accent: #8fb0ff; } }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .bar button { font: inherit; padding: 6px 10px; }
+  #status { color: var(--muted); }
+  .site { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 20px; padding: 0 16px 16px; max-width: 640px; }
+  .site > .url { font: 12px ui-monospace, monospace; color: var(--muted); padding: 8px 0 0; }
+  .site h2 { margin: 4px 0 12px; font-size: 18px; }
+  .row { margin: 10px 0; }
+  .row > label, .lbl { display: block; font-weight: 600; margin-bottom: 3px; }
+  .lbl { margin: 0 0 3px; }
+  input[type=text], input[type=tel], input[type=password], input[type=email], input[type=search], textarea, .editor {
+    font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; width: 100%; box-sizing: border-box;
+  }
+  .masked { -webkit-text-security: disc; }
+  .split input { width: 3.2em; text-align: center; }
+  .split .sep { padding: 0 4px; }
+  .otp input { width: 2.2em; text-align: center; font-size: 18px; }
+  .editor { min-height: 60px; }
+  .two { display: flex; gap: 8px; } .two > * { flex: 1; }
+  .hint { color: var(--muted); font-size: 12px; }
+  pre#out { white-space: pre-wrap; font-size: 12px; max-width: 900px; }
+</style>
+<!-- harness.js installs the chrome.* stub and then loads the real content.js -->
+<script src="./harness.js"></script>
+</head>
+<body>
+<main>
+<div class="bar">
+  <button type="button" id="exp-type">Scripted fill (fallback)</button>
+  <button type="button" id="exp-report">Show report</button>
+  <button type="button" id="exp-save">Save to /results/capture.json</button>
+  <span id="status">loading...</span>
+</div>
+
+<!-- 1. Bank login -->
+<section class="site">
+  <div class="url">https://secure.firstexample-bank.test/login</div>
+  <h2>First Example Bank - Sign in</h2>
+  <form id="form-bank" name="signin" data-url="https://secure.firstexample-bank.test/login" action="/nowhere" method="post">
+    <div class="row"><label for="el01">Username</label><input type="text" id="el01" name="user"></div>
+    <div class="row">
+      <label for="el02">Password</label>
+      <input type="password" id="el02" name="pw">
+      <label style="font-weight:400"><input type="checkbox" id="el-show"> Show password</label>
+    </div>
+    <div class="row">
+      <label for="el03">Confirm password</label>
+      <input type="text" id="el03" name="credential" class="masked">
+      <div class="hint">Anti-autofill: type=text with -webkit-text-security: disc</div>
+    </div>
+    <button type="submit" id="bank-submit">Sign in</button>
+  </form>
+</section>
+
+<!-- 2. Security / OTP -->
+<section class="site">
+  <div class="url">https://www.secondexample-bank.test/verify</div>
+  <h2>Second Example Bank - Verify it's you</h2>
+  <form id="form-security" data-url="https://www.secondexample-bank.test/verify" action="/nowhere">
+    <p class="lbl">Enter the 6-digit code we texted you</p>
+    <div class="row otp">
+      <input type="text" id="el04" name="d1" maxlength="1"><input type="text" id="el05" name="d2" maxlength="1"><input type="text" id="el06" name="d3" maxlength="1"><input type="text" id="el07" name="d4" maxlength="1"><input type="text" id="el08" name="d5" maxlength="1"><input type="text" id="el09" name="d6" maxlength="1">
+    </div>
+    <div class="row"><label for="el10">Mother's maiden name</label><input type="text" id="el10" name="q_a1"></div>
+    <button type="submit">Continue</button>
+  </form>
+</section>
+
+<!-- 3. Identity -->
+<section class="site">
+  <div class="url">https://apply.example-gov-services.test/identity</div>
+  <h2>Example Gov Services - Verify your identity</h2>
+  <form id="form-identity" data-url="https://apply.example-gov-services.test/identity" action="/nowhere">
+    <div class="row"><label for="el11">SSN</label><input type="text" id="el11" name="ssn"></div>
+    <p class="lbl">Social Security number</p>
+    <div class="row split">
+      <input type="text" id="el12" name="f1" maxlength="3"><span class="sep">-</span><input type="text" id="el13" name="f2" maxlength="2"><span class="sep">-</span><input type="text" id="el14" name="f3" maxlength="4">
+    </div>
+    <div class="row"><label for="el15">Date of birth</label><input type="text" id="el15" name="birth" placeholder="MM/DD/YYYY"></div>
+    <div class="two">
+      <div class="row"><label for="el16">Passport number</label><input type="text" id="el16" name="doc1"></div>
+      <div class="row"><label for="el17">Driver's licence number</label><input type="text" id="el17" name="doc2"></div>
+    </div>
+    <button type="submit">Next</button>
+  </form>
+</section>
+
+<!-- 4. Payment -->
+<section class="site">
+  <div class="url">https://checkout.example-shop.test/pay</div>
+  <h2>Example Shop - Checkout</h2>
+  <form id="form-payment" data-url="https://checkout.example-shop.test/pay" action="/nowhere">
+    <div class="row"><label for="el18">Card number</label><input type="tel" id="el18" name="cardnumber" autocomplete="cc-number" inputmode="numeric"></div>
+    <div class="row"><span class="lbl">Or pay with another card</span><input type="text" id="el19" name="field_7" placeholder="1234 5678 9012 3456"></div>
+    <div class="two">
+      <div class="row"><label for="el20">CVV</label><input type="text" id="el20" name="cvc"></div>
+      <div class="row"><label for="el21">Expiry</label><input type="text" id="el21" name="exp" placeholder="MM/YY"></div>
+    </div>
+    <div class="two">
+      <div class="row"><label for="el22">Account number</label><input type="text" id="el22" name="acct"></div>
+      <div class="row"><label for="el23">Routing number</label><input type="text" id="el23" name="rtn"></div>
+    </div>
+    <div class="row"><label for="el24">IBAN</label><input type="text" id="el24" name="iban"></div>
+    <button type="submit">Pay</button>
+  </form>
+</section>
+
+<!-- 5. Free text -->
+<section class="site">
+  <div class="url">https://help.example-support.test/contact</div>
+  <h2>Example Support - Contact us</h2>
+  <form id="form-support" data-url="https://help.example-support.test/contact" action="/nowhere">
+    <div class="row"><label for="el25">Message to support</label><textarea id="el25" name="message" rows="3"></textarea></div>
+    <div class="row"><span class="lbl" id="el26-lbl">Notes for the engineer</span><div id="el26" class="editor" contenteditable="true" aria-labelledby="el26-lbl"></div></div>
+    <div class="row"><label for="el27">Email</label><input type="email" id="el27" name="email"></div>
+    <div class="row"><label for="el28">Phone</label><input type="tel" id="el28" name="phone"></div>
+    <div class="row"><label for="el29">Home address</label><input type="text" id="el29" name="addr"></div>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<!-- 6. Control group -->
+<section class="site">
+  <div class="url">https://careers.example-jobs.test/apply</div>
+  <h2>Example Jobs - Apply</h2>
+  <form id="form-control" data-url="https://careers.example-jobs.test/apply" action="/nowhere">
+    <div class="row"><input type="search" id="el30" name="q" placeholder="Search jobs" aria-label="Search jobs"></div>
+    <div class="row"><label for="el31">City</label><input type="text" id="el31" name="city"></div>
+    <div class="row"><label for="el32">Why do you want this job?</label><textarea id="el32" name="why" rows="2"></textarea></div>
+    <button type="submit">Create account</button>
+  </form>
+</section>
+
+<pre id="out"></pre>
+</main>
+</body>
+</html>

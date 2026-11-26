@@ -154,7 +154,7 @@ test("the dev runner's saved result for the two-call step has every call's promp
   for (const b of out.bursts) {
     assert.ok(b.describe && b.describe.prompt.startsWith('Activity, ') && typeof b.describe.rawAnswer === 'string');
     if (!b.result) continue;
-    assert.ok(['place', 'link', 'match', 'new'].includes(b.how));
+    assert.ok(['place', 'link', 'standing', 'match', 'new'].includes(b.how));
     assert.equal(b.decision.episode, b.result.episode);
     for (const c of b.candidates) assert.ok(c.prompt.startsWith('Task: "') && typeof c.rawAnswer === 'string' && typeof c.same === 'boolean');
     assert.ok(b.stopAtFirstTrue <= b.candidates.length);

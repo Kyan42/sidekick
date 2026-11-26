@@ -147,7 +147,7 @@ export function twoStats(run) {
   const describeMs = two ? flat((b) => b.callMs?.describe) : flat((b) => b.ms);
   const out = {
     two,
-    byHow: { place: 0, link: 0, match: 0, new: 0 },
+    byHow: { place: 0, link: 0, standing: 0, match: 0, new: 0 },
     linkAgreed: done.filter((b) => b.linkAgreed).length,
     callCount,
     callsPerBurst: done.length ? callCount / done.length : null,
@@ -198,7 +198,7 @@ export function summaryText(run) {
     `Call time: median ${secs(s.medianMs)}, longest ${secs(s.maxMs)}; session start median ${secs(s.medianCreateMs)}`,
     ...(s.two
       ? [
-          `Assigned: same page as before ${s.byHow.place} (a followed link agreed in ${s.linkAgreed}), followed a link ${s.byHow.link}, model matched ${s.byHow.match}, new episode ${s.byHow.new}`,
+          `Assigned: same page as before ${s.byHow.place} (a followed link agreed in ${s.linkAgreed}), followed a link ${s.byHow.link}, model matched ${s.byHow.match}, new episode ${s.byHow.new}, standing episode ${s.byHow.standing}`,
           `Model calls: ${s.callCount} in all, ${s.callsPerBurst == null ? '-' : s.callsPerBurst.toFixed(1)} per burst (match ${s.matchCalls}, ${s.failedMatchCalls} failed; stopping at the first true would make ${s.matchCallsIfStopped}; task ${s.taskCalls})`,
           `Time per call: describe ${secs(s.medianDescribeMs)}, match ${secs(s.medianMatchMs)}, task ${secs(s.medianTaskMs)} (medians); total model time ${secs(s.totalModelMs)}`,
         ]

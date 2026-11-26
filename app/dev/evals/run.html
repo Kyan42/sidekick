@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Sidekick eval run</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="label.css">
+<script type="module" src="run.js"></script>
+</head>
+<body>
+<!-- Counts and timings only: no titles, notes, subjects, addresses or prompts are ever shown here. -->
+<main>
+  <section class="intro">
+    <p class="eyebrow">Sidekick eval run</p>
+    <h1 id="state">Idle</h1>
+    <p id="message" class="small"></p>
+    <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+    <p class="n">Bursts <b id="done">0</b> of <b id="total">0</b> · model calls <b id="calls">0</b> · errors <b id="errors">0</b> · elapsed <b id="elapsed">0:00</b> · saves <b id="saves">0</b></p>
+    <p class="small">Saved as <span id="savedAs">nothing yet</span></p>
+    <p><button id="start" type="button" hidden>Start</button></p>
+    <p class="small">Use <code>?day=&lt;day file name&gt;&amp;name=&lt;run name&gt;&amp;describe=stored|model&amp;auto=1</code>. The page state is in <code>window.__run</code>.</p>
+  </section>
+</main>
+</body>
+</html>

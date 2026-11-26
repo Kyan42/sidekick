@@ -9,11 +9,12 @@ const settle = async () => {
   for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
 };
 
-function stubChrome() {
+function stubChrome(session = {}) {
   const local = {};
-  const session = {};
-  const listeners = { message: [] };
+  const listeners = { message: [], updated: [], removed: [], startup: [], installed: [], idle: [] };
+  const idleCalls = [];
   const sent = [];
+  const badge = { text: [], colors: [] };
   const contexts = [];
   const area = (store) => ({
     async get(keys) {
@@ -23,6 +24,9 @@ function stubChrome() {
     async set(obj) {
       Object.assign(store, structuredClone(obj));
     },
+    async remove(keys) {
+      for (const k of Array.isArray(keys) ? keys : [keys]) delete store[k];
+    },
   });
   const ev = () => ({ addListener() {} });
   const chrome = {
@@ -30,8 +34,8 @@ function stubChrome() {
     storage: { local: area(local), session: area(session) },
     runtime: {
       onMessage: { addListener: (fn) => listeners.message.push(fn) },
-      onStartup: ev(),
-      onInstalled: ev(),
+      onStartup: { addListener: (fn) => listeners.startup.push(fn) },
+      onInstalled: { addListener: (fn) => listeners.installed.push(fn) },
       getContexts: async () => contexts,
       sendMessage: async (msg) => {
         sent.push(msg);
@@ -42,9 +46,26 @@ function stubChrome() {
         contexts.push({ contextType: 'OFFSCREEN_DOCUMENT', url: o.url });
       },
     },
-    tabs: { onCreated: ev(), onActivated: ev(), onUpdated: ev(), onRemoved: ev(), query: async () => [], get: async () => ({}) },
+    tabs: {
+      onCreated: ev(),
+      onActivated: ev(),
+      onUpdated: { addListener: (fn) => listeners.updated.push(fn) },
+      onRemoved: { addListener: (fn) => listeners.removed.push(fn) },
+      query: async () => [], get: async () => ({}) },
     windows: { onFocusChanged: ev(), WINDOW_ID_NONE: -1 },
+    idle: {
+      setDetectionInterval: (s) => idleCalls.push(s),
+      onStateChanged: { addListener: (fn) => listeners.idle.push(fn) },
+    },
     scripting: { executeScript: async () => [] },
+    action: {
+      setBadgeText: async ({ text }) => {
+        badge.text.push(text);
+      },
+      setBadgeBackgroundColor: async ({ color }) => {
+        badge.colors.push(color);
+      },
+    },
   };
   /** Delivers a message to the service worker's listener; resolves with its reply (or undefined if it does not answer). */
   function deliver(msg, sender = {}) {
@@ -55,11 +76,15 @@ function stubChrome() {
       void answered;
     });
   }
-  return { chrome, local, sent, contexts, deliver };
+  const navigate = (tabId, url) => listeners.updated.forEach((fn) => fn(tabId, { url }, {}));
+  const close = (tabId) => listeners.removed.forEach((fn) => fn(tabId, {}));
+  const fire = (name) => listeners[name].forEach((fn) => fn());
+  const idleState = (state) => listeners.idle.forEach((fn) => fn(state));
+  return { chrome, local, session, sent, contexts, deliver, navigate, close, badge, fire, idleCalls, idleState };
 }
 
-function loadSw() {
-  const stub = stubChrome();
+function loadSw(session) {
+  const stub = stubChrome(session);
   new Function('chrome', SOURCE)(stub.chrome);
   return stub;
 }
@@ -110,4 +135,136 @@ test("answers the core's get-events, clear-events, get-paused and set-paused; ig
   assert.equal(await s.deliver({ to: 'panel', type: 'state' }), undefined);
   // A page cannot fake a line without a tab.
   assert.equal(await s.deliver({ type: 'capture-event', kind: 'click', text: 'z' }, {}), undefined);
+});
+
+// The digest is async (crypto.subtle), so wait on real time, not just ticks.
+const settleLong = async () => {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 5));
+    await settle();
+  }
+};
+const navLines = (s) => (s.local.events || []).filter((e) => e.kind === 'nav').map((e) => `${e.tabId} ${e.text}`);
+
+test('a change of hash alone to the same short address is not logged again', async () => {
+  const s = loadSw();
+  const deck = 'https://docs.google.com/presentation/d/abc123/edit';
+  s.navigate(3, deck);
+  for (let i = 0; i < 20; i++) s.navigate(3, `${deck}#slide=id.p${i}`);
+  await settleLong();
+  assert.deepEqual(navLines(s), ['3 went to docs.google.com/presentation/d/abc123/edit']);
+  // Another tab on the same address has its own memory.
+  s.navigate(4, `${deck}#slide=id.p9`);
+  await settleLong();
+  assert.equal(navLines(s).length, 2);
+});
+
+test("Gmail's hash routes and a changed query still log; nothing secret is stored", async () => {
+  const s = loadSw();
+  s.navigate(5, 'https://mail.google.com/mail/u/0/#inbox');
+  s.navigate(5, 'https://mail.google.com/mail/u/0/#inbox/FMfcgzQ');
+  s.navigate(5, 'https://mail.google.com/mail/u/0/#inbox/FMfcgzQ'); // same again: skipped
+  s.navigate(5, 'https://mail.google.com/mail/u/0/#sent');
+  s.navigate(6, 'https://www.google.com/search?q=sofa+beds');
+  s.navigate(6, 'https://www.google.com/search?q=standing+desks'); // same short address, new page
+  s.navigate(6, 'https://www.google.com/search?q=standing+desks#access_token=xyz'); // hash with values, same page
+  await settleLong();
+  assert.deepEqual(navLines(s), [
+    '5 went to mail.google.com/mail/u/0/#inbox',
+    '5 went to mail.google.com/mail/u/0/#inbox/FMfcgzQ',
+    '5 went to mail.google.com/mail/u/0/#sent',
+    '6 went to www.google.com/search',
+    '6 went to www.google.com/search',
+  ]);
+  const stored = JSON.stringify([s.local, s.session]);
+  for (const secret of ['sofa', 'standing', 'access_token', 'xyz', '?q']) {
+    assert.ok(!stored.includes(secret), `${secret} must not be stored`);
+  }
+});
+
+test('the hash rule survives the worker being stopped, and forgets a closed tab', async () => {
+  const session = {};
+  const deck = 'https://docs.google.com/document/d/zz9/edit';
+  const first = loadSw(session);
+  first.navigate(8, `${deck}#heading=h.1`);
+  await settleLong();
+  assert.equal(navLines(first).length, 1);
+  // A fresh worker over the same session storage (Chrome restarts it when idle).
+  const second = loadSw(session);
+  second.navigate(8, `${deck}#heading=h.2`);
+  await settleLong();
+  assert.equal(navLines(second).length, 0, 'still the same document');
+  second.close(8);
+  await settleLong();
+  assert.ok(!('nav:8' in session));
+  second.navigate(8, `${deck}#heading=h.3`);
+  await settleLong();
+  assert.equal(navLines(second).length, 1);
+});
+
+test('while paused, address changes are neither logged nor remembered', async () => {
+  const s = loadSw();
+  s.local.paused = true;
+  s.navigate(9, 'https://a.example/page');
+  await settleLong();
+  assert.equal(navLines(s).length, 0);
+  assert.ok(!('nav:9' in s.session));
+  s.local.paused = false;
+  s.navigate(9, 'https://a.example/page#top');
+  await settleLong();
+  assert.deepEqual(navLines(s), ['9 went to a.example/page#top']);
+});
+
+test("the core's badge message sets the toolbar badge; browser start and install clear it, a worker restart does not", async () => {
+  const s = loadSw();
+  await settle();
+  assert.deepEqual(s.badge.text, [], 'a restart of the worker alone leaves the badge as it was');
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'badge', text: '1' }), { ok: true });
+  assert.deepEqual(s.badge.text, ['1']);
+  assert.equal(s.badge.colors.length, 1, 'a background colour is set with it');
+  await s.deliver({ to: 'sw', type: 'badge', text: '' });
+  await s.deliver({ to: 'sw', type: 'badge', text: '<b>99</b>' }); // anything else shows nothing
+  assert.deepEqual(s.badge.text, ['1', '', '']);
+  s.fire('startup');
+  s.fire('installed');
+  await settle();
+  assert.deepEqual(s.badge.text.slice(-2), ['', '']);
+});
+
+test("the core's '?' badge (a research offer waits) is shown as is; '??' is not", async () => {
+  const s = loadSw();
+  await settle();
+  await s.deliver({ to: 'sw', type: 'badge', text: '?' });
+  await s.deliver({ to: 'sw', type: 'badge', text: '??' });
+  await s.deliver({ to: 'sw', type: 'badge', text: '' });
+  assert.deepEqual(s.badge.text, ['?', '', '']);
+  assert.equal(s.badge.colors.length, 1, 'a background colour is set with it');
+});
+
+test('idle state: a 60 s detection interval; a line on each change of state, with no content; nothing while paused', async () => {
+  const s = loadSw();
+  await settle();
+  assert.deepEqual(s.idleCalls, [60]);
+  const idleLines = () => (s.local.events || []).filter((e) => e.kind === 'idle');
+  s.idleState('active'); // no idle line yet: nothing to say
+  await settle();
+  assert.equal(idleLines().length, 0);
+  s.idleState('idle');
+  s.idleState('idle'); // no change
+  s.idleState('locked');
+  s.idleState('active');
+  await settle();
+  assert.deepEqual(idleLines().map((e) => e.text), ['went idle', 'screen locked', 'active again']);
+  for (const e of idleLines()) {
+    assert.deepEqual(Object.keys(e).sort(), ['id', 'kind', 't', 'tabId', 'text', 'title', 'url']);
+    assert.equal(e.tabId, null);
+    assert.equal(e.title, '');
+    assert.equal(e.url, '');
+  }
+  assert.equal(s.sent.filter((m) => m.to === 'core' && m.event?.kind === 'idle').length, 3, 'forwarded to the core');
+  s.local.paused = true;
+  s.idleState('idle');
+  s.idleState('weird');
+  await settle();
+  assert.equal(idleLines().length, 3);
 });
