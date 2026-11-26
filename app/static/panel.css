@@ -1,61 +1,27 @@
-/* Side panel. Colour tokens follow capture-test (panel.css, note.css), with
-   --device (stays on this computer) and --cloud (would leave it) named for what they mean. */
+/* Side panel. One dark look ("Night desk", chosen 2026-11-25): a near-black ground,
+   quiet greys, colour only in small marks. --device (stays on this computer) and
+   --cloud (would leave it) are named for what they mean; --warn doubles as the
+   owl's amber. There is no light theme for now. */
 
 :root {
-  --bg: #fbfbfa;
-  --panel: #ffffff;
-  --text: #1c1d1f;
-  --muted: #5f636a;
-  --faint: #6e727a;
-  --line: #e4e5e7;
-  --line-strong: #d3d5d9;
-  --tint: #f3f4f5;
-  --accent: #2f6fde;
-  --device: #1a7a50;
-  --cloud: #7a52c7;
-  --warn: #a05a00;
-  --bad: #b4372b;
-  --user: #eef2fb;
-  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  --radius: 8px;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #17181a;
-    --panel: #1f2023;
-    --text: #ececee;
-    --muted: #9a9ea6;
-    --faint: #8a8e96;
-    --line: #2e3034;
-    --line-strong: #3a3d42;
-    --tint: #26282b;
-    --accent: #7aa7ff;
-    --device: #5fcf9b;
-    --cloud: #b79bf0;
-    --warn: #e3a652;
-    --bad: #f08a7e;
-    --user: #232a38;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #17181a;
-  --panel: #1f2023;
-  --text: #ececee;
-  --muted: #9a9ea6;
-  --faint: #8a8e96;
-  --line: #2e3034;
-  --line-strong: #3a3d42;
-  --tint: #26282b;
+  --bg: #141414;
+  --panel: #1a1a1a;
+  --text: #ededed;
+  --soft: #cfcfcf; /* task names: lighter than body text, so rows stay quiet */
+  --muted: #8f8f8f;
+  --faint: #8a8a8a;
+  --line: #2a2a2a;
+  --line-strong: #363636;
+  --tint: #222222;
+  --field: #1c1c1c;
   --accent: #7aa7ff;
-  --device: #5fcf9b;
-  --cloud: #b79bf0;
-  --warn: #e3a652;
+  --device: #6fd3a0;
+  --cloud: #b89cf5;
+  --warn: #f2b84b;
   --bad: #f08a7e;
   --user: #232a38;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius: 8px;
   color-scheme: dark;
 }
 
@@ -77,7 +43,7 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 13px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -232,60 +198,6 @@ button.link:hover {
   color: var(--text);
 }
 
-/* ---------- header ---------- */
-
-.top {
-  flex: none;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px 0 6px;
-}
-
-.tabs {
-  display: flex;
-  align-self: stretch;
-  gap: 2px;
-  margin-right: auto;
-}
-
-.tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px 9px;
-  border: 0;
-  border-radius: 6px 6px 0 0;
-  background: none;
-  color: var(--muted);
-  font-weight: 550;
-}
-
-.tab:hover {
-  color: var(--text);
-}
-
-.tab[aria-selected='true'] {
-  color: var(--text);
-}
-
-.tab[aria-selected='true']::after {
-  content: '';
-  position: absolute;
-  right: 8px;
-  bottom: 0;
-  left: 8px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--text);
-}
-
 .count {
   min-width: 18px;
   padding: 0 5px;
@@ -335,116 +247,9 @@ button.link:hover {
   color: var(--warn);
 }
 
-.bar .icon-btn {
-  margin-bottom: 3px;
-}
-
-/* The status strip: what the on-device model is doing, always visible. */
-.strip {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-  min-height: 30px;
-  padding: 5px 12px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--tint);
-  color: var(--muted);
-  font-size: 12px;
-  text-align: left;
-  cursor: default;
-}
-
-button.strip {
-  cursor: pointer;
-}
-
-button.strip:hover:not(:disabled) {
-  border-color: var(--line);
-  color: var(--text);
-}
-
-.where {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  color: var(--device);
-  font-weight: 600;
-}
-
-.where .i {
-  width: 14px;
-  height: 14px;
-}
-
-.strip[data-model='downloadable'] .where,
-.strip[data-model='downloading'] .where,
-.strip[data-model='checking'] .where {
-  color: var(--warn);
-}
-
-.strip[data-model='unavailable'] .where {
-  color: var(--bad);
-}
-
-.strip[data-working] .where .i {
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-.live {
-  display: flex;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.live > span,
-.live-a,
-.live-b {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.live-a {
-  flex: 0 1 auto;
-}
-
-.live-b {
-  flex: 1 1 0;
-  min-width: 4.5em;
-}
-
-.live b {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.live-time {
-  flex: none;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.strip.fresh .live {
-  animation: fresh 1.6s ease-out;
-}
-
 @keyframes pulse {
   50% {
     opacity: 0.35;
-  }
-}
-
-@keyframes fresh {
-  from {
-    color: var(--text);
   }
 }
 
@@ -480,10 +285,6 @@ button.strip:hover:not(:disabled) {
   to {
     transform: rotate(360deg);
   }
-}
-
-.strip[data-model='none'] .where {
-  color: var(--muted);
 }
 
 .banner button {
@@ -1288,102 +1089,15 @@ main {
   padding: 22px 4px 8px;
 }
 
-.chat-empty h2 {
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
 .chat-empty > p {
   margin-top: 4px;
   color: var(--muted);
 }
 
-.examples {
-  display: grid;
-  gap: 6px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.examples button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  text-align: left;
-}
-
-.examples button span {
-  flex: 1;
-  min-width: 0;
-}
-
-.examples button .i {
-  color: var(--faint);
-}
-
-.examples button:hover:not(:disabled) .i {
-  color: var(--text);
-}
-
-.how {
-  display: grid;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-}
-
-.how div {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  column-gap: 8px;
-}
-
-.how dt {
-  grid-column: 2;
-  font-weight: 600;
-}
-
-.how dt .i {
-  display: none;
-}
-
-.how .ico {
-  grid-row: span 2;
-  padding-top: 1px;
-  color: var(--device);
-}
-
-.how .ico.cloud {
-  color: var(--cloud);
-}
-
-.how dd {
-  grid-column: 2;
-  margin: 0;
-  color: var(--muted);
-}
-
-.first-run {
-  margin-top: 14px;
-  padding: 9px 11px;
-  border-left: 3px solid var(--device);
-  border-radius: 4px;
-  background: var(--tint);
-  color: var(--text);
-  font-size: 12px;
-}
-
 /* Composer */
 .composer {
   flex: none;
-  padding: 8px 12px 10px;
-  border-top: 1px solid var(--line);
+  padding: 8px 16px 0;
   background: var(--bg);
 }
 
@@ -1413,15 +1127,16 @@ main {
 .box {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 4px 4px 4px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--panel);
+  gap: 8px;
+  min-height: 50px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid #2e2e2e;
+  border-radius: 12px;
+  background: var(--field);
 }
 
 .box:focus-within {
-  border-color: var(--text);
+  border-color: #4a4a4a;
 }
 
 .composer[data-mode='reply'] .box {
@@ -1433,14 +1148,14 @@ main {
   flex: 1;
   min-width: 0;
   max-height: 140px;
-  padding: 5px 0;
+  padding: 6px 0;
   border: 0;
   outline: 0;
   resize: none;
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -1452,11 +1167,11 @@ main {
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--text);
   color: var(--bg);
 }
@@ -1466,7 +1181,7 @@ main {
 }
 
 .send:disabled {
-  background: var(--tint);
+  background: #2a2a2a;
   color: var(--faint);
   opacity: 1;
 }
@@ -3019,18 +2734,7 @@ main {
 
 /* ---------- narrow ---------- */
 
-@media (max-width: 360px) {
-  .live-pre {
-    display: none;
-  }
-}
-
 @media (max-width: 350px) {
-  .tab {
-    padding-right: 6px;
-    padding-left: 6px;
-  }
-
   /* Visually hidden, still read out. */
   .step-meta .marker-label {
     position: absolute;
@@ -3061,4 +2765,423 @@ main {
     width: 100%;
     opacity: 0.5;
   }
+}
+
+/* ======================================================================
+   Task-first home (2026-11-25): your tasks in one card with a pixel owl
+   perched on it, the ask box under it, and a footer for status.
+   ====================================================================== */
+
+/* ---------- dock: ask box + footer ---------- */
+
+.dock {
+  flex: none;
+  background: var(--bg);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px 10px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.foot .capture {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #b5b5b5;
+  font-size: 12px;
+}
+
+.foot .capture:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.foot .capture .dot {
+  width: 6px;
+  height: 6px;
+  background: var(--device);
+}
+
+.foot .capture[data-paused='true'] {
+  color: var(--muted);
+}
+
+.foot .capture[data-paused='true'] .dot {
+  border: 1.5px solid var(--muted);
+  background: transparent;
+}
+
+.where-note {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.where-note .i {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.6;
+}
+
+.foot .icon-btn {
+  margin-right: -6px;
+}
+
+/* ---------- home ---------- */
+
+.home-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+.home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 16px 24px 24px;
+}
+
+.home-model .model-card {
+  margin: 4px 0 8px;
+}
+
+.home-wait {
+  margin: auto 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* The card sits a little above the middle, with room for the owl over it. */
+.home-main {
+  margin: auto 0;
+  padding: 40px 0 6vh;
+}
+
+.home-greet {
+  margin: 0 0 18px 2px;
+  padding-right: 80px; /* the owl perches over the card's right side */
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.task-card {
+  position: relative;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.task-rows.done-rows {
+  padding-top: 2px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 14px;
+  text-align: left;
+}
+
+.task-row:hover:not(:disabled) {
+  background: #1f1f1f;
+  color: var(--text);
+}
+
+.task-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.task-row.is-done {
+  color: var(--muted);
+}
+
+.task-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-empty {
+  padding: 12px 18px;
+  color: var(--muted);
+}
+
+/* One small mark at the end of a row. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+}
+
+.mark .i {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.6;
+}
+
+.mark-now::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--device);
+}
+
+.mark-research {
+  color: var(--cloud);
+}
+
+.mark-reminder {
+  color: var(--warn);
+}
+
+.mark-done {
+  color: var(--muted);
+}
+
+.mark-looking {
+  gap: 3px;
+}
+
+.mark-looking i {
+  width: 3px;
+  height: 3px;
+  background: var(--cloud);
+  animation: mark-pulse 1.2s infinite;
+}
+
+.mark-looking i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.mark-looking i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes mark-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.card-rule {
+  height: 1px;
+  margin: 6px 0;
+  background: #262626;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.card-fill {
+  flex: 1;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-link:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.card-link .chev {
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+
+.card-link[aria-expanded='true'] .chev {
+  transform: rotate(-90deg);
+}
+
+.conv-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 12px 0 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.conv-link:hover:not(:disabled) {
+  color: var(--text);
+}
+
+/* ---------- the owl ---------- */
+
+/* Perched on the card's top edge, near the right. The svg is 18 × 13 pixels
+   (the owl is the left 12 × 11; the rest is room for its dots and z). */
+.owl-perch {
+  position: absolute;
+  right: -4px;
+  bottom: calc(100% - 1px);
+  line-height: 0;
+  pointer-events: none;
+}
+
+.owl {
+  width: 72px;
+  height: 52px;
+}
+
+.owl .owl-lids {
+  opacity: 0;
+  animation: owl-blink 4.5s infinite;
+}
+
+.owl .owl-pupil-l {
+  animation: owl-look-l 7s infinite;
+}
+
+.owl .owl-pupil-r {
+  animation: owl-look-r 7s infinite;
+}
+
+.owl .owl-dot {
+  animation: mark-pulse 1.2s infinite;
+}
+
+.owl .owl-dot.d2 {
+  animation-delay: 0.2s;
+}
+
+.owl .owl-dot.d3 {
+  animation-delay: 0.4s;
+}
+
+.owl .owl-z {
+  opacity: 0;
+  animation: owl-z 2.8s infinite;
+}
+
+/* Steps, not glides: the owl moves a whole pixel at a time. */
+@keyframes owl-blink {
+  0%,
+  91.9% {
+    opacity: 0;
+  }
+  92%,
+  95.9% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes owl-look-l {
+  0%,
+  49.9% {
+    transform: translateX(0);
+  }
+  50%,
+  61.9% {
+    transform: translateX(-1px);
+  }
+  62%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes owl-look-r {
+  0%,
+  69.9% {
+    transform: translateX(0);
+  }
+  70%,
+  81.9% {
+    transform: translateX(1px);
+  }
+  82%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes owl-z {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(2px, -3px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl *,
+  .mark-looking i {
+    animation: none !important;
+  }
+
+  .owl .owl-z {
+    opacity: 1;
+  }
+}
+
+/* ---------- chat and list bars ---------- */
+
+.subbar-fill {
+  flex: 1;
+}
+
+.subbar .new-conv {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.chat-empty p {
+  color: var(--muted);
 }

@@ -1388,7 +1388,8 @@
     refreshOffer();
   }
 
-  // Opens the panel where a scenario is about (Memory, a task, Settings), as a person would.
+  // Opens the panel where a scenario is about (All tasks, a task, Settings), as a person would:
+  // a task's row on Home if it is there, otherwise through "All tasks".
   function drive() {
     if (!sc.show) return;
     const [view, id] = sc.show.split(':');
@@ -1396,16 +1397,16 @@
     const step = (n) => {
       if (view === 'settings') {
         const b = document.querySelector('button.icon-btn[aria-label="Settings"]');
-        if (b && document.querySelector('.strip')) return void setTimeout(() => b.click(), 150);
+        if (b && document.querySelector('.foot')) return void setTimeout(() => b.click(), 150);
       } else {
-        const tab = document.getElementById('tab-memory');
-        if (tab && !clicked) {
-          tab.click();
-          clicked = true;
-        }
-        if (clicked && !id) return;
         const row = id && document.querySelector(`[data-ep="${id}"]`);
         if (row) return void row.click();
+        const all = document.querySelector('[data-fk="all"]');
+        if (all && !clicked) {
+          all.click();
+          clicked = true;
+          if (!id) return;
+        }
       }
       if (n < 60) setTimeout(() => step(n + 1), 100);
     };

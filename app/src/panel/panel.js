@@ -69,6 +69,7 @@ const ICONS = {
   external: ['M13.5 5.5h5v5', 'M18.5 5.5l-7 7', 'M16.5 13.5v5h-11v-11h5'],
   close: ['M7 7l10 10M17 7L7 17'],
   calendar: ['M5 6.5h14v12.5H5z', 'M5 10.5h14', 'M9 4.5v4M15 4.5v4'],
+  bell: ['M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z', 'M10.25 20.5h3.5'],
 };
 
 function icon(name, cls = '') {
@@ -194,8 +195,10 @@ const HOW = {
 /* ====================================================================== */
 
 const S = {
-  view: 'chat', // 'chat' | 'memory' | 'settings'
-  prevView: 'chat',
+  view: 'home', // 'home' | 'chat' | 'memory' | 'settings'
+  prevView: 'home',
+  showDone: false, // the home card's "done this week" rows are open
+  detailFrom: 'home', // where a task page was opened from, so Back returns there
   state: null, // State from the core
   conn: 'connecting', // 'connecting' | 'ok' | 'waiting' | 'lost' | 'none'
   liveNote: null,
@@ -369,33 +372,62 @@ function announce(text) {
   setTimeout(() => (announcer.textContent = text), 50);
 }
 
-// Header
-const tabChat = h('button', { class: 'tab', role: 'tab', id: 'tab-chat', 'aria-controls': 'view-chat', onclick: () => show('chat') }, 'Chat');
-const memCount = h('span', { class: 'count', hidden: true });
-const tabMemory = h(
-  'button',
-  { class: 'tab', role: 'tab', id: 'tab-memory', 'aria-controls': 'view-memory', onclick: () => show('memory') },
-  'Memory',
-  memCount,
-);
-const tablist = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Views', onkeydown: onTabKey }, tabChat, tabMemory);
-
+// Footer, under the ask box: the capture switch, where things run, settings.
 const captureBtn = h('button', { class: 'capture', type: 'button', onclick: togglePause });
 const settingsBtn = h(
   'button',
   { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', title: 'Settings', 'aria-pressed': 'false', onclick: () => show(S.view === 'settings' ? S.prevView : 'settings') },
   icon('sliders'),
 );
-const strip = h('div', { class: 'strip' });
-const header = h('header', { class: 'top' }, h('div', { class: 'bar' }, tablist, captureBtn, settingsBtn), strip);
+const foot = h(
+  'footer',
+  { class: 'foot' },
+  captureBtn,
+  h('span', { class: 'where-note', title: 'Notes, tasks and answers stay on this computer' }, icon('chip', 'sm'), 'On this device'),
+  settingsBtn,
+);
 
 const banner = h('div', { class: 'banner', role: 'status', hidden: true });
+
+// Home view: your tasks, in one card with the owl perched on it. The parts are
+// built once and patched, so the owl's animation is never restarted by a redraw.
+const homeModel = h('div', { class: 'home-model' });
+const homeWait = h('p', { class: 'home-wait', hidden: true });
+const homeGreet = h('p', { class: 'home-greet' });
+const owlPerch = h('div', { class: 'owl-perch' });
+const homeRows = h('div', { class: 'task-rows' });
+const homeDone = h('div', { class: 'task-rows done-rows', hidden: true });
+const homeRule = h('div', { class: 'card-rule' });
+const homeFoot = h('div', { class: 'card-foot' });
+const homeCard = h('div', { class: 'task-card' }, owlPerch, homeRows, homeDone, homeRule, homeFoot);
+// The way back into a conversation once there is one (the chat is otherwise
+// reached only by asking).
+const homeConv = h('button', { type: 'button', class: 'conv-link', hidden: true, onclick: () => show('chat') });
+const homeMain = h('div', { class: 'home-main' }, homeGreet, homeCard, homeConv);
+const viewHome = h(
+  'section',
+  { class: 'view', id: 'view-home', 'aria-label': 'Your tasks' },
+  h('div', { class: 'scroll home-scroll' }, h('div', { class: 'home' }, homeModel, homeWait, homeMain)),
+);
 
 // Chat view
 const chatEmpty = h('div', { class: 'chat-empty' });
 const turnsEl = h('div', { class: 'turns' });
 const modelSlot = h('div', {});
 const chatScroll = h('div', { class: 'scroll chat-scroll' }, modelSlot, chatEmpty, turnsEl);
+const newConvBtn = h(
+  'button',
+  { type: 'button', class: 'quiet new-conv', title: 'Clear this conversation and start a new one', hidden: true, onclick: () => newConversation() },
+  icon('plus', 'sm'),
+  'New',
+);
+const chatBar = h(
+  'div',
+  { class: 'subbar' },
+  h('button', { type: 'button', class: 'quiet back', onclick: () => show('home') }, icon('back'), 'Tasks'),
+  h('span', { class: 'subbar-fill' }),
+  newConvBtn,
+);
 
 const textarea = h('textarea', { rows: '1', 'aria-label': 'Ask about your episodes', placeholder: 'Ask about what you’ve been doing…' });
 const sendBtn = h('button', { class: 'send', type: 'submit', 'aria-label': 'Send' });
@@ -408,14 +440,14 @@ const composer = h(
   h('div', { class: 'box' }, textarea, sendBtn),
   composerNote,
 );
-const viewChat = h('section', { class: 'view', id: 'view-chat', role: 'tabpanel', 'aria-labelledby': 'tab-chat' }, chatScroll, composer);
+const viewChat = h('section', { class: 'view', id: 'view-chat', 'aria-label': 'Conversation', hidden: true }, chatBar, chatScroll);
 
 // Memory view
 const filterInput = h('input', {
   class: 'filter',
   type: 'search',
-  placeholder: 'Filter episodes',
-  'aria-label': 'Filter episodes',
+  placeholder: 'Filter tasks',
+  'aria-label': 'Filter tasks',
   oninput: (e) => {
     S.filter = e.target.value;
     renderEpisodeList();
@@ -424,128 +456,51 @@ const filterInput = h('input', {
 const memSummary = h('span', { class: 'summary' });
 const memHead = h('div', { class: 'mem-head' }, filterInput, memSummary);
 const epListEl = h('div', { class: 'scroll' });
-const memList = h('div', { class: 'view' }, memHead, epListEl);
+const memBar = h(
+  'div',
+  { class: 'subbar' },
+  h('button', { type: 'button', class: 'quiet back', onclick: () => show('home') }, icon('back'), 'Tasks'),
+  h('h2', {}, 'All tasks'),
+);
+const memList = h('div', { class: 'view' }, memBar, memHead, epListEl);
 const memDetail = h('div', { class: 'view', hidden: true });
-const viewMemory = h('section', { class: 'view', id: 'view-memory', role: 'tabpanel', 'aria-labelledby': 'tab-memory', hidden: true }, memList, memDetail);
+const viewMemory = h('section', { class: 'view', id: 'view-memory', 'aria-label': 'All tasks', hidden: true }, memList, memDetail);
 
 // Settings view
 const viewSettings = h('section', { class: 'view', id: 'view-settings', hidden: true, 'aria-label': 'Settings' });
 
-// The reminder card sits between the header and the views, outside any scroll
-// area, so it shows in Chat and Memory without scrolling and never covers the composer.
+// The reminder card sits above the views, outside any scroll area, so it shows
+// on every screen but Settings without scrolling and never covers the ask box.
 const nudgeSlot = h('div', { class: 'nudge-slot', hidden: true });
 
-const main = h('main', {}, viewChat, viewMemory, viewSettings);
-put(root, header, banner, nudgeSlot, main, announcer);
+// The ask box and the footer stay at the bottom; the ask box shows on Home and in the chat.
+const dock = h('div', { class: 'dock' }, composer, foot);
+
+const main = h('main', {}, viewHome, viewChat, viewMemory, viewSettings);
+put(root, banner, nudgeSlot, main, dock, announcer);
 
 /* ====================================================================== */
 /* Header                                                                 */
 /* ====================================================================== */
 
+// The footer (it replaced the old header; the name stayed because many places call it).
 function renderHeader() {
   const st = S.state;
   const paused = !!st?.capture?.paused;
-
-  // Tabs
-  for (const [tab, v] of [
-    [tabChat, 'chat'],
-    [tabMemory, 'memory'],
-  ]) {
-    const sel = S.view === v;
-    tab.setAttribute('aria-selected', String(sel));
-    tab.tabIndex = sel || (S.view === 'settings' && v === 'chat') ? 0 : -1;
-  }
-  const n = st?.memory?.episodeCount ?? S.episodes?.length ?? 0;
-  memCount.hidden = !n;
-  memCount.textContent = String(n);
   settingsBtn.setAttribute('aria-pressed', String(S.view === 'settings'));
 
-  // Capture toggle
+  // Capture switch
   captureBtn.dataset.paused = String(paused);
   captureBtn.disabled = !st || S.pausing;
-  captureBtn.setAttribute('aria-label', paused ? 'Capture paused. Resume' : 'Capture on. Pause');
+  captureBtn.setAttribute('aria-label', paused ? 'Capture paused. Resume' : 'Watching. Pause capture');
   captureBtn.title = paused ? 'Resume noticing what you do in Chrome' : 'Pause noticing what you do in Chrome';
-  put(captureBtn, h('span', { class: 'dot' }), paused ? 'Paused' : 'Watching', icon(paused ? 'play' : 'pause', 'sm'));
-
-  renderStrip();
+  put(captureBtn, h('span', { class: 'dot' }), paused ? 'Paused' : 'Watching');
 }
 
+// The old status strip is gone; what it showed now lives on Home (the owl, the
+// "now" dot, the model card), so a refresh of it is a refresh of Home.
 function renderStrip() {
-  const st = S.state;
-  const m = model();
-  const work = st?.work;
-  const note = S.liveNote;
-  const paused = !!st?.capture?.paused;
-
-  let whereLabel = 'On device';
-  let live = [];
-  let time = '';
-  let clickable = false;
-  let working = false;
-
-  if (!st) {
-    whereLabel = 'On device';
-    live = ['Getting ready…'];
-  } else if (m !== 'ready') {
-    whereLabel =
-      m === 'downloading'
-        ? `Downloading model${S.download.progress != null ? ` ${Math.round(S.download.progress * 100)}%` : ''}`
-        : m === 'downloadable'
-          ? 'Model needed'
-          : m === 'unavailable'
-            ? 'Model unavailable'
-            : 'Checking model';
-    live = [paused ? 'Capture paused.' : m === 'unavailable' ? 'Notes can’t be written on this computer yet.' : 'Notes start once the model is ready.'];
-  } else if (work?.busy && work.doing === 'agent') {
-    working = true;
-    live = ['Answering you…'];
-    if (work.waiting > 0) live.push(h('span', { class: 'live-q' }, ` ${plural(work.waiting, 'note')} waiting`));
-  } else if (work?.busy && work.doing === 'note') {
-    working = true;
-    live = ['Filing a note…'];
-  } else if (paused) {
-    live = ['Paused. Nothing new is being noticed.'];
-  } else if (note) {
-    live = [
-      h('span', { class: 'live-a' }, h('span', { class: 'live-pre' }, 'Noticed: '), h('b', { text: str(note.subject) || str(note.note) })),
-      note.episodeTitle && h('span', { class: 'live-b' }, `· ${str(note.episodeTitle)}`),
-    ];
-    time = agoShort(note.t);
-    clickable = typeof note.episodeId === 'number';
-  } else {
-    live = ['Nothing noticed yet.'];
-  }
-
-  const el = h(
-    clickable ? 'button' : 'div',
-    {
-      class: `strip${S.freshNote ? ' fresh' : ''}`,
-      type: clickable ? 'button' : null,
-      'data-model': st ? m : 'none',
-      'data-working': working || null,
-      title: clickable ? `Open “${str(note.episodeTitle)}”` : null,
-      onclick: clickable ? () => openEpisodeFrom(note.episodeId) : null,
-    },
-    h('span', { class: 'where' }, icon('chip'), h('span', { class: 'where-label' }, whereLabel)),
-    h('span', { class: 'live' }, live.map((x) => (typeof x === 'string' ? h('span', {}, x) : x))),
-    time && h('span', { class: 'live-time' }, time),
-  );
-  // Keep focus if the strip was focused while it re-renders.
-  const old = stripRef.current;
-  const hadFocus = document.activeElement === old;
-  old.replaceWith(el);
-  stripRef.current = el;
-  if (hadFocus && clickable) el.focus();
-  S.freshNote = false;
-}
-const stripRef = { current: strip };
-
-function onTabKey(e) {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  e.preventDefault();
-  const next = S.view === 'memory' ? 'chat' : 'memory';
-  show(next);
-  (next === 'chat' ? tabChat : tabMemory).focus();
+  renderHome();
 }
 
 /* ====================================================================== */
@@ -580,11 +535,18 @@ function show(view) {
   if (view !== 'settings' && S.view !== 'settings') S.prevView = view;
   if (view === 'settings' && S.view !== 'settings') S.prevView = S.view;
   S.view = view;
+  viewHome.hidden = view !== 'home';
   viewChat.hidden = view !== 'chat';
   viewMemory.hidden = view !== 'memory';
   viewSettings.hidden = view !== 'settings';
   if (view !== 'settings') S.clearArmed = false;
   renderHeader();
+  syncComposer();
+  updateComposer(); // its placeholder differs between Home and the chat
+  if (view === 'home') {
+    loadEpisodes();
+    renderHome();
+  }
   if (view === 'memory') {
     loadEpisodes();
     renderMemory();
@@ -625,6 +587,7 @@ function applyState(st) {
   if (prev && !chatEmpty.hidden && (memoryChanged || pauseChanged || prev.research?.auto !== st.research?.auto)) renderEmptyChat();
   if (prev) onResearchChange(prev, st);
   renderNudge();
+  renderHome();
 }
 
 function onNote(note) {
@@ -640,12 +603,6 @@ function onNote(note) {
 /* Chat                                                                   */
 /* ====================================================================== */
 
-const EXAMPLES = [
-  'Where did I leave off yesterday?',
-  'What was I comparing earlier today?',
-  'Draft a follow-up email about my last application',
-];
-
 function renderChat() {
   const ready = modelReady();
   put(modelSlot, ready || !S.state ? '' : modelCard());
@@ -653,51 +610,21 @@ function renderChat() {
   turnsEl.hidden = !ready && !!S.state;
   chatEmpty.hidden = (!ready && !!S.state) || S.turns.length > 0;
   if (!chatEmpty.hidden) renderEmptyChat();
-  composer.hidden = !ready && !!S.state;
+  newConvBtn.hidden = S.turns.length === 0;
+  syncComposer();
   updateComposer();
+  renderHome();
 }
 
+// The ask box shows on Home and in the chat, once the model is ready.
+function syncComposer() {
+  composer.hidden = (!modelReady() && !!S.state) || (S.view !== 'home' && S.view !== 'chat');
+}
+
+// The chat with nothing in it, after "New": one quiet line. The examples and the
+// explainer that used to live here are gone; Home is the starting point now.
 function renderEmptyChat() {
-  const empty = S.state?.memory?.episodeCount === 0;
-  put(chatEmpty, 
-    h('h2', {}, 'Ask about what you’ve been doing'),
-    h('p', {}, 'Answers come from the notes this extension keeps on your computer.'),
-    empty &&
-      h(
-        'p',
-        { class: 'first-run' },
-        S.state?.capture?.paused
-          ? 'Memory is empty and capture is paused. Resume it to start keeping notes.'
-          : 'Memory is empty so far. As you use Chrome, short notes appear in Memory, grouped into episodes. Come back after a few minutes of work.',
-      ),
-    h(
-      'ul',
-      { class: 'examples', 'aria-label': 'Example requests' },
-      EXAMPLES.map((text) =>
-        h('li', {}, h('button', { type: 'button', disabled: !S.state, onclick: () => startTurn(text) }, h('span', {}, text), icon('arrow', 'sm'))),
-      ),
-    ),
-    h(
-      'dl',
-      { class: 'how' },
-      howRow('chip', 'Notes', 'Written on this device as you browse.'),
-      howRow('chip', 'Answers', 'Worked out on this device from those notes.'),
-      researchOptions(S.state)
-        ? howRow(
-            'cloud',
-            'Research',
-            researchOptions(S.state).auto
-              ? 'With “Send without asking” on, a suggested question goes to Google’s Gemini by itself. Only the question leaves; your notes and activity stay on this device.'
-              : 'Only a question you approve goes to Google’s Gemini, to look something up. Your notes and activity stay on this device.',
-            'cloud',
-          )
-        : howRow('cloud', 'Writing help', 'Would need a cloud model. You see exactly what would be sent; in this version nothing is.', 'cloud'),
-    ),
-  );
-}
-
-function howRow(ic, term, desc, cls = '') {
-  return h('div', {}, h('span', { class: `ico ${cls}` }, icon(ic)), h('dt', {}, term), h('dd', {}, desc));
+  put(chatEmpty, h('p', {}, 'Ask about any of your tasks. Answers are worked out on this device from your notes.'));
 }
 
 /* ----- turns ----- */
@@ -744,7 +671,10 @@ function startTurn(text, { episodeId = null } = {}) {
   };
   S.turns.push(turn);
   S.byReq.set(turn.id, turn);
+  // Asking from Home (or from a reminder) opens the conversation.
+  if (S.view !== 'chat') show('chat');
   chatEmpty.hidden = true;
+  newConvBtn.hidden = false;
   renderTurn(turn);
   scrollToEnd(true);
   updateComposer();
@@ -953,7 +883,7 @@ function marker(source, label, title) {
 }
 
 function epLink(title, id, cls = '') {
-  const t = str(title) || 'an episode';
+  const t = str(title) || 'a task';
   if (typeof id !== 'number') return h('span', { class: cls }, t);
   // An anchor, not a button, so a long title wraps inline with the words around it.
   // The href is built from the numeric id only.
@@ -962,7 +892,7 @@ function epLink(title, id, cls = '') {
     {
       href: `#episode-${Number(id)}`,
       class: `link ${cls}`,
-      title: 'Open in Memory',
+      title: 'Open this task',
       onclick: (e) => {
         e.preventDefault();
         openEpisodeFrom(id);
@@ -1161,8 +1091,8 @@ function updateComposer() {
   } else {
     replyTo.hidden = true;
     put(replyTo);
-    textarea.placeholder = mode === 'running' ? 'Working on it…' : S.turns.length ? 'Ask a follow-up…' : 'Ask about what you’ve been doing…';
-    textarea.setAttribute('aria-label', 'Ask about your episodes');
+    textarea.placeholder = mode === 'running' ? 'Working on it…' : S.view === 'chat' && S.turns.length ? 'Ask a follow-up…' : 'Ask about a task…';
+    textarea.setAttribute('aria-label', 'Ask about your tasks');
   }
 
   if (mode === 'running') {
@@ -1183,27 +1113,12 @@ function updateComposer() {
     sendBtn.onclick = null;
   }
 
-  put(composerNote, 
-    icon('chip'),
-    h(
-      'span',
-      {},
-      mode === 'running'
-        ? 'Working on this device · Esc to stop'
-        : mode === 'reply'
-          ? 'Your reply stays on this device'
-          : S.turns.length
-            ? 'Answered on this device'
-            : 'Answered on this device from your memory',
-    ),
-    S.turns.length > 0 &&
-      h(
-        'button',
-        { type: 'button', class: 'new-conv', title: 'Clear this conversation and start a new one', onclick: newConversation },
-        icon('plus', 'sm'),
-        'New conversation',
-      ),
-  );
+  // The footer already says everything runs on this device; this line only
+  // appears while an answer is being worked out, to say how to stop it.
+  composerNote.hidden = mode !== 'running';
+  put(composerNote, mode === 'running' && h('span', {}, 'Working on this device · Esc to stop'));
+  newConvBtn.hidden = S.turns.length === 0;
+  syncConvLink();
   // "Catch me up" waits while a request is running.
   patchNudge();
 }
@@ -1238,9 +1153,9 @@ textarea.addEventListener('keydown', (e) => {
   }
 });
 
-// Esc stops a running request from anywhere in the chat view.
+// Esc stops a running request from the chat or Home (both show the ask box and its Stop).
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || S.view !== 'chat' || composer.dataset.mode !== 'running' || e.defaultPrevented) return;
+  if (e.key !== 'Escape' || (S.view !== 'chat' && S.view !== 'home') || composer.dataset.mode !== 'running' || e.defaultPrevented) return;
   e.preventDefault();
   cancelTurn(activeTurn());
 });
@@ -1297,17 +1212,19 @@ setInterval(() => {
 /* Model not ready                                                        */
 /* ====================================================================== */
 
-function modelCard() {
+// `pointToTasks`: add a line saying the tasks are still kept (not needed on Home,
+// where they show right under the card).
+function modelCard({ pointToTasks = true } = {}) {
   const m = model();
   const detail = str(S.state?.model?.detail);
-  const hasMemory = (S.state?.memory?.episodeCount ?? 0) > 0;
+  const hasMemory = pointToTasks && (S.state?.memory?.episodeCount ?? 0) > 0;
   const memNote =
     hasMemory &&
     h(
       'p',
       { class: 'model-note' },
-      'Your episodes are still in ',
-      h('button', { type: 'button', class: 'link', onclick: () => show('memory') }, 'Memory'),
+      'Your tasks are still in ',
+      h('button', { type: 'button', class: 'link', onclick: showAllTasks }, 'All tasks'),
       '.',
     );
 
@@ -1400,7 +1317,7 @@ function recheck() {
 }
 
 function renderChecks() {
-  if (model() !== 'ready' && S.view === 'chat') renderChat();
+  if (model() !== 'ready') renderChat();
   if (S.view === 'settings') renderSettings();
 }
 
@@ -1583,11 +1500,11 @@ function dropNudgeCard() {
   if (hadFocus) focusAfterNudge();
 }
 
-// Where focus goes when the card it was in goes away: the composer in Chat,
-// otherwise the selected tab.
+// Where focus goes when the card it was in goes away: the ask box on Home and
+// in the chat, otherwise the screen's Back button.
 function focusAfterNudge() {
-  if (S.view === 'chat' && !composer.hidden) textarea.focus();
-  else (S.view === 'memory' ? tabMemory : tabChat).focus();
+  if ((S.view === 'chat' || S.view === 'home') && !composer.hidden) textarea.focus();
+  else main.querySelector('section:not([hidden]) .back')?.focus();
 }
 
 // Announce the arrival once (politely, without moving focus) and send 'seen'
@@ -2630,6 +2547,232 @@ async function setResearchOptions(fields, done) {
 }
 
 /* ====================================================================== */
+/* Home: your tasks                                                       */
+/* ====================================================================== */
+
+const HOME_ROWS = 6; // unfinished tasks shown on Home before "N more"
+const NOW_MS = 15 * 60_000; // a task is the one you're on if its latest note is this recent
+const WEEK_MS = 7 * 24 * 3600_000;
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+function greeting(d = new Date()) {
+  const hr = d.getHours();
+  return hr < 5 ? 'Late night' : hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
+}
+
+// The task you're on now: the one the latest note was filed into, if that was recent.
+function currentEpisodeId() {
+  const n = S.liveNote;
+  if (!n || typeof n.episodeId !== 'number' || S.state?.capture?.paused) return null;
+  return Date.now() - Number(n.t) < NOW_MS ? n.episodeId : null;
+}
+
+// One mark per row; the most useful one wins.
+function taskStatus(e, nowId) {
+  if (S.state?.nudge?.episodeId === e.id) return 'reminder';
+  if (e.research === 'done') return 'research';
+  if (e.research === 'sending') return 'looking';
+  if (e.id === nowId) return 'now';
+  return null;
+}
+
+const STATUS_LABEL = {
+  now: 'You’re on this now',
+  research: 'Research ready',
+  reminder: 'Reminder waiting',
+  looking: 'Looking it up',
+  done: 'Done',
+};
+
+function statusMark(kind) {
+  if (!kind) return null;
+  const label = STATUS_LABEL[kind];
+  const kids =
+    kind === 'research' ? icon('cloud') : kind === 'reminder' ? icon('bell') : kind === 'done' ? icon('check') : kind === 'looking' ? [h('i'), h('i'), h('i')] : null;
+  return h('span', { class: `mark mark-${kind}`, role: 'img', 'aria-label': label, title: label }, kids);
+}
+
+function taskRow(e, nowId, done = false) {
+  return h(
+    'button',
+    { type: 'button', class: `task-row${done ? ' is-done' : ''}`, 'data-ep': String(e.id), onclick: () => openEpisode(e.id, 'home') },
+    h('span', { class: 'task-name' }, str(e.title) || 'Untitled task'),
+    statusMark(done ? 'done' : taskStatus(e, nowId)),
+  );
+}
+
+function renderHome() {
+  if (S.view !== 'home') return;
+  const st = S.state;
+  const eps = S.episodes;
+
+  // While the model isn't ready its card sits above the tasks.
+  const needModel = !!st && !modelReady();
+  homeModel.hidden = !needModel;
+  put(homeModel, needModel ? modelCard({ pointToTasks: false }) : null);
+  setOwl(owlMood());
+
+  if (!st || eps == null) {
+    homeWait.hidden = false;
+    homeWait.textContent = S.episodesError ? 'Your tasks couldn’t be loaded yet. Still trying.' : 'Getting your tasks…';
+    homeMain.hidden = true;
+    return;
+  }
+  homeWait.hidden = true;
+  homeMain.hidden = false;
+
+  const paused = !!st.capture?.paused;
+  const now = Date.now();
+  const open = eps.filter((e) => !e.finished);
+  const done = eps.filter((e) => e.finished && now - Number(e.submittedT ?? e.lastT) < WEEK_MS);
+  const n = open.length;
+  homeGreet.textContent = paused
+    ? 'Paused. Nothing new is being noticed.'
+    : n === 0
+      ? `${greeting()}.`
+      : `${greeting()}. ${NUMBER_WORDS[n] ?? n} ${n === 1 ? 'thing' : 'things'} on the go.`;
+
+  // Keep focus on the same row or link across the redraw.
+  const active = homeCard.contains(document.activeElement) ? document.activeElement : null;
+  const focusEp = active?.dataset?.ep;
+  const focusFk = active?.dataset?.fk;
+  const nowId = currentEpisodeId();
+
+  if (eps.length === 0) {
+    put(
+      homeRows,
+      h('p', { class: 'task-empty' }, paused ? 'Capture is paused. Resume it to start noticing your tasks.' : 'Nothing yet. Your tasks show up here as you work in Chrome.'),
+    );
+  } else if (n === 0) {
+    put(homeRows, h('p', { class: 'task-empty' }, 'Nothing unfinished.'));
+  } else {
+    put(homeRows, open.slice(0, HOME_ROWS).map((e) => taskRow(e, nowId)));
+  }
+
+  homeDone.hidden = !S.showDone || done.length === 0;
+  put(homeDone, homeDone.hidden ? null : done.map((e) => taskRow(e, nowId, true)));
+
+  const more = n - Math.min(n, HOME_ROWS);
+  put(
+    homeFoot,
+    done.length > 0 &&
+      h(
+        'button',
+        { type: 'button', class: 'card-link', 'data-fk': 'done', 'aria-expanded': String(S.showDone), onclick: toggleDone },
+        `${done.length} done this week`,
+        icon('chev', 'sm chev'),
+      ),
+    h('span', { class: 'card-fill' }),
+    h('button', { type: 'button', class: 'card-link', 'data-fk': 'all', onclick: showAllTasks }, more > 0 ? `${more} more` : 'All tasks'),
+  );
+  homeRule.hidden = homeFoot.hidden = eps.length === 0;
+  syncConvLink();
+
+  if (focusEp) homeCard.querySelector(`[data-ep="${CSS.escape(focusEp)}"]`)?.focus();
+  else if (focusFk) homeCard.querySelector(`[data-fk="${CSS.escape(focusFk)}"]`)?.focus();
+}
+
+function toggleDone() {
+  S.showDone = !S.showDone;
+  renderHome();
+}
+
+// Home's link back into the conversation: there once something was asked, and
+// it says when an answer is still being worked out.
+let convLinkText = '';
+function syncConvLink() {
+  homeConv.hidden = S.turns.length === 0;
+  const text = activeTurn()?.status === 'asking' ? 'A question is waiting for you' : activeTurn() ? 'Answering… open the conversation' : 'Back to the conversation';
+  if (homeConv.hidden || text === convLinkText) return;
+  convLinkText = text;
+  put(homeConv, icon('ask', 'sm'), h('span', {}, text), icon('chev', 'sm'));
+}
+
+/* ----- the owl ----- */
+
+// 12 × 11 pixels. Each letter picks a colour; dots are empty.
+const OWL_ROWS = [
+  '..B......B..',
+  '..BB....BB..',
+  '.BBBBBBBBBB.',
+  '.BEEBBBBEEB.',
+  '.BEEBKKBEEB.',
+  '.BBBBBBBBBB.',
+  '.WBBBBBBBBW.',
+  '.WBBLLLLBBW.',
+  '..WBBLLBBW..',
+  '...BBBBBB...',
+  '...FF..FF...',
+];
+const OWL_COLOURS = { B: '#f2b84b', W: '#c98b2a', L: '#f8d991', E: '#fff6dc', K: '#e07b39', F: '#c98b2a' };
+const OWL_LID = '#6b4710';
+const OWL_PUPIL = '#141414';
+
+function px(x, y, w, fill, cls = null, ht = 1) {
+  const r = document.createElementNS(SVG, 'rect');
+  r.setAttribute('x', String(x));
+  r.setAttribute('y', String(y));
+  r.setAttribute('width', String(w));
+  r.setAttribute('height', String(ht));
+  r.setAttribute('fill', fill);
+  if (cls) r.setAttribute('class', cls);
+  return r;
+}
+
+function pxGroup(cls, ...rects) {
+  const g = document.createElementNS(SVG, 'g');
+  g.setAttribute('class', cls);
+  g.append(...rects);
+  return g;
+}
+
+// 'watching': blinks and glances now and then. 'thinking': eyes up, dots
+// (research is running). 'asleep': eyes shut, a floating z (capture paused).
+function owlSvg(mood) {
+  const s = document.createElementNS(SVG, 'svg');
+  s.setAttribute('viewBox', '0 -2 18 13');
+  s.setAttribute('class', `owl owl-${mood}`);
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('shape-rendering', 'crispEdges');
+  OWL_ROWS.forEach((row, y) => {
+    for (let x = 0; x < row.length; ) {
+      const c = row[x];
+      let w = 1;
+      while (row[x + w] === c) w += 1;
+      if (c !== '.') s.append(px(x, y, w, c === 'E' && mood === 'asleep' ? OWL_COLOURS.B : OWL_COLOURS[c]));
+      x += w;
+    }
+  });
+  if (mood === 'asleep') {
+    const z = '#8f8f8f';
+    s.append(px(2, 4, 2, OWL_LID), px(8, 4, 2, OWL_LID));
+    s.append(pxGroup('owl-z', px(13, -1, 3, z), px(14, 0, 1, z), px(13, 1, 3, z)));
+  } else if (mood === 'thinking') {
+    s.append(px(3, 3, 1, OWL_PUPIL), px(9, 3, 1, OWL_PUPIL));
+    s.append(px(13, 1, 1, '#b89cf5', 'owl-dot'), px(15, 1, 1, '#b89cf5', 'owl-dot d2'), px(17, 1, 1, '#b89cf5', 'owl-dot d3'));
+  } else {
+    s.append(px(3, 4, 1, OWL_PUPIL, 'owl-pupil-l'), px(8, 4, 1, OWL_PUPIL, 'owl-pupil-r'));
+    s.append(pxGroup('owl-lids', px(2, 3, 2, OWL_COLOURS.B, null, 2), px(8, 3, 2, OWL_COLOURS.B, null, 2), px(2, 4, 2, OWL_LID), px(8, 4, 2, OWL_LID)));
+  }
+  return s;
+}
+
+function owlMood() {
+  const st = S.state;
+  if (!st || st.capture?.paused || model() === 'unavailable') return 'asleep';
+  if ((st.research?.running ?? 0) > 0 || S.episodes?.some((e) => e.research === 'sending')) return 'thinking';
+  return 'watching';
+}
+
+// The owl is redrawn only when its mood changes, so its animation runs undisturbed.
+let owlShown = '';
+function setOwl(mood) {
+  if (mood === owlShown) return;
+  owlShown = mood;
+  put(owlPerch, owlSvg(mood));
+}
+
+/* ====================================================================== */
 /* Memory                                                                 */
 /* ====================================================================== */
 
@@ -2655,6 +2798,7 @@ async function loadEpisodes() {
   }
   renderHeader();
   if (S.view === 'memory') renderMemory();
+  renderHome();
 }
 
 function renderMemory() {
@@ -2681,13 +2825,13 @@ function renderEpisodeList() {
       h(
         'div',
         { class: 'mem-empty' },
-        h('h2', {}, 'No episodes yet'),
+        h('h2', {}, 'No tasks yet'),
         h(
           'p',
           {},
           paused
             ? 'Capture is paused, so nothing new is being noted.'
-            : 'As you work in Chrome, the on-device model writes short notes and groups them into episodes, one per task. They’ll show up here.',
+            : 'As you work in Chrome, the on-device model writes short notes and groups them into tasks. They’ll show up here.',
         ),
         paused && h('button', { type: 'button', onclick: togglePause }, 'Resume capture'),
       ),
@@ -2701,8 +2845,8 @@ function renderEpisodeList() {
     ? eps.filter((e) => `${str(e.title)} ${str(e.about)} ${(e.sites ?? []).join(' ')}`.toLowerCase().includes(q))
     : eps;
   memSummary.textContent = q
-    ? `${shown.length} of ${plural(eps.length, 'episode')}`
-    : `${plural(eps.length, 'episode')} · ${plural(notes, 'note')}`;
+    ? `${shown.length} of ${plural(eps.length, 'task')}`
+    : `${plural(eps.length, 'task')} · ${plural(notes, 'note')}`;
 
   const focusId = document.activeElement?.dataset?.ep;
   const list = h(
@@ -2715,7 +2859,7 @@ function renderEpisodeList() {
         h(
           'button',
           { type: 'button', class: 'ep-row', 'data-ep': String(e.id), onclick: () => openEpisode(e.id) },
-          h('span', { class: 'ep-title-line' }, h('span', { class: 'ep-title' }, str(e.title) || 'Untitled episode'), e.active && h('span', { class: 'active-mark' }, 'Active')),
+          h('span', { class: 'ep-title-line' }, h('span', { class: 'ep-title' }, str(e.title) || 'Untitled task'), e.active && h('span', { class: 'active-mark' }, 'Active')),
           e.about && h('span', { class: 'ep-about' }, str(e.about)),
           tagLine(e, 'span', 'ep-tags', true),
           h('span', { class: 'ep-meta' }, [range(e.firstT, e.lastT), plural(e.burstCount || 0, 'note'), hostList(e.sites)].filter(Boolean).join(' · ')),
@@ -2756,12 +2900,25 @@ function tagLine(e, tag, cls, withResearch) {
   return kids.length ? h(tag, { class: cls }, kids) : null;
 }
 
+// Opens a task from a link outside the lists (a reminder, research, an answer
+// in the chat); Back on its page returns to the screen it was opened from.
 function openEpisodeFrom(id) {
-  if (S.view !== 'memory') show('memory');
-  openEpisode(id);
+  const from = S.view === 'chat' ? 'chat' : S.view !== 'memory' ? 'home' : S.openId == null ? 'memory' : S.detailFrom;
+  openEpisode(id, from);
 }
 
-function openEpisode(id) {
+// The All tasks list itself, never a task page left open there earlier.
+function showAllTasks() {
+  S.openId = null;
+  S.detail = undefined;
+  show('memory');
+}
+
+// `from`: 'home', 'chat' or 'memory' (the All tasks list), where Back on the task page goes.
+const BACK_LABEL = { home: 'Tasks', chat: 'Conversation', memory: 'All tasks' };
+function openEpisode(id, from = 'memory') {
+  S.detailFrom = from;
+  if (S.view !== 'memory') show('memory');
   S.openId = id;
   S.detail = undefined;
   // Opening the task shows its research, so the "ready" row has done its job.
@@ -2812,6 +2969,15 @@ function closeEpisode() {
   const id = S.openId;
   S.openId = null;
   S.detail = undefined;
+  if (S.detailFrom === 'home') {
+    show('home');
+    homeRows.querySelector(`[data-ep="${CSS.escape(String(id))}"]`)?.focus();
+    return;
+  }
+  if (S.detailFrom === 'chat') {
+    show('chat');
+    return;
+  }
   renderMemory();
   epListEl.querySelector(`[data-ep="${CSS.escape(String(id))}"]`)?.focus();
 }
@@ -2830,11 +2996,11 @@ function renderDetail() {
   const bar = h(
     'div',
     { class: 'subbar' },
-    h('button', { type: 'button', class: 'quiet back', onclick: closeEpisode }, icon('back'), 'Episodes'),
+    h('button', { type: 'button', class: 'quiet back', onclick: closeEpisode }, icon('back'), BACK_LABEL[S.detailFrom] ?? 'All tasks'),
   );
   let body;
-  if (d === undefined) body = h('p', { class: 'loading' }, 'Opening episode…');
-  else if (d === null) body = h('div', { class: 'mem-empty' }, h('h2', {}, 'Not in memory'), h('p', {}, 'This episode isn’t in memory any more. It may have been cleared.'));
+  if (d === undefined) body = h('p', { class: 'loading' }, 'Opening task…');
+  else if (d === null) body = h('div', { class: 'mem-empty' }, h('h2', {}, 'Not in memory'), h('p', {}, 'This task isn’t in memory any more. It may have been cleared.'));
   else {
     const notes = Array.isArray(d.notes) ? d.notes : [];
     const pages = Array.isArray(d.pages) ? d.pages : [];
@@ -2843,7 +3009,7 @@ function renderDetail() {
     body = h(
       'div',
       { class: 'detail' },
-      h('h2', { class: 'detail-title', tabindex: '-1' }, str(d.title) || 'Untitled episode'),
+      h('h2', { class: 'detail-title', tabindex: '-1' }, str(d.title) || 'Untitled task'),
       d.active && h('p', { class: 'active-mark' }, 'Active in the last 30 minutes'),
       submittedTag(d, 'p', 'detail-tags'),
       d.about && h('p', { class: 'detail-about' }, str(d.about)),
@@ -3241,6 +3407,6 @@ async function boot() {
   }
 }
 
-show('chat');
+show('home');
 renderBanner();
 boot();
