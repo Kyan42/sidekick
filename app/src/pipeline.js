@@ -20,7 +20,7 @@
 // at the cap.
 
 import { cutBursts, DEFAULTS, isActivity, isSwitch, isIdleLine } from '../../capture-test/extension/bursts.js';
-import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf } from '../../capture-test/extension/note-two.js';
+import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf, isUserTask, newUserTask, userTaskText } from '../../capture-test/extension/note-two.js';
 import { ModelNotReady } from '../../capture-test/extension/note-session.js';
 
 export const SETTLE_MS = 6_000;
@@ -68,6 +68,9 @@ export function episodeSummary(ep, now) {
     id: ep.id,
     title: ep.title,
     about: ep.about || '',
+    user: !!ep.user, // a task the person added (its title and desc are theirs)
+    hidden: !isUserTask(ep), // not one of the person's tasks: filed, but not shown
+    desc: ep.user ? ep.desc || '' : '',
     firstT: ep.firstT,
     lastT: ep.lastT,
     burstCount: (ep.bursts || []).length,
@@ -125,6 +128,8 @@ export function createPipeline({
   let loop = null;
   let again = false;
   let started = false;
+  let edits = []; // task edits made while a burst is being filed: re-applied if that burst's changes are undone
+  let unsaved = false; // a task edit made during filing, not yet written
   const missed = new Set(); // ids of late activity lines that joined a burst after it was filed
   const stats = { get lateLinesMissed() { return missed.size; }, failed: 0, retries: 0 };
 
@@ -173,6 +178,7 @@ export function createPipeline({
     }
     for (const b of filed) {
       if (b.ok) two.assigned.set(b.seq, b.episodeId);
+      if (b.carry === false) two.noCarry.add(b.seq);
       for (const id of b.eventIds || []) {
         const e = byId.get(id);
         if (e) two.burstOf.set(e, b.seq);
@@ -291,6 +297,7 @@ export function createPipeline({
     const gen = generation;
     const seq = meta.nextSeq;
     const snapshot = structuredClone(episodes);
+    edits = [];
     two.events = events.slice(); // the log as it is now; feedLog reads the part up to this burst's end
     two.fedUpTo = 0;
     const b = { ...burst, index: seq };
@@ -310,7 +317,9 @@ export function createPipeline({
     } catch (e) {
       if (gen !== generation) return 'cleared';
       episodes = snapshot;
+      for (const redo of edits) redo(episodes); // the person's task edits made meanwhile are kept
       two.assigned.delete(seq);
+      two.noCarry.delete(seq);
       // A look-back merge re-points the merged episode's bursts before the task call, which can throw: undo that too.
       for (const f of filed) if (f.ok) two.assigned.set(f.seq, f.episodeId);
       if (e instanceof ModelNotReady) return 'not-ready';
@@ -345,6 +354,7 @@ export function createPipeline({
       error: record.ok ? null : record.error || 'failed',
       calls: record.calls ?? 0,
       modelMs: record.modelMs ?? 0,
+      ...(record.ok && record.carry === false ? { carry: false } : {}), // an inbox or calendar check matched to a user task: its tab does not carry the task on
       ...(record.ok && record.merged?.length ? { merged: record.merged } : {}), // look-back merges: [{ from, into, word, signal }]
     };
     // A look-back merge: the stored bursts of the merged episode now belong to the one that absorbed it.
@@ -408,10 +418,83 @@ export function createPipeline({
         } while (again);
       } finally {
         loop = null;
+        edits = [];
+        if (unsaved) await saveTasks().catch((e) => console.warn('sidekick: saving tasks failed', e));
       }
       return r;
     })();
     return loop;
+  }
+
+  // ---------- the person's own tasks ----------
+
+  async function saveTasks() {
+    unsaved = false;
+    await store.saveBurst({ meta: serialMeta(), episodes });
+  }
+
+  /** Applies a task edit now; during filing it is also kept to re-apply, and written when filing ends. */
+  async function editTasks(apply) {
+    const result = apply(episodes);
+    if (result == null) return null;
+    if (loop) {
+      edits.push((eps) => void apply(eps));
+      unsaved = true;
+    } else await saveTasks();
+    changed();
+    return result;
+  }
+
+  /**
+   * Adds a task the person named: { title, desc? }. A removed task with the same title comes
+   * back (with its log); a live one with the same title is returned as it is. Returns its id,
+   * or null when the title is empty.
+   */
+  function addTask({ title, desc = '' } = {}, now = clock()) {
+    if (!started) return Promise.resolve(null);
+    const text = userTaskText({ title, desc });
+    if (!text.title) return Promise.resolve(null);
+    let made = null; // the task as first created, to put back if the burst being filed is undone
+    return editTasks((eps) => {
+      const same = eps.find((e) => e.user && (made ? e.id === made.id : e.title.toLowerCase() === text.title.toLowerCase()));
+      if (same) {
+        if (same.removed) {
+          delete same.removed;
+          if (text.desc) same.desc = text.desc;
+        }
+        return same.id;
+      }
+      // Re-applied after an undone burst: the restored episodes are from before the task was added.
+      if (made) return eps.push(structuredClone(made)), made.id;
+      const ep = newUserTask(eps, { ...text, t: now });
+      made = structuredClone(ep);
+      return ep.id;
+    });
+  }
+
+  /** Changes a user task's title or description. Returns true when the task exists. */
+  function updateTask(id, { title, desc } = {}) {
+    if (!started) return Promise.resolve(false);
+    return editTasks((eps) => {
+      const ep = eps.find((e) => e.id === Number(id) && e.user);
+      if (!ep) return null;
+      const text = userTaskText({ title: title ?? ep.title, desc: desc ?? ep.desc });
+      if (!text.title) return null;
+      ep.title = text.title;
+      ep.desc = text.desc;
+      return true;
+    }).then(Boolean);
+  }
+
+  /** Takes a user task off the list. Its log stays, as a hidden task; adding the same title brings it back. */
+  function removeTask(id) {
+    if (!started) return Promise.resolve(false);
+    return editTasks((eps) => {
+      const ep = eps.find((e) => e.id === Number(id) && e.user);
+      if (!ep) return null;
+      ep.removed = true;
+      return true;
+    }).then(Boolean);
   }
 
   async function clear() {
@@ -448,6 +531,9 @@ export function createPipeline({
     addEvent,
     tick,
     clear,
+    addTask,
+    updateTask,
+    removeTask,
     nextBurst,
     front,
     /** An episode's places that can identify it (not generic, not transit), by the place book in use now. */
@@ -457,8 +543,10 @@ export function createPipeline({
     episodes: () => episodes,
     filed: () => filed,
     meta: () => serialMeta(),
-    lastNote() {
-      const b = filed.findLast((x) => x.ok);
+    /** The latest note; with `show`, the latest one in an episode it accepts. */
+    lastNote(show = null) {
+      const ok = (b) => b.ok && (!show || show(episodes.find((x) => x.id === b.episodeId)));
+      const b = filed.findLast(ok);
       return b ? noteItem(b, episodes.find((x) => x.id === b.episodeId)) : null;
     },
     summaries(now = clock()) {
@@ -468,6 +556,7 @@ export function createPipeline({
       const ep = episodes.find((x) => x.id === Number(id));
       return ep ? episodeDetail(ep, filed, now) : null;
     },
-    burstCount: () => filed.filter((b) => b.ok).length,
+    /** Filed notes; with `show`, those in an episode it accepts. */
+    burstCount: (show = null) => filed.filter((b) => b.ok && (!show || show(episodes.find((x) => x.id === b.episodeId)))).length,
   };
 }

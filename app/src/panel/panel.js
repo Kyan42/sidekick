@@ -197,6 +197,7 @@ const HOW = {
 const S = {
   view: 'home', // 'home' | 'chat' | 'memory' | 'settings'
   prevView: 'home',
+  editTask: null, // the id of the user task whose name and description are being edited
   showDone: false, // the home card's "done this week" rows are open
   detailFrom: 'home', // where a task page was opened from, so Back returns there
   state: null, // State from the core
@@ -404,10 +405,44 @@ const homeRows = h('div', { class: 'task-rows' });
 const homeDone = h('div', { class: 'task-rows done-rows', hidden: true });
 const homeFoot = h('div', { class: 'card-foot' });
 const otherList = h('section', { class: 'other', 'aria-label': 'Your other tasks' }, otherHead, homeRows, homeDone, homeFoot);
+// Adding a task: the person names what they are working on (and may describe it); Sidekick
+// only files notes into the tasks listed. Built once, so a redraw never loses what is typed.
+const addTitle = h('input', { type: 'text', class: 'add-title', maxlength: '80', placeholder: 'Add a task you’re working on', 'aria-label': 'Task name', autocomplete: 'off' });
+const addDesc = h('input', { type: 'text', class: 'add-desc', maxlength: '300', placeholder: 'Description (optional)', 'aria-label': 'Task description, optional', autocomplete: 'off' });
+const addButton = h('button', { type: 'submit', class: 'primary' }, 'Add');
+const addMore = h('div', { class: 'add-more', hidden: true }, addDesc, addButton);
+const addMsg = h('p', { class: 'add-msg', role: 'status', hidden: true });
+const addForm = h('form', { class: 'add-task', onsubmit: submitTask }, addTitle, addMore, addMsg);
+addTitle.addEventListener('input', () => {
+  addMore.hidden = !addTitle.value.trim() && !addDesc.value.trim();
+  addMsg.hidden = true;
+});
+
+async function submitTask(ev) {
+  ev.preventDefault();
+  const title = addTitle.value.trim();
+  if (!title || addButton.disabled) return;
+  addButton.disabled = true;
+  try {
+    const r = await request('add-task', { title, desc: addDesc.value.trim() });
+    if (!r?.ok) throw new Error('not added');
+    addTitle.value = '';
+    addDesc.value = '';
+    addMore.hidden = true;
+    addMsg.hidden = true;
+    await loadEpisodes();
+    addTitle.focus();
+  } catch {
+    addMsg.textContent = 'That task couldn’t be added yet. Try again in a moment.';
+    addMsg.hidden = false;
+  } finally {
+    addButton.disabled = false;
+  }
+}
 // The way back into a conversation once there is one (the chat is otherwise
 // reached only by asking).
 const homeConv = h('button', { type: 'button', class: 'conv-link', hidden: true, onclick: () => show('chat') });
-const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, otherList, homeConv);
+const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, otherList, addForm, homeConv);
 const viewHome = h(
   'section',
   { class: 'view', id: 'view-home', 'aria-label': 'Your tasks' },
@@ -2673,7 +2708,15 @@ function renderHome() {
   else
     put(
       nowBody,
-      h('p', { class: 'task-empty' }, paused ? 'Capture is paused. Resume it to start noticing your tasks.' : 'Nothing yet. Your tasks show up here as you work in Chrome.'),
+      h(
+        'p',
+        { class: 'task-empty' },
+        eps.length === 0
+          ? 'No tasks yet. Add what you’re working on below, and Sidekick keeps notes on it as you work in Chrome.'
+          : paused
+            ? 'Capture is paused. Resume it to keep notes on your tasks.'
+            : 'Not on any of your tasks right now.',
+      ),
     );
 
   // Everything else, quietly, underneath.
@@ -2681,6 +2724,7 @@ function renderHome() {
   const done = eps.filter((e) => e.finished && e.id !== cur?.episodeId && now - Number(e.submittedT ?? e.lastT) < WEEK_MS);
   otherList.hidden = others.length === 0 && done.length === 0;
   otherHead.hidden = others.length === 0;
+  otherHead.textContent = cur ? 'Also on the go' : 'Your tasks';
   put(homeRows, others.slice(0, HOME_ROWS).map((e) => taskRow(e)));
 
   homeDone.hidden = !S.showDone || done.length === 0;
@@ -2931,7 +2975,7 @@ function renderEpisodeList() {
           {},
           paused
             ? 'Capture is paused, so nothing new is being noted.'
-            : 'As you work in Chrome, the on-device model writes short notes and groups them into tasks. They’ll show up here.',
+            : 'Add a task on Home. As you work in Chrome, the on-device model writes short notes and files them into the tasks you added.',
         ),
         paused && h('button', { type: 'button', onclick: togglePause }, 'Resume capture'),
       ),
@@ -3112,6 +3156,8 @@ function renderDetail() {
       h('h2', { class: 'detail-title', tabindex: '-1' }, str(d.title) || 'Untitled task'),
       d.active && h('p', { class: 'active-mark' }, 'Active in the last 30 minutes'),
       submittedTag(d, 'p', 'detail-tags'),
+      d.user && S.editTask !== d.id && d.desc && h('p', { class: 'detail-desc' }, str(d.desc)),
+      d.user && S.editTask === d.id && taskEditor(d),
       d.about && h('p', { class: 'detail-about' }, str(d.about)),
       h('p', { class: 'detail-meta' }, [range(d.firstT, d.lastT), plural(d.burstCount || notes.length, 'note'), (d.sites ?? []).map(str).join(', ')].filter(Boolean).join(' · ')),
       h(
@@ -3123,6 +3169,8 @@ function renderDetail() {
           icon('ask', 'sm'),
           'Ask about this',
         ),
+        d.user && S.editTask !== d.id && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-edit', onclick: () => editTask(d.id) }, 'Edit'),
+        d.user && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-remove', title: 'Takes it off your list. Its notes are kept, and adding the same name brings it back.', onclick: () => removeTask(d.id) }, 'Remove task'),
       ),
       researchSection(d),
       pages.length > 0 &&
@@ -3154,6 +3202,47 @@ function renderDetail() {
     }
   }
   for (const ta of memDetail.querySelectorAll('textarea.rq-input')) growField(ta);
+}
+
+// A task the person added: its name and description are theirs to change.
+function taskEditor(d) {
+  return h(
+    'form',
+    { class: 'task-edit', onsubmit: (ev) => saveTask(ev, d.id) },
+    h('input', { type: 'text', class: 'add-title', name: 'title', 'data-fk': 'edit-title', maxlength: '80', value: str(d.title), 'aria-label': 'Task name', autocomplete: 'off' }),
+    h('input', { type: 'text', class: 'add-desc', name: 'desc', 'data-fk': 'edit-desc', maxlength: '300', value: str(d.desc), placeholder: 'Description (optional)', 'aria-label': 'Task description, optional', autocomplete: 'off' }),
+    h('div', { class: 'task-edit-acts' }, h('button', { type: 'submit', class: 'primary' }, 'Save'), h('button', { type: 'button', class: 'quiet', onclick: () => editTask(null) }, 'Cancel')),
+  );
+}
+
+function editTask(id) {
+  S.editTask = id;
+  renderDetail();
+  if (id != null) memDetail.querySelector('[data-fk="edit-title"]')?.focus();
+}
+
+async function saveTask(ev, id) {
+  ev.preventDefault();
+  const title = ev.target.elements.title.value.trim();
+  if (!title) return;
+  try {
+    await request('update-task', { id, title, desc: ev.target.elements.desc.value.trim() });
+  } catch {
+    return; // the banner says the core is not answering; the form stays as typed
+  }
+  S.editTask = null;
+  await Promise.all([loadDetail(id, { quiet: true }), loadEpisodes()]);
+}
+
+async function removeTask(id) {
+  try {
+    await request('remove-task', { id });
+  } catch {
+    return;
+  }
+  S.editTask = null;
+  closeEpisode();
+  await loadEpisodes();
 }
 
 function noteRow(n) {

@@ -30,7 +30,7 @@ async function makeCore({ events = [], status = 'available', paused = false, sto
     sent.push(msg);
     return undefined;
   };
-  const core = createCore({ generate: createFakeGenerate(), availability, store, send, clock: () => clock.now });
+  const core = createCore({ showHidden: true, generate: createFakeGenerate(), availability, store, send, clock: () => clock.now });
   await core.start();
   return { core, sw, sent, clock, availability, ask: (msg) => core.handle({ to: 'core', ...msg }) };
 }
@@ -123,13 +123,13 @@ test('events: appended, deduplicated, filed into episodes; note and state broadc
   assert.equal(away.state, 'last');
   assert.equal(away.episodeId, cur.episodeId);
   for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].lastT >= list[i].lastT, 'most recently active first');
-  assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'finished', 'firstT', 'id', 'lastT', 'research', 'sites', 'submittedT', 'title']);
+  assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'desc', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'research', 'sites', 'submittedT', 'title', 'user']);
   for (const x of list) {
     assert.equal(typeof x.finished, 'boolean');
     assert.ok(x.submittedT === null || typeof x.submittedT === 'number');
   }
   const d = await ask({ type: 'get-episode', id: list[0].id });
-  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'fields', 'finished', 'firstT', 'id', 'lastT', 'notes', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'title']);
+  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'desc', 'fields', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'notes', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'title', 'user']);
   assert.equal(d.notes.length, d.burstCount);
   for (let i = 1; i < d.notes.length; i++) assert.ok(d.notes[i - 1].t <= d.notes[i].t, 'notes oldest first');
   assert.equal(await ask({ type: 'get-episode', id: 999 }), null);
@@ -173,6 +173,7 @@ test('ask -> one search step from code and one answer; a reply waits for nothing
   let release = null;
   const sent2 = [];
   const c2 = createCore({
+    showHidden: true,
     generate: async ({ schema }) => {
       if (schema) return { text: JSON.stringify({ open: [], find: { words: '', when: 'any', status: 'any' } }), source: 'on_device' };
       n++;
@@ -310,6 +311,7 @@ test('events that arrive before start finishes are kept', async () => {
   let release;
   const gate = new Promise((r) => (release = r));
   const core = createCore({
+    showHidden: true,
     generate: createFakeGenerate(),
     availability: fakeAvailability('available'),
     store: createMemoryStore(),

@@ -48,7 +48,7 @@ async function makeCore({ store = createMemoryStore(), events = [] } = {}) {
     sent.push(msg);
     return undefined;
   };
-  const core = createCore({ generate: createFakeGenerate(), availability: fakeAvailability('available'), store, send, clock: () => clock.now });
+  const core = createCore({ showHidden: true, generate: createFakeGenerate(), availability: fakeAvailability('available'), store, send, clock: () => clock.now });
   await core.start();
   const ask = (msg) => core.handle({ to: 'core', ...msg });
   const at = (sec) => (clock.now = T0 + sec * 1000);

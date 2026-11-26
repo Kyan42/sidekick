@@ -3389,3 +3389,75 @@ main {
   background: var(--tint);
   color: var(--text);
 }
+
+/* ---------- the person's own tasks: add, edit (2026-11-26) ---------- */
+
+.add-task {
+  margin-top: 18px;
+}
+
+.add-title,
+.add-desc {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+
+.add-title::placeholder,
+.add-desc::placeholder {
+  color: var(--muted);
+}
+
+.add-title:focus,
+.add-desc:focus {
+  border-color: var(--text);
+  outline: 0;
+}
+
+.add-more {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.add-more[hidden] {
+  display: none;
+}
+
+.add-more .add-desc {
+  flex: 1;
+}
+
+.add-msg {
+  margin: 8px 2px 0;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.detail-desc {
+  margin-top: 6px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.task-edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.task-edit-acts {
+  display: flex;
+  gap: 6px;
+}

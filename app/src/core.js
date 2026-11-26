@@ -6,6 +6,7 @@
 
 import { createModel, languageModelAdapter, chromeAvailability } from './model.js';
 import { createPipeline, pageTitles, TICK_MS } from './pipeline.js';
+import { isUserTask } from '../../capture-test/extension/note-two.js';
 import { createAgent, docsFromEpisodes } from './agent.js';
 import { createIdbStore } from './store.js';
 import { createNudgeEngine } from './nudge.js';
@@ -21,8 +22,9 @@ const RESEARCH_KEY = 'research'; // research settings, records, what was conside
  *   send(msg) -> Promise: chrome.runtime.sendMessage (broadcasts to the panel and requests to the service worker)
  *   cloud({ question, search }) -> Promise: the research cloud call (cloud-gen.js, or fake.js's createFakeCloud);
  *     null or absent means not configured, and nothing can be sent
+ *   showHidden: true shows every episode, not only the tasks the person added (for the developer, and for tests of what is downstream of filing)
  */
-export function createCore({ generate, availability = chromeAvailability, store, send, clock = () => Date.now(), cloud = null }) {
+export function createCore({ generate, availability = chromeAvailability, store, send, clock = () => Date.now(), cloud = null, showHidden = false }) {
   let paused = false;
   let started = false;
   let lastStateKey = null;
@@ -39,6 +41,11 @@ export function createCore({ generate, availability = chromeAvailability, store,
     }
   };
 
+  // The person's own tasks are the only ones shown, reminded about, researched or answered from.
+  // Everything else is filed into hidden tasks (see note-two.js), which only the debug export shows.
+  const shown = (ep) => !!ep && (showHidden || isUserTask(ep));
+  const shownEpisodes = () => pipeline.episodes().filter(shown);
+
   // Call times are measured in real time, whatever clock the pipeline uses.
   const model = createModel({ generate, availability, onChange: () => pushState() });
   const LM = languageModelAdapter(model);
@@ -47,7 +54,9 @@ export function createCore({ generate, availability = chromeAvailability, store,
     store,
     clock,
     isPaused: () => paused,
-    onNote: (note) => post({ to: 'panel', type: 'note', note }),
+    onNote: (note) => {
+      if (shown(pipeline.episodes().find((x) => x.id === note.episodeId))) post({ to: 'panel', type: 'note', note });
+    },
     onChange: () => pushState(),
     onMerge: (m) => {
       nudges.merged(m, clock()); // a reminder or mute on the merged-away episode goes
@@ -55,7 +64,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     },
   });
   const nudges = createNudgeEngine({
-    episodes: () => pipeline.episodes(),
+    episodes: shownEpisodes,
     joinPlaces: (ep) => pipeline.joinPlaces(ep),
     isPaused: () => paused,
     onChange: () => {
@@ -69,7 +78,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
   });
   // Background research: leave detection reads the reminder engine's presence, so the two agree on where the person is.
   const research = createResearchEngine({
-    episodes: () => pipeline.episodes(),
+    episodes: shownEpisodes,
     joinPlaces: (ep) => pipeline.joinPlaces(ep),
     presence: () => nudges.presence(),
     docFor: (ep) => ({ title: ep.title ?? '', about: ep.about ?? '', pages: pageTitles(ep, 8) }),
@@ -110,7 +119,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     // timeline and 22 for a free tool loop, at about 5 s an answer instead of 3.
     plan: 'model',
     // Each doc also carries `research`: the research engine's public record for that episode (the contract's Research), or null.
-    memory: () => docsFromEpisodes(pipeline.episodes(), pipeline.filed()).map((d) => ({ ...d, research: research.detail(d.id) })),
+    memory: () => docsFromEpisodes(shownEpisodes(), pipeline.filed()).map((d) => ({ ...d, research: research.detail(d.id) })),
     front: () => pipeline.front(),
     emit: (conversationId, step, requestId) => post({ to: 'panel', type: 'agent-step', conversationId, requestId, step }),
   });
@@ -120,7 +129,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     return {
       model: model.status(),
       capture: { paused, eventCount: events.length, lastEventT: events.length ? events[events.length - 1].t : null },
-      memory: { episodeCount: pipeline.episodes().length, burstCount: pipeline.burstCount(), lastNote: pipeline.lastNote() },
+      memory: { episodeCount: shownEpisodes().length, burstCount: pipeline.burstCount(shown), lastNote: pipeline.lastNote(shown) },
       work: model.work(),
       cloud: { configured: research.configured() },
       research: research.view(),
@@ -141,7 +150,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     const filed = pipeline.filed();
     const task = (id) => {
       const ep = id == null ? null : eps.find((x) => x.id === id);
-      return ep && !ep.standing ? ep : null;
+      return ep && !ep.standing && shown(ep) ? ep : null;
     };
     let ep = null;
     let state = 'last';
@@ -275,7 +284,26 @@ export function createCore({ generate, availability = chromeAvailability, store,
       case 'get-state':
         return Promise.resolve(state());
       case 'list-episodes':
-        return Promise.resolve(pipeline.summaries().map(withResearch));
+        return Promise.resolve(pipeline.summaries().filter((s) => showHidden || !s.hidden).map(withResearch));
+      case 'add-task':
+        return (async () => {
+          const id = await pipeline.addTask({ title: msg.title, desc: msg.desc });
+          pushState();
+          return { ok: id != null, id };
+        })();
+      case 'update-task':
+        return (async () => {
+          const ok = await pipeline.updateTask(msg.id, { ...(typeof msg.title === 'string' ? { title: msg.title } : {}), ...(typeof msg.desc === 'string' ? { desc: msg.desc } : {}) });
+          pushState();
+          return { ok };
+        })();
+      case 'remove-task':
+        return (async () => {
+          const ok = await pipeline.removeTask(msg.id);
+          nudges.tick(clock()); // a reminder waiting for it has nothing to point at any more
+          pushState();
+          return { ok };
+        })();
       case 'get-episode':
         return Promise.resolve(detailWithResearch(pipeline.detail(msg.id)));
       case 'export-debug':

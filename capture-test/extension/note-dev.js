@@ -71,7 +71,7 @@ function describeAnswer(prompt) {
   return { subject: `Work on ${where}`, note: `The person ${did.length ? did.slice(0, 3).join(', ') : 'looked around'} on ${where}.` };
 }
 
-const longWords = (text) => new Set((String(text).toLowerCase().match(/\p{L}{5,}/gu) || []).filter((w) => !['person', 'there', 'their'].includes(w)));
+const longWords = (text) => new Set((String(text).toLowerCase().match(/\p{L}{5,}/gu) || []).filter((w) => !['person', 'there', 'their', 'working'].includes(w)));
 
 /** Default match answer: true when the task and the new activity share a word of 5+ letters. */
 export function defaultMatch(prompt) {

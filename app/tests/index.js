@@ -9,3 +9,4 @@ import './nudge.test.mjs';
 import './nudge-core.test.mjs';
 import './research.test.mjs';
 import './research-core.test.mjs';
+import './tasks.test.mjs';

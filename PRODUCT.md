@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Sidekick is a Chrome side-panel extension that keeps a memory of the tasks you work on in Chrome, on your own computer, so you can pick up where you left off. It notices what you do, writes short notes with Chrome's on-device model, groups them into tasks, answers questions about them, reminds you when you come back to something unfinished, and, when you leave a task, can offer to research something for it with a cloud model.
+Sidekick is a Chrome side-panel extension that keeps a memory of the tasks you work on in Chrome, on your own computer, so you can pick up where you left off. You list the tasks you are working on (a name, and a description if you like). It notices what you do, writes short notes with Chrome's on-device model, files each note into the task it belongs to (anything that fits none of your tasks is kept out of sight), answers questions about them, reminds you when you come back to something unfinished, and, when you leave a task, can offer to research something for it with a cloud model.
 
 Success: a student switching between tasks always knows where each one stands, and gets useful research for a task without handing over their browsing.
 
@@ -45,7 +45,9 @@ Hybrid by design, with a hard line between the two halves. Everything about the 
 - Safeguards are enforced in code, not by prompt wording: sensitive-field filtering at capture, fixed action lists, and output filters. The project's own experiments found that prompt-only defences failed (`reports/Sidekick security proactivity and privacy.md`).
 - If published on the Chrome Web Store, its user-data policy applies even to data processed only locally. That means a prominent disclosure, affirmative consent and a privacy policy.
 
-**Not in scope:** focus mode (nudging back to a chosen task when drifting) was discussed and is not part of the product. A cloud "writing helper" was dropped in favour of research.
+**Planned, not built:** focus mode (nudging back to your tasks when the latest activity fits none of them). It was out of scope until 26 November 2026, when the task list became the person's own; it comes after the task-recording flow works.
+
+**Not in scope:** a cloud "writing helper" was dropped in favour of research.
 
 **Terminology:** the interface says **tasks**, while the code and `app/CONTRACT.md` say **episodes**. A **note** is one filed burst of activity. A **reminder** is a "nudge" in code.
 

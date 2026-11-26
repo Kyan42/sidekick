@@ -13,7 +13,10 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | type | fields | reply |
 |---|---|---|
 | `get-state` | | `State` |
-| `list-episodes` | | `EpisodeSummary[]`, most recently active first |
+| `list-episodes` | | `EpisodeSummary[]`, most recently active first: the person's own tasks only (hidden tasks are left out) |
+| `add-task` | `title`, optional `desc` | `{ ok, id }`. Adds a task the person named, with no notes yet. `ok: false`, `id: null` when the title is empty. A live task with the same title (ignoring case) is returned as it is; a removed one comes back with its notes |
+| `update-task` | `id`, optional `title`, optional `desc` | `{ ok }`: changes a user task's name or description |
+| `remove-task` | `id` | `{ ok }`: takes a user task off the list. Its notes are kept, as a hidden task |
 | `get-episode` | `id` | `EpisodeDetail` or `null` |
 | `ask` | `conversationId`, `requestId`, `text`, optional `episodeId` | `{ ok: true }` at once; progress arrives as `agent-step` messages: one `search` step from `code` naming the tasks looked at, then the `answer`. With `episodeId` the chat answers about that episode |
 | `reply` | `conversationId`, `requestId`, `text` | `{ ok: true, ignored: true }`: nothing waits for a reply any more (kept so an older panel still works). When the chat needs to know which task is meant it asks in its answer, and the person's reply is a new `ask` |
@@ -144,6 +147,9 @@ type NoteItem = {
 
 type EpisodeSummary = {
   id: number; title: string; about: string;
+  user: boolean;          // a task the person added: `title` and `desc` are theirs, never rewritten by the model (`about` still is)
+  hidden: boolean;        // not one of the person's tasks. Always false in `list-episodes`; `get-episode` still answers for a hidden id
+  desc: string;           // the person's own description of a user task, '' when none
   firstT: number; lastT: number; burstCount: number;
   sites: string[];        // up to 4 hosts
   active: boolean;        // had activity in the last 30 minutes
@@ -186,6 +192,13 @@ type DebugExport = {
 ```
 
 ## Rules both sides rely on
+
+- **The person's tasks.** Sidekick does not create visible tasks. The person adds them (`add-task`: a title of up to 80 characters and an optional description of up to 300), and each burst is filed into one of them or into a hidden task. Hidden tasks are filed and joined exactly like any other episode (by page, by link, by the model's yes/no question) but are never listed, counted in `memory.episodeCount`, announced with `note`, reminded about, researched, or answered from by the chat; only `export-debug` shows them. How filing uses the list (all in `note-two.js`):
+  - When code cannot place a burst by page or link, the model is asked about every user task first (at most 8), then the ranked hidden tasks. A user task that says yes wins and nothing more is asked. No yes means a new hidden task.
+  - The description is given to the model wherever the title is: the yes/no question and the writer of `about`.
+  - Email and Calendar are not tasks of their own. A burst on inbox or calendar pages only is asked against the user tasks; with no yes it goes to the hidden standing Email or Calendar episode. When one does match a user task, neither the page nor its tab carries that task on, so a later inbox check is asked afresh.
+  - When a hidden task's description is rewritten (at 3, 8, 16, … bursts), and once after the list of user tasks changes, it is asked against the user tasks and, on a yes (asked twice), merged into that task with its notes and pages. The stored burst gets `merged: [{ from, into, signal: 'task' }]` and the rules for a look-back merge below apply to reminders and research. A user task is never merged away.
+  - `State.current` is the user task in front, or the one worked on last; while the person is on a hidden task it is that last one with `state: 'last'`, and `null` when no user task has a note yet.
 
 - Only the core calls the model. One call runs at a time; a user's request goes ahead of background notes.
 - The chat makes two on-device model calls for a message. The first sees the message, the conversation and a timeline of recent tasks (titles, times, status; no notes) and says what to read: up to two tasks to open, and what to look for by words, time and status. Code checks and runs that plan (falling back to its own choice when the plan is empty or finds nothing: the reminder's episode; the page in front when the message says "this"; the task the conversation was last about; a keyword search). The second call writes the answer in plain words from up to three tasks, including any research held on them. The `search` step has `source: 'on_device'` when the model's plan was used and `'code'` on a fallback. A reminder's `episodeId` skips the planning call. It may suggest a next step when asked, worded as a suggestion. `AgentStep.kind` is `search` (from `code`), `answer` or `error`; `open`, `ask` and `handoff` are no longer sent. `answer.episodeId` is the main task it answered from.

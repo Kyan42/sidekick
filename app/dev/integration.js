@@ -106,7 +106,10 @@ if (REAL) {
 }
 // The research cloud call is always the fake here (made-up answers, no network), so cloud.configured is true.
 const fakeCloud = createFakeCloud({ delayMs: 1200 });
+// ?all shows every episode, hidden tasks included (as before the person's own task list). The real-model
+// tools (the probes and the chat eval) work on memory filed without a task list, so they always do.
 const core = createCore({
+  showHidden: REAL || new URLSearchParams(location.search).has('all'),
   generate: (req) => fake.generate(req),
   cloud: (req) => {
     log(`fake cloud ← ${JSON.stringify(req)}`);
