@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Raw recording</title>
+    <link rel="stylesheet" href="panel.css" />
+    <style>
+      main { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+      table { border-collapse: collapse; margin: 8px 0 16px; }
+      td, th { text-align: left; padding: 2px 12px 2px 0; }
+      td.n { text-align: right; font-variant-numeric: tabular-nums; }
+      button { margin-right: 8px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Raw recording</h1>
+      <p class="hint">
+        Everything recorded while raw recording was on: the text on screen, page text, every action and your task
+        labels. It stays in this browser until you delete it. Export saves it as one JSON Lines file in your Downloads
+        folder. It holds mail, messages and anything else you looked at, so keep it local.
+      </p>
+      <p id="summary">Counting…</p>
+      <button id="export">Export (.jsonl)</button>
+      <button id="delete">Delete recording</button>
+      <p id="status" class="hint"></p>
+      <h2>By task</h2>
+      <table id="tasks"></table>
+      <h2>By kind</h2>
+      <table id="kinds"></table>
+    </main>
+    <script src="raw-store.js"></script>
+    <script src="recorder-page.js"></script>
+  </body>
+</html>

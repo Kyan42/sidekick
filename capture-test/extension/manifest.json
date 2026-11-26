@@ -10,12 +10,12 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": ["content.js", "recorder.js"],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true
     }
   ],
-  "permissions": ["sidePanel", "storage", "tabs", "scripting"],
+  "permissions": ["sidePanel", "storage", "unlimitedStorage", "tabs", "scripting"],
   "host_permissions": ["<all_urls>"]
 }

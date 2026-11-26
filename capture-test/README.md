@@ -38,6 +38,23 @@ The log lives only in the extension's storage in this browser. Nothing is sent a
 
 The log does include other things you type and copy: messages, searches, addresses. Look it over before sharing it.
 
+## Raw recording (fixed inputs for evals)
+
+A second, much fuller record, kept apart from the log above, meant to be the fixed input that eval runs replay. Turn it on with "Start raw recording" in the panel. While it is on it stores:
+
+- every line the normal log writes (clicks, typing, tabs, pages...), with the full address (query values that look like tokens are replaced with `[hidden]`),
+- `view`: the text visible in the window, in visual lines, with the values of visible fields as `[label: value]`. Taken when a page loads or changes address, when a tab comes to the front, when scrolling stops, shortly after each click, Enter, paste or edit, after a pause in typing, and when the page changes by itself (a new message), at most every few seconds. An unchanged view after an action is stored as `same: true` with no text.
+- `pagetext`: the page's whole rendered text, once per load or address change.
+- `label`: each time you set the task. Every record carries `task`, the task set when it was written (`''` = no task).
+
+Labelling: type what you are working on and press Set, or click a recent task. "No task" clears it. The toolbar badge shows the first letters of the current task while recording, so a stale label is easy to spot.
+
+Export… opens a page with counts per task and kind, Export (one `.jsonl` file in Downloads: a header line, then one record per line, oldest first) and Delete. Move exports into `capture-test/private/`, which git ignores.
+
+Kept out: values of password, card, code and other secret-looking fields, and card- or SSN-shaped numbers. Everything else is stored as shown, including mail and messages you read. It stays in this browser (IndexedDB) until you delete it.
+
+The listener for this is `extension/recorder.js` (capture-test only; the Sidekick build does not include it) and the store is `extension/raw-store.js`. Canvas apps such as Google Docs still show little text.
+
 ## Known gaps
 
 - Chrome's own pages (`chrome://`) and the Chrome Web Store cannot be watched.

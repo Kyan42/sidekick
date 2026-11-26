@@ -129,4 +129,53 @@ $('b-copy').addEventListener('click', () => copyText(asText(current), ''));
 // Note test's dev runner (capture-test/dev/run.html?log=...).
 $('b-copy-json').addEventListener('click', () => copyText(JSON.stringify(current), ' as JSON'));
 
+// ---------- raw recording ----------
+
+const rawSend = (msg) => chrome.runtime.sendMessage({ type: 'raw-control', ...msg }).catch(() => {});
+
+async function rawRefresh() {
+  const { rawOn = false, rawTask = '', rawTasks = [] } = await chrome.storage.local.get(['rawOn', 'rawTask', 'rawTasks']);
+  $('raw').classList.toggle('on', rawOn);
+  $('raw-toggle').textContent = rawOn ? 'Stop raw recording' : 'Start raw recording';
+  $('raw-state').textContent = rawOn ? '● recording' : 'off';
+  $('raw-task').textContent = rawTask || 'none';
+  const list = document.createDocumentFragment();
+  const buttons = document.createDocumentFragment();
+  for (const name of rawTasks) {
+    const option = document.createElement('option');
+    option.value = name;
+    list.append(option);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.className = name === rawTask ? 'current' : '';
+    b.addEventListener('click', () => rawSend({ action: 'label', task: name }));
+    buttons.append(b);
+  }
+  $('raw-recent-list').replaceChildren(list);
+  $('raw-recent').replaceChildren(buttons);
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (changes.rawOn || changes.rawTask || changes.rawTasks)) rawRefresh();
+});
+
+$('raw-toggle').addEventListener('click', async () => {
+  const { rawOn = false } = await chrome.storage.local.get('rawOn');
+  rawSend({ action: rawOn ? 'stop' : 'start' });
+});
+
+$('raw-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const task = $('raw-input').value.trim();
+  if (!task) return;
+  rawSend({ action: 'label', task });
+  $('raw-input').value = '';
+});
+
+$('raw-none').addEventListener('click', () => rawSend({ action: 'label', task: '' }));
+
+$('raw-open').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('recorder.html') }));
+
+rawRefresh();
 refresh();

@@ -182,3 +182,38 @@ textarea {
   color: var(--text);
   font: 11px/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
 }
+
+.raw {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.raw.on {
+  border-color: #c5221f;
+}
+.raw-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.raw-row input {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.raw-recent button {
+  font-size: 12px;
+}
+.raw-recent button.current {
+  border-color: #c5221f;
+  font-weight: 600;
+}

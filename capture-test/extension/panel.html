@@ -20,6 +20,24 @@
         <button id="b-clear">Clear</button>
         <button id="b-note">Note test</button>
       </div>
+      <section id="raw" class="raw">
+        <div class="raw-row">
+          <button id="raw-toggle">Start raw recording</button>
+          <span id="raw-state" class="hint"></span>
+          <button id="raw-open">Export…</button>
+        </div>
+        <div class="raw-row">
+          <span class="hint">Task:</span>
+          <b id="raw-task">none</b>
+        </div>
+        <form id="raw-form" class="raw-row">
+          <input id="raw-input" list="raw-recent-list" placeholder="What are you working on?" autocomplete="off" />
+          <datalist id="raw-recent-list"></datalist>
+          <button type="submit">Set</button>
+          <button type="button" id="raw-none">No task</button>
+        </form>
+        <div id="raw-recent" class="raw-row raw-recent"></div>
+      </section>
       <p class="hint">
         Newest first. The log holds what you type and copy, except in password and card fields. It stays in this
         browser until you clear it.
