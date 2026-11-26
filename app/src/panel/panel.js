@@ -389,21 +389,24 @@ const foot = h(
 
 const banner = h('div', { class: 'banner', role: 'status', hidden: true });
 
-// Home view: your tasks, in one card with the owl perched on it. The parts are
-// built once and patched, so the owl's animation is never restarted by a redraw.
+// Home view: the one task you're on (State.current) in a card with the owl
+// perched on it, then a quiet list of your other tasks. The parts are built once
+// and patched, so the owl's animation is never restarted by a redraw.
 const homeModel = h('div', { class: 'home-model' });
 const homeWait = h('p', { class: 'home-wait', hidden: true });
 const homeGreet = h('p', { class: 'home-greet' });
 const owlPerch = h('div', { class: 'owl-perch' });
+const nowBody = h('div', { class: 'now-body' });
+const nowCard = h('div', { class: 'task-card now-card' }, owlPerch, nowBody);
+const otherHead = h('h2', { class: 'other-head' }, 'Also on the go');
 const homeRows = h('div', { class: 'task-rows' });
 const homeDone = h('div', { class: 'task-rows done-rows', hidden: true });
-const homeRule = h('div', { class: 'card-rule' });
 const homeFoot = h('div', { class: 'card-foot' });
-const homeCard = h('div', { class: 'task-card' }, owlPerch, homeRows, homeDone, homeRule, homeFoot);
+const otherList = h('section', { class: 'other', 'aria-label': 'Your other tasks' }, otherHead, homeRows, homeDone, homeFoot);
 // The way back into a conversation once there is one (the chat is otherwise
 // reached only by asking).
 const homeConv = h('button', { type: 'button', class: 'conv-link', hidden: true, onclick: () => show('chat') });
-const homeMain = h('div', { class: 'home-main' }, homeGreet, homeCard, homeConv);
+const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, otherList, homeConv);
 const viewHome = h(
   'section',
   { class: 'view', id: 'view-home', 'aria-label': 'Your tasks' },
@@ -2550,34 +2553,43 @@ async function setResearchOptions(fields, done) {
 /* Home: your tasks                                                       */
 /* ====================================================================== */
 
-const HOME_ROWS = 6; // unfinished tasks shown on Home before "N more"
-const NOW_MS = 15 * 60_000; // a task is the one you're on if its latest note is this recent
+const HOME_ROWS = 5; // other unfinished tasks shown on Home before "N more"
 const WEEK_MS = 7 * 24 * 3600_000;
-const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 function greeting(d = new Date()) {
   const hr = d.getHours();
   return hr < 5 ? 'Late night' : hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
 }
 
-// The task you're on now: the one the latest note was filed into, if that was recent.
-function currentEpisodeId() {
-  const n = S.liveNote;
-  if (!n || typeof n.episodeId !== 'number' || S.state?.capture?.paused) return null;
-  return Date.now() - Number(n.t) < NOW_MS ? n.episodeId : null;
+// The one task Home leads with: State.current from the core (the task in front,
+// or the one worked on last). A core older than that field sends none, so fall
+// back to the most recently worked unfinished task, shown as the last one.
+function currentTask(st, eps) {
+  if (st?.current && typeof st.current.episodeId === 'number') return st.current;
+  if (st && 'current' in st) return null;
+  const e = eps?.find((x) => !x.finished);
+  return e ? { episodeId: e.id, title: e.title, state: 'last', lastT: e.lastT, note: null, todayMs: 0 } : null;
+}
+
+// "32 min", "1 h 10 min": time spent on a task today.
+function timeOnTask(ms) {
+  const min = Math.round(ms / 60_000);
+  if (min < 1) return 'Under a minute';
+  if (min < 60) return `${min} min`;
+  const hrs = Math.floor(min / 60);
+  const rest = min % 60;
+  return rest ? `${hrs} h ${rest} min` : `${hrs} h`;
 }
 
 // One mark per row; the most useful one wins.
-function taskStatus(e, nowId) {
+function taskStatus(e) {
   if (S.state?.nudge?.episodeId === e.id) return 'reminder';
   if (e.research === 'done') return 'research';
   if (e.research === 'sending') return 'looking';
-  if (e.id === nowId) return 'now';
   return null;
 }
 
 const STATUS_LABEL = {
-  now: 'You’re on this now',
   research: 'Research ready',
   reminder: 'Reminder waiting',
   looking: 'Looking it up',
@@ -2592,12 +2604,33 @@ function statusMark(kind) {
   return h('span', { class: `mark mark-${kind}`, role: 'img', 'aria-label': label, title: label }, kids);
 }
 
-function taskRow(e, nowId, done = false) {
+function taskRow(e, done = false) {
   return h(
     'button',
     { type: 'button', class: `task-row${done ? ' is-done' : ''}`, 'data-ep': String(e.id), onclick: () => openEpisode(e.id, 'home') },
     h('span', { class: 'task-name' }, str(e.title) || 'Untitled task'),
-    statusMark(done ? 'done' : taskStatus(e, nowId)),
+    statusMark(done ? 'done' : taskStatus(e)),
+  );
+}
+
+// The card's content: "Right now" (or "Last on · 12 minutes ago"), the task's
+// name, its latest note (what you're doing in it) and today's time on it.
+function nowTask(cur, paused) {
+  const isNow = cur.state === 'now' && !paused;
+  const note = cur.note ? str(cur.note.note).trim() || str(cur.note.subject).trim() : '';
+  const today = cur.todayMs >= 60_000 ? `${timeOnTask(cur.todayMs)} today` : '';
+  return h(
+    'button',
+    {
+      type: 'button',
+      class: `now-task${isNow ? ' is-now' : ''}`,
+      'data-ep': String(cur.episodeId),
+      onclick: () => openEpisode(cur.episodeId, 'home'),
+    },
+    h('span', { class: 'now-label' }, isNow ? h('span', { class: 'now-dot', 'aria-hidden': 'true' }) : null, isNow ? 'Right now' : `Last on · ${agoLong(cur.lastT)}`),
+    h('span', { class: 'now-title' }, str(cur.title) || 'Untitled task'),
+    note && h('span', { class: 'now-note' }, note),
+    today && h('span', { class: 'now-meta' }, today),
   );
 }
 
@@ -2623,36 +2656,33 @@ function renderHome() {
 
   const paused = !!st.capture?.paused;
   const now = Date.now();
-  const open = eps.filter((e) => !e.finished);
-  const done = eps.filter((e) => e.finished && now - Number(e.submittedT ?? e.lastT) < WEEK_MS);
-  const n = open.length;
-  homeGreet.textContent = paused
-    ? 'Paused. Nothing new is being noticed.'
-    : n === 0
-      ? `${greeting()}.`
-      : `${greeting()}. ${NUMBER_WORDS[n] ?? n} ${n === 1 ? 'thing' : 'things'} on the go.`;
+  const cur = currentTask(st, eps);
+  homeGreet.textContent = paused ? 'Paused. Nothing new is being noticed.' : `${greeting()}.`;
 
-  // Keep focus on the same row or link across the redraw.
-  const active = homeCard.contains(document.activeElement) ? document.activeElement : null;
+  // Keep focus on the same task or link across the redraw.
+  const active = homeMain.contains(document.activeElement) ? document.activeElement : null;
   const focusEp = active?.dataset?.ep;
   const focusFk = active?.dataset?.fk;
-  const nowId = currentEpisodeId();
 
-  if (eps.length === 0) {
+  // The task you're on (or were on last).
+  if (cur) put(nowBody, nowTask(cur, paused));
+  else
     put(
-      homeRows,
+      nowBody,
       h('p', { class: 'task-empty' }, paused ? 'Capture is paused. Resume it to start noticing your tasks.' : 'Nothing yet. Your tasks show up here as you work in Chrome.'),
     );
-  } else if (n === 0) {
-    put(homeRows, h('p', { class: 'task-empty' }, 'Nothing unfinished.'));
-  } else {
-    put(homeRows, open.slice(0, HOME_ROWS).map((e) => taskRow(e, nowId)));
-  }
+
+  // Everything else, quietly, underneath.
+  const others = eps.filter((e) => !e.finished && e.id !== cur?.episodeId);
+  const done = eps.filter((e) => e.finished && e.id !== cur?.episodeId && now - Number(e.submittedT ?? e.lastT) < WEEK_MS);
+  otherList.hidden = others.length === 0 && done.length === 0;
+  otherHead.hidden = others.length === 0;
+  put(homeRows, others.slice(0, HOME_ROWS).map((e) => taskRow(e)));
 
   homeDone.hidden = !S.showDone || done.length === 0;
-  put(homeDone, homeDone.hidden ? null : done.map((e) => taskRow(e, nowId, true)));
+  put(homeDone, homeDone.hidden ? null : done.map((e) => taskRow(e, true)));
 
-  const more = n - Math.min(n, HOME_ROWS);
+  const more = others.length - Math.min(others.length, HOME_ROWS);
   put(
     homeFoot,
     done.length > 0 &&
@@ -2665,11 +2695,10 @@ function renderHome() {
     h('span', { class: 'card-fill' }),
     h('button', { type: 'button', class: 'card-link', 'data-fk': 'all', onclick: showAllTasks }, more > 0 ? `${more} more` : 'All tasks'),
   );
-  homeRule.hidden = homeFoot.hidden = eps.length === 0;
   syncConvLink();
 
-  if (focusEp) homeCard.querySelector(`[data-ep="${CSS.escape(focusEp)}"]`)?.focus();
-  else if (focusFk) homeCard.querySelector(`[data-fk="${CSS.escape(focusFk)}"]`)?.focus();
+  if (focusEp) homeMain.querySelector(`[data-ep="${CSS.escape(focusEp)}"]`)?.focus();
+  else if (focusFk) homeMain.querySelector(`[data-fk="${CSS.escape(focusFk)}"]`)?.focus();
 }
 
 function toggleDone() {

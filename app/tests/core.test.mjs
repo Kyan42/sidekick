@@ -35,7 +35,7 @@ async function makeCore({ events = [], status = 'available', paused = false, sto
   return { core, sw, sent, clock, availability, ask: (msg) => core.handle({ to: 'core', ...msg }) };
 }
 
-const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges'];
+const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges', 'current'];
 
 function assertState(s) {
   assert.deepEqual(Object.keys(s).sort(), [...STATE_KEYS].sort());
@@ -103,6 +103,25 @@ test('events: appended, deduplicated, filed into episodes; note and state broadc
   // list-episodes and get-episode
   const list = await ask({ type: 'list-episodes' });
   assert.equal(list.length, s.memory.episodeCount);
+
+  // State.current: one task, with its latest note and today's time
+  const cur = s.current;
+  assert.ok(cur, 'a current task once memory holds tasks');
+  assert.deepEqual(Object.keys(cur).sort(), ['episodeId', 'lastT', 'note', 'state', 'title', 'todayMs']);
+  assert.ok(cur.state === 'now' || cur.state === 'last');
+  const curEp = list.find((x) => x.id === cur.episodeId);
+  assert.ok(curEp, 'the current task is in memory');
+  assert.equal(cur.title, curEp.title);
+  const curNotes = notes.filter((m) => m.note.episodeId === cur.episodeId);
+  assert.equal(cur.note.note, curNotes.at(-1).note.note, 'its latest note');
+  assert.equal(cur.lastT, curNotes.at(-1).note.t);
+  assert.ok(cur.todayMs >= 0);
+  // Leaving Chrome: the same task stays current, but as the one worked on last.
+  clock.now += 1000;
+  await ask({ type: 'event', event: { id: 'test-left', t: clock.now, tabId: null, title: '', url: '', kind: 'focus', text: 'left Chrome (another app in front)' } });
+  const away = (await ask({ type: 'get-state' })).current;
+  assert.equal(away.state, 'last');
+  assert.equal(away.episodeId, cur.episodeId);
   for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].lastT >= list[i].lastT, 'most recently active first');
   assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'finished', 'firstT', 'id', 'lastT', 'research', 'sites', 'submittedT', 'title']);
   for (const x of list) {

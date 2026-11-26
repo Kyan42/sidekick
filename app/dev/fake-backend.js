@@ -387,6 +387,7 @@
       detail: 'Chrome reports that this device isn’t eligible for the on-device model.',
     },
     paused: { label: 'Capture paused', paused: true },
+    'not-on-task': { label: 'Home: not on a task right now', notOnTask: true },
     empty: { label: 'First run (empty memory)', empty: true, request: 'Where did I leave off yesterday?' },
     big: { label: 'Large memory (14 episodes)', big: true, request: 'Where was I with the rental flats?', force: 'big' },
     starting: { label: 'Core slow to start (7 s)', quietFor: 7000, request: 'Where did I leave off with the application?' },
@@ -441,6 +442,28 @@
     state.memory.burstCount = episodes.reduce((n, e) => n + e.burstCount, 0);
     const notes = allNotes();
     state.memory.lastNote = notes.length ? clone(notes[notes.length - 1]) : null;
+    if (!sc.oldCore) state.current = currentTask();
+  }
+
+  // State.current, as the core builds it: the most recently worked task, or the task a waiting
+  // reminder is about (a reminder is raised when its task's page comes back in front). It is 'now'
+  // (in front, the person at Chrome) unless the scenario says the person is elsewhere or capture is paused.
+  function currentTask() {
+    const reminded = state.nudge ? episodes.find((e) => e.id === state.nudge.episodeId) : null;
+    const ep = reminded ?? [...episodes].filter((e) => !e.finished).sort((a, b) => b.lastT - a.lastT)[0];
+    if (!ep) return null;
+    const last = ep.notes[ep.notes.length - 1];
+    const day = new Date(NOW);
+    day.setHours(0, 0, 0, 0);
+    const from = Math.max(ep.firstT, day.getTime());
+    return {
+      episodeId: ep.id,
+      title: ep.title,
+      state: sc.notOnTask || sc.paused ? 'last' : 'now',
+      lastT: last ? last.t : ep.lastT,
+      note: last ? { t: last.t, subject: last.subject, note: last.note } : null,
+      todayMs: ep.lastT > from ? Math.min(ep.lastT - from, 2 * HOUR) * 0.6 : 0,
+    };
   }
   syncMemory();
 
@@ -466,7 +489,10 @@
     }, 0);
   }
 
-  const emitState = () => broadcast({ to: 'panel', type: 'state', state: clone(state) });
+  const emitState = () => {
+    if (!sc.oldCore) state.current = currentTask();
+    broadcast({ to: 'panel', type: 'state', state: clone(state) });
+  };
 
   function summary(e) {
     const { pages, fields, notes, ...rest } = e;

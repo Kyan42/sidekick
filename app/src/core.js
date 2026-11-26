@@ -126,6 +126,48 @@ export function createCore({ generate, availability = chromeAvailability, store,
       research: research.view(),
       nudge: nudges.nudge(),
       nudges: nudges.view(),
+      current: currentTask(),
+    };
+  }
+
+  /**
+   * The one task the person is on (CONTRACT.md, State.current): the task of the page in front
+   * while they are at Chrome ('now'), otherwise the task they worked on last ('last'). Standing
+   * episodes (Email, Calendar) are not tasks. With it: its latest note and how long its notes
+   * covered today.
+   */
+  function currentTask() {
+    const eps = pipeline.episodes();
+    const filed = pipeline.filed();
+    const task = (id) => {
+      const ep = id == null ? null : eps.find((x) => x.id === id);
+      return ep && !ep.standing ? ep : null;
+    };
+    let ep = null;
+    let state = 'last';
+    const front = pipeline.front();
+    if (front?.episodeId != null && nudges.presence().focused) {
+      ep = task(front.episodeId);
+      if (ep) state = 'now';
+    }
+    if (!ep) {
+      for (let i = filed.length - 1; i >= 0 && !ep; i--) if (filed[i].ok) ep = task(filed[i].episodeId);
+    }
+    if (!ep) return null;
+    const bursts = filed.filter((b) => b.ok && b.episodeId === ep.id);
+    const last = bursts[bursts.length - 1];
+    const day = new Date(clock());
+    day.setHours(0, 0, 0, 0);
+    const dayStart = day.getTime();
+    let todayMs = 0;
+    for (const b of bursts) if (b.endT > dayStart) todayMs += Math.max(0, b.endT - Math.max(b.startT ?? b.endT, dayStart));
+    return {
+      episodeId: ep.id,
+      title: ep.title ?? '',
+      state,
+      lastT: last ? last.endT : (ep.lastT ?? null),
+      note: last ? { t: last.endT, subject: last.subject ?? '', note: last.note ?? '' } : null,
+      todayMs,
     };
   }
 
@@ -227,6 +269,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
           nudges.event(msg.event);
           research.tick(clock());
           pipeline.tick();
+          pushState(); // the task in front (State.current) follows tab switches and focus; unchanged state is not re-sent
         }
         return Promise.resolve({ ok: true });
       case 'get-state':

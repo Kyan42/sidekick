@@ -65,6 +65,19 @@ type State = {
     awayMs: number;       // how long away from a task before coming back counts; default 20 minutes
     counts: { shown: number; caughtUp: number; later: number; muted: number; expired: number }; // kept locally
   };
+  current: CurrentTask | null; // the one task the person is on, or worked on last; null when memory holds no task
+};
+
+// The one task Home leads with. 'now': the page in front belongs to this task and the person is at
+// Chrome (focused, not idle). Otherwise 'last': the task of the latest filed note. Standing episodes
+// (Email, Calendar) are never the current task. Built by code; no model call.
+type CurrentTask = {
+  episodeId: number;
+  title: string;
+  state: 'now' | 'last';
+  lastT: number | null;   // when its latest note's burst ended
+  note: { t: number; subject: string; note: string } | null; // its latest note
+  todayMs: number;        // how much of today its filed bursts cover (0 if none today)
 };
 
 // A reminder. Every field is built by code from memory; no model call decides or words one.
