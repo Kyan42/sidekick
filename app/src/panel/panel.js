@@ -42,6 +42,7 @@ function add(el, kids) {
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
+  more: ['M5.5 12h.01', 'M12 12h.01', 'M18.5 12h.01'],
   chip: ['M7 7h10v10H7z', 'M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5'],
   cloud: ['M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.5 4.5 0 0 0 7.5 18.5z'],
   code: ['M9 8l-4 4 4 4', 'M15 8l4 4-4 4'],
@@ -767,8 +768,12 @@ function renderChat() {
 }
 
 // The ask box shows on Home and in the chat, once the model is ready.
+// On a task page it asks about that task (one of the person's own; a hidden task can't be asked about).
+function taskComposer() {
+  return S.view === 'memory' && S.openId != null && !!S.detail && !S.detail.hidden;
+}
 function syncComposer() {
-  composer.hidden = (!modelReady() && !!S.state) || (S.view !== 'home' && S.view !== 'chat');
+  composer.hidden = (!modelReady() && !!S.state) || (S.view !== 'home' && S.view !== 'chat' && !taskComposer());
 }
 
 // The chat with nothing in it, after "New": one quiet line. The examples and the
@@ -1241,8 +1246,8 @@ function updateComposer() {
   } else {
     replyTo.hidden = true;
     put(replyTo);
-    textarea.placeholder = mode === 'running' ? 'Working on it…' : S.view === 'chat' && S.turns.length ? 'Ask a follow-up…' : 'Ask about a task…';
-    textarea.setAttribute('aria-label', 'Ask about your tasks');
+    textarea.placeholder = mode === 'running' ? 'Working on it…' : taskComposer() ? 'Ask about this task…' : S.view === 'chat' && S.turns.length ? 'Ask a follow-up…' : 'Ask about a task…';
+    textarea.setAttribute('aria-label', taskComposer() ? `Ask about “${str(S.detail.title)}”` : 'Ask about your tasks');
   }
 
   if (mode === 'running') {
@@ -1279,7 +1284,7 @@ function onSubmit(e) {
   if (!text) return;
   const turn = activeTurn();
   if (turn?.status === 'asking') sendReply(turn, text);
-  else if (!turn) startTurn(text);
+  else if (!turn) startTurn(text, taskComposer() ? { episodeId: S.openId } : {});
   else return; // still running: keep the draft
   textarea.value = '';
   autosize();
@@ -1595,7 +1600,8 @@ function renderNudge() {
 
 function renderSlot() {
   const nEl = nudgeCard.el;
-  const oEl = offerCard.el;
+  // On the offered task's own page the offer is a row of that page instead.
+  const oEl = S.view === 'memory' && S.openId != null && offerCard.o?.episodeId === S.openId ? null : offerCard.el;
   const kids = [];
   if (nEl && oEl) {
     if (S.rs.front === 'offer') kids.push(oEl, nudgePeek());
@@ -2282,6 +2288,8 @@ let watchTimer = 0;
 let watchUntil = 0;
 
 function detailNeedsWatch(d) {
+  // An open question on its way: its answer only arrives through get-episode.
+  if (Array.isArray(d?.openQuestions) && d.openQuestions.some((x) => x?.state === 'sending')) return true;
   const r = d?.researchDetail;
   if (!r) return false;
   if (r.state === 'sending') return true;
@@ -2343,166 +2351,29 @@ async function checkNudgeResearch() {
   }
 }
 
-/* ----- the Research section on a task's page ----- */
-
-function researchSection(d) {
-  const r = d?.researchDetail;
-  if (!researchOptions(S.state) || !r || typeof r !== 'object') return null;
-  const blocks = { offered: offeredBlock, sending: sendingBlock, done: resultBlock, failed: failedBlock, declined: declinedBlock };
-  const build = blocks[r.state];
-  if (!build) return null;
-  const went = r.state === 'sending' || r.state === 'done' || r.state === 'failed';
-  return h(
-    'section',
-    { class: 'section research', id: 'research-section', 'aria-labelledby': 'research-head' },
-    h('h3', { id: 'research-head', tabindex: '-1', 'data-fk': 'research-head' }, 'Research', went && marker('cloud', 'Gemini', 'This question was sent to Google’s Gemini')),
-    build(d, r),
-  );
-}
-
-const researchQuestion = (r) => h('blockquote', { class: 'rs-question' }, str(r.question));
-
-function offeredBlock(d, r) {
-  const offer = currentOffer();
-  const live = offer && offer.episodeId === d.id ? offer : null;
-  const o = { episodeId: d.id, title: str(d.title), subject: str(r.subject).trim(), question: str(r.question).trim(), prevSentT: r.sentT };
-  if (!o.subject || !o.question) return h('p', { class: 'rs-quiet' }, 'Research was suggested for this task.');
-  const form = questionForm(o, 'detail');
-  return h(
-    'div',
-    { class: 'rs-card' },
-    h(
-      'p',
-      { class: 'offer-picked' },
-      marker('on_device', 'on-device', 'Picked by the model on this device'),
-      h('span', {}, 'Suggested ', typeof r.offeredT === 'number' ? inText(r.offeredT) : '', '. Picked ', h('b', {}, `“${o.subject}”`), ' on this device. Nothing has been sent.'),
-    ),
-    form.el,
-    leaveLines(o, `rq-detail-${d.id}`, live ? live.search : null),
-    h('div', { class: 'rs-actions' }, form.send),
-    h('div', { class: 'nudge-mute' }, h('button', { type: 'button', class: 'nudge-mute-btn', 'data-fk': 'rq-never', onclick: () => declineFromDetail(d) }, 'Don’t suggest for this task')),
-  );
-}
-
-function sendingBlock(d, r) {
-  const since = typeof r.sentT === 'number' ? r.sentT : Date.now();
-  ensureTicker();
-  return h(
-    'div',
-    { class: 'rs-card' },
-    h(
-      'div',
-      { class: 'working rs-working', role: 'status' },
-      h('span', { class: 'dots cloud', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-      h('span', {}, 'Looking it up with Google’s Gemini…'),
-      h('span', { class: 'elapsed', 'data-since': String(since) }, elapsedText(since)),
-    ),
-    h('p', { class: 'rs-asked' }, `Sent ${inText(since)}. Only this question left the device:`),
-    researchQuestion(r),
-  );
-}
-
-function declinedBlock() {
-  return h('p', { class: 'rs-quiet' }, 'You chose not to look anything up for this task.');
-}
-
-function failedBlock(d, r) {
-  const o = { episodeId: d.id, title: str(d.title), subject: str(r.subject).trim(), question: str(r.question).trim(), prevSentT: r.sentT };
-  const form = questionForm(o, 'retry');
-  return h(
-    'div',
-    { class: 'rs-failed' },
-    h(
-      'div',
-      { class: 'error-block' },
-      icon('alert'),
-      h('div', {}, h('strong', {}, 'The lookup didn’t finish'), h('p', {}, str(r.error).trim() || 'Gemini didn’t send an answer.')),
-      h('div', { class: 'error-actions' }, form.send, typeof r.sentT === 'number' && h('span', {}, `Sent ${inText(r.sentT)}`)),
-    ),
-    h('p', { class: 'rs-asked' }, 'The question that was sent:'),
-    researchQuestion(r),
-    S.rs.notSent.get(d.id) && h('p', { class: 'rq-hint', role: 'status' }, S.rs.notSent.get(d.id)),
-    !cloudReady() && h('p', { class: 'rq-hint' }, 'The cloud isn’t set up in this build, so it can’t be sent again.'),
-  );
-}
-
 const STATUS = {
   done: ['check', 'Done in your notes'],
   started: ['ringdot', 'Started in your notes'],
   no_evidence: ['ring', 'Not found in your notes'],
 };
 
-function resultBlock(d, r) {
-  const res = r.result && typeof r.result === 'object' ? r.result : null;
-  if (!res) return h('p', { class: 'rs-quiet' }, 'The answer was stored without its text.');
-  const subject = str(r.subject).trim();
-  const app = r.kind === 'application';
-  const items = (Array.isArray(res.items) ? res.items : []).filter((x) => x && typeof x === 'object' && str(x.name).trim()).slice(0, 8);
-  const sources = (Array.isArray(res.sources) ? res.sources : []).filter((x) => x && typeof x === 'object');
-  const summary = str(res.summary).trim();
-  const deadline = str(res.deadline).trim();
-  const caveats = str(res.caveats).trim();
-  const html = str(res.suggestionsHtml).trim();
-  const searched = res.searched === true;
-  const checked = items.filter((x) => STATUS[x.status]).length;
-  const sentT = typeof r.sentT === 'number' ? r.sentT : r.offeredT;
+/* ----- open questions: the task's own searches, looked up ----- */
 
-  const checkLine = !app
-    ? null
-    : checked === items.length
-      ? 'Checked against your notes on this device'
-      : checked === 0
-        ? 'Not checked against your notes yet'
-        : 'Checked against your notes on this device, where marked';
-
-  return h(
-    'div',
-    { class: 'rs-card' },
-    h('p', { class: 'rs-asked' }, typeof sentT === 'number' ? `Asked ${inText(sentT)}, ${searched ? 'with a web search' : 'without a web search'}` : searched ? 'Asked with a web search' : 'Asked without a web search'),
-    researchQuestion(r),
-    !searched &&
-      h('p', { class: 'rs-warn' }, icon('alert', 'sm'), h('span', {}, 'This came from the model’s memory, not a web search. Dates and deadlines may be out of date.')),
-    res.known === false && h('p', { class: 'rs-unknown' }, `Gemini found nothing reliable about “${subject}”.`),
-    summary && h('p', { class: 'rs-summary' }, summary),
-    deadline && h('p', { class: 'rs-deadline' }, icon('calendar', 'sm'), h('span', {}, h('b', {}, 'Deadline: '), deadline)),
-    items.length > 0 &&
-      h(
-        'div',
-        { class: 'rs-items' },
-        h('h4', {}, app ? 'What it asks for' : 'Key points'),
-        checkLine && h('p', { class: 'rs-checked' }, marker('on_device', 'on-device', 'Each item is checked against this task’s notes by the model on this device'), h('span', {}, checkLine)),
-        h('ul', { class: `rs-list${app ? ' app' : ''}` }, items.map((x) => itemRow(x, app))),
-      ),
-    caveats && h('p', { class: 'rs-caveats' }, h('b', {}, 'Worth knowing: '), caveats),
-    sources.length > 0 && h('div', { class: 'rs-sources' }, h('h4', {}, 'Sources'), h('ul', {}, sources.map(sourceItem))),
-    html && suggestionsFrame(html),
-    h(
-      'p',
-      { class: 'rs-foot' },
-      marker('cloud', 'cloud', 'Answered by a cloud model'),
-      h('span', {}, [str(res.model).trim() ? `Answered by ${str(res.model).trim()}` : 'Answered', duration(res.ms) && `in ${duration(res.ms)}`, typeof r.doneT === 'number' && `· ${dayTime(r.doneT)}`].filter(Boolean).join(' ')),
-    ),
-  );
-}
-
-function itemRow(x, app) {
-  const st = app ? STATUS[x.status] : null;
-  const detail = str(x.detail).trim();
-  return h(
-    'li',
-    { class: 'rs-item', 'data-status': app ? (st ? x.status : 'unchecked') : 'none' },
-    h('span', { class: 'rs-mark' }, app ? icon(st ? st[0] : 'ring', 'sm') : h('i')),
-    h(
-      'div',
-      { class: 'rs-item-body' },
-      h('p', { class: 'rs-name' }, str(x.name).trim()),
-      detail && h('p', { class: 'rs-detail' }, detail),
-      app &&
-        (st
-          ? h('span', { class: 'rs-status' }, marker('on_device', st[1], 'Checked against your notes on this device'))
-          : h('span', { class: 'rs-status' }, h('span', { class: 'tag rs-unchecked' }, 'Not checked yet'))),
-    ),
-  );
+// 'send' | 'later' | 'never' for a task's offered open questions.
+async function openQuestionsAct(q, action) {
+  const id = q.episodeId;
+  if (action === 'send') S.rs.openSending = id;
+  else S.rs.openGone = `${id}:${q.t}`;
+  renderHome();
+  try {
+    applyState(await request('research-action', { episodeId: id, action: `open-${action}` }, { patience: 15_000 }));
+  } catch {
+    // the banner says the core is not answering
+  }
+  if (S.rs.openSending === id) S.rs.openSending = null;
+  renderHome();
+  if (S.openId === id) await loadDetail(id, { quiet: true });
+  if (action === 'send') watchResearch();
 }
 
 // Only http(s) links become links; anything else is shown as text.
@@ -3071,6 +2942,9 @@ function renderMemory() {
   memDetail.hidden = !inDetail;
   if (inDetail) renderDetail();
   else renderEpisodeList();
+  syncComposer();
+  updateComposer();
+  renderSlot(); // the offer for an open task is a row of its page, not a card above it
 }
 
 function renderEpisodeList() {
@@ -3196,6 +3070,8 @@ function openEpisode(id, from = 'memory') {
   if (S.view !== 'memory') show('memory');
   S.openId = id;
   S.detail = undefined;
+  S.allNotes = false;
+  S.taskMenu = null;
   // Opening the task shows its research, so the "ready" row has done its job.
   if (S.rs.sent?.episodeId === id && S.rs.sent.phase !== 'sending') {
     S.rs.sent = null;
@@ -3257,37 +3133,32 @@ function closeEpisode() {
   epListEl.querySelector(`[data-ep="${CSS.escape(String(id))}"]`)?.focus();
 }
 
-function askAbout(title) {
-  show('chat');
-  textarea.value = `Where did I leave off with “${str(title)}”?`;
-  autosize();
-  updateComposer();
-  textarea.focus();
-  textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-}
-
+// The task page (T1, "resume first", 2026-11-26): where you left off, what's
+// left (when research came back), then the notes before that. Ask is the
+// composer below, scoped to this task; Edit and Remove sit under the ⋯ menu.
 function renderDetail() {
   const d = S.detail;
+  const mine = d && d.user && !d.hidden;
   const bar = h(
     'div',
-    { class: 'subbar' },
-    h('button', { type: 'button', class: 'quiet back', onclick: closeEpisode }, icon('back'), BACK_LABEL[S.detailFrom] ?? 'All tasks'),
+    { class: 'subbar task-bar' },
+    h('button', { type: 'button', class: 'quiet back', 'data-fk': 'back', onclick: closeEpisode }, icon('back'), BACK_LABEL[S.detailFrom] ?? 'All tasks'),
+    h('span', { class: 'subbar-fill' }),
+    mine && taskMenu(d),
   );
   let body;
   if (d === undefined) body = h('p', { class: 'loading' }, 'Opening task…');
   else if (d === null) body = h('div', { class: 'mem-empty' }, h('h2', {}, 'Not in memory'), h('p', {}, 'This task isn’t in memory any more. It may have been cleared.'));
   else {
-    const notes = Array.isArray(d.notes) ? d.notes : [];
-    const pages = Array.isArray(d.pages) ? d.pages : [];
-    const fields = Array.isArray(d.fields) ? d.fields : [];
-    const askDisabled = !modelReady() || !!activeTurn();
+    const notes = (Array.isArray(d.notes) ? d.notes : []).filter((n) => n && typeof n === 'object');
     body = h(
       'div',
-      { class: 'detail' },
+      { class: 'detail t1' },
       h('h2', { class: 'detail-title', tabindex: '-1' }, str(d.title) || 'Untitled task'),
-      d.hidden && h('p', { class: 'detail-hidden' }, d.user ? 'You removed this task. Its notes are kept here.' : 'Hidden: this activity fit none of your tasks.'),
-      d.active && h('p', { class: 'active-mark' }, 'Active in the last 30 minutes'),
+      d.user && S.editTask !== d.id && d.desc && h('p', { class: 'detail-desc' }, str(d.desc)),
+      d.user && S.editTask === d.id && taskEditor(d),
       submittedTag(d, 'p', 'detail-tags'),
+      d.hidden && h('p', { class: 'detail-hidden' }, d.user ? 'You removed this task. Its notes are kept here.' : 'Hidden: this activity fit none of your tasks.'),
       d.hidden && d.suggest &&
         h(
           'div',
@@ -3300,43 +3171,20 @@ function renderDetail() {
             h('button', { type: 'button', 'data-fk': 'suggest-no', title: 'Keeps it hidden, and stops suggesting that task for it', onclick: () => answerSuggestion(d, 'no') }, 'No, keep it hidden'),
           ),
         ),
-      d.user && S.editTask !== d.id && d.desc && h('p', { class: 'detail-desc' }, str(d.desc)),
-      d.user && S.editTask === d.id && taskEditor(d),
-      d.about && h('p', { class: 'detail-about' }, str(d.about)),
-      h('p', { class: 'detail-meta' }, [range(d.firstT, d.lastT), plural(d.burstCount || notes.length, 'note'), (d.sites ?? []).map(str).join(', ')].filter(Boolean).join(' · ')),
-      h(
-        'div',
-        { class: 'detail-actions' },
-        // Ask answers from the person's own tasks only, so a hidden one cannot be asked about.
-        !d.hidden &&
-          h(
-            'button',
-            { type: 'button', class: 'primary', disabled: askDisabled, title: askDisabled ? (modelReady() ? 'Finish the current request first' : 'The on-device model isn’t ready') : null, onclick: () => askAbout(d.title) },
-            icon('ask', 'sm'),
-            'Ask about this',
-          ),
-        d.user && d.hidden && h('button', { type: 'button', class: 'primary', 'data-fk': 'task-restore', onclick: () => restoreTask(d) }, 'Put back on my list'),
-        !d.user && d.hidden && h('button', { type: 'button', class: 'primary', 'data-fk': 'task-promote', title: 'Adds it to your tasks with its notes. You can rename it afterwards.', onclick: () => promoteTask(d.id) }, 'Make this a task'),
-        d.hidden && mergePicker(d),
-        d.user && !d.hidden && S.editTask !== d.id && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-edit', onclick: () => editTask(d.id) }, 'Edit'),
-        d.user && !d.hidden && h('button', { type: 'button', class: 'quiet', 'data-fk': 'task-remove', title: 'Takes it off your list. Its notes are kept, and adding the same name brings it back.', onclick: () => removeTask(d.id) }, 'Remove task'),
-      ),
-      researchSection(d),
-      pages.length > 0 &&
-        h('section', { class: 'section' }, h('h3', {}, 'Pages'), h('ul', { class: 'pages' }, pages.map((p) => h('li', {}, str(p))))),
-      fields.length > 0 &&
-        h('section', { class: 'section' }, h('h3', {}, 'Fields typed into'), h('ul', { class: 'chips' }, fields.map((f) => h('li', {}, str(f))))),
-      h(
-        'section',
-        { class: 'section' },
-        h('h3', {}, 'Notes', h('span', { class: 'count' }, String(notes.length))),
-        notes.length
-          ? h('ol', { class: 'notes' }, notes.map(noteRow))
-          : h('p', { class: 'loading' }, 'No notes yet.'),
-      ),
+      d.hidden &&
+        h(
+          'div',
+          { class: 'detail-actions' },
+          d.user && h('button', { type: 'button', class: 'primary', 'data-fk': 'task-restore', onclick: () => restoreTask(d) }, 'Put back on my list'),
+          !d.user && h('button', { type: 'button', class: 'primary', 'data-fk': 'task-promote', title: 'Adds it to your tasks with its notes. You can rename it afterwards.', onclick: () => promoteTask(d.id) }, 'Make this a task'),
+          mergePicker(d),
+        ),
+      leftOff(d, notes),
+      lookupsSection(d),
+      earlierNotes(notes),
     );
   }
-  // Keep focus (and the caret in the question field) across a re-render.
+  // Keep focus (and the caret in a field) across a re-render.
   const active = memDetail.contains(document.activeElement) ? document.activeElement : null;
   const fk = active?.dataset?.fk;
   const sel = active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
@@ -3351,6 +3199,235 @@ function renderDetail() {
     }
   }
   for (const ta of memDetail.querySelectorAll('textarea.rq-input')) growField(ta);
+  syncComposer();
+  updateComposer();
+}
+
+// ⋯ on the task page: Edit and Remove, out of the way until wanted. A click elsewhere closes it.
+document.addEventListener('pointerdown', (ev) => {
+  if (S.taskMenu == null || ev.target.closest?.('.task-menu-wrap')) return;
+  S.taskMenu = null;
+  if (S.view === 'memory' && S.openId != null) renderDetail();
+});
+function taskMenu(d) {
+  const open = S.taskMenu === d.id;
+  const close = () => {
+    S.taskMenu = null;
+    renderDetail();
+    memDetail.querySelector('[data-fk="task-menu"]')?.focus();
+  };
+  return h(
+    'span',
+    { class: 'task-menu-wrap' },
+    h('button', {
+      type: 'button',
+      class: 'quiet task-menu-btn',
+      'data-fk': 'task-menu',
+      'aria-label': 'Edit or remove this task',
+      'aria-haspopup': 'menu',
+      'aria-expanded': String(open),
+      onclick: () => {
+        S.taskMenu = open ? null : d.id;
+        renderDetail();
+        if (!open) memDetail.querySelector('.task-menu [role="menuitem"]')?.focus();
+      },
+    }, icon('more')),
+    open &&
+      h(
+        'div',
+        { class: 'task-menu', role: 'menu', onkeydown: (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } } },
+        h('button', { type: 'button', role: 'menuitem', 'data-fk': 'task-edit', onclick: () => { S.taskMenu = null; editTask(d.id); } }, 'Edit name and description'),
+        h('button', { type: 'button', role: 'menuitem', class: 'danger-text', 'data-fk': 'task-remove', title: 'Takes it off your list. Its notes are kept, and adding the same name brings it back.', onclick: () => { S.taskMenu = null; removeTask(d.id); } }, 'Remove task'),
+      ),
+  );
+}
+
+// The newest note, in the same card as Home's "Right now".
+function leftOff(d, notes) {
+  const last = notes.at(-1);
+  const cur = S.state?.current;
+  const now = cur && cur.episodeId === d.id && cur.state === 'now';
+  const label = now
+    ? h('h3', { class: 'lbl' }, h('span', { class: 'now-dot', 'aria-hidden': 'true' }), 'Right now')
+    : h('h3', { class: 'lbl' }, last?.t ? `Where you left off · ${agoLong(last.t)}` : 'Where you left off');
+  return h(
+    'section',
+    { class: 'tp-sec' },
+    label,
+    last
+      ? h('div', { class: 'left-card' }, str(last.subject).trim() && h('p', { class: 'left-subject' }, str(last.subject)), h('p', { class: 'left-note' }, str(last.note)))
+      : h('p', { class: 'tp-quiet' }, d.hidden ? 'No notes in it.' : 'No notes yet. They land here as you work on this task in Chrome.'),
+  );
+}
+
+// Everything looked up (or ready to be looked up) for this task, one row per
+// question: the task's research question first, then the person's own searches
+// ("open questions"). Every row has the same shape: the question, then its state
+// or a short answer, opening into the details and sources.
+function lookupsSection(d) {
+  if (!researchOptions(S.state)) return null;
+  const r = d?.researchDetail && typeof d.researchDetail === 'object' && d.researchDetail.state !== 'declined' ? d.researchDetail : null;
+  const open = (Array.isArray(d?.openQuestions) ? d.openQuestions : []).filter((x) => x && typeof x === 'object' && str(x.query).trim());
+  if (!r && !open.length) return null;
+  const waiting = open.filter((x) => x.state === 'offered' || x.state === 'failed');
+  return h(
+    'section',
+    { class: 'tp-sec lookups', id: 'research-section', 'aria-labelledby': 'research-head' },
+    h('h3', { class: 'lbl', id: 'research-head', tabindex: '-1', 'data-fk': 'research-head' }, 'Looked up for this task'),
+    h('ul', { class: 'lk-list' }, r && researchRow(d, r), open.map((x, i) => openRow(d, x, i, x === waiting.at(-1) ? openActs(d, open, waiting) : null))),
+    (waiting.length > 0 || r?.state === 'offered') && h('p', { class: 'tp-dev lk-note' }, icon('cloud', 'sm'), 'Only these questions go to Gemini, exactly as shown, and only when you say so.'),
+  );
+}
+
+// The task's research question. Offered and failed keep their own forms (edit, send, try again).
+function researchRow(d, r) {
+  const res = r.state === 'done' && r.result && typeof r.result === 'object' ? r.result : null;
+  const key = `${d.id}:r`;
+  const head = h('p', { class: 'lk-q' }, str(r.question).trim() || `About “${str(r.subject).trim()}”`);
+  if (r.state === 'offered') return researchOfferRow(d, r);
+  if (r.state === 'failed') {
+    const retry = questionForm({ episodeId: d.id, title: str(d.title), subject: str(r.subject).trim(), question: str(r.question).trim(), prevSentT: r.sentT }, 'retry');
+    return h(
+      'li',
+      { class: 'lk is-failed' },
+      head,
+      h('p', { class: 'lk-state lk-bad' }, icon('alert', 'sm'), h('span', {}, 'The look-up didn’t finish. ', str(r.error).trim() || 'Gemini didn’t send an answer.')),
+      S.rs.notSent.get(d.id) && h('p', { class: 'rq-hint', role: 'status' }, S.rs.notSent.get(d.id)),
+      h('div', { class: 'lk-acts' }, retry.send),
+    );
+  }
+  if (r.state === 'sending') return h('li', { class: 'lk is-sending' }, head, h('p', { class: 'lk-state' }, 'Looking it up…'));
+  if (!res) return h('li', { class: 'lk' }, head, h('p', { class: 'lk-state' }, 'The answer was stored without its text.'));
+  const app = r.kind === 'application';
+  const items = (Array.isArray(res.items) ? res.items : []).filter((x) => x && typeof x === 'object' && str(x.name).trim()).slice(0, 8);
+  const left = app ? items.filter((x) => x.status !== 'done').length : 0;
+  const extra = app && items.length ? (left ? `${left} of ${items.length} still to do, by your notes` : `All ${items.length} done, by your notes`) : '';
+  return answerRow(key, head, res, { deadline: str(res.deadline).trim(), extra, items, app, t: r.doneT, html: str(res.suggestionsHtml).trim() });
+}
+
+// The task's research question, offered: the question as the row's head (Edit
+// opens it in a field), with Look it up and Don't suggest underneath.
+function researchOfferRow(d, r) {
+  const o = { episodeId: d.id, title: str(d.title), subject: str(r.subject).trim(), question: str(r.question).trim(), prevSentT: r.sentT };
+  if (!o.subject || !o.question) return h('li', { class: 'lk is-offered' }, h('p', { class: 'lk-state' }, 'Research was suggested for this task.'));
+  const editing = S.rqEdit === d.id;
+  const form = questionForm(o, 'detail');
+  const draft = S.rs.drafts.has(d.id) ? str(S.rs.drafts.get(d.id)).trim() : o.question;
+  return h(
+    'li',
+    { class: 'lk is-offered' },
+    editing ? form.el : h('p', { class: 'lk-q' }, draft),
+    h('p', { class: 'lk-state' }, 'Not looked up yet. Picked from this task’s page titles, on this device.'),
+    h(
+      'div',
+      { class: 'lk-acts' },
+      form.send,
+      !editing && h('button', { type: 'button', class: 'quiet', 'data-fk': 'rq-edit', onclick: () => { S.rqEdit = d.id; renderDetail(); memDetail.querySelector('.rq-input')?.focus(); } }, 'Edit question'),
+      h('button', { type: 'button', class: 'quiet', 'data-fk': 'rq-never', onclick: () => declineFromDetail(d) }, 'Don’t suggest'),
+    ),
+  );
+}
+
+// Look up the waiting searches (one call sends them all), under the last of them.
+function openActs(d, open, waiting) {
+  const sending = S.rs.openSending === d.id;
+  const q = { episodeId: d.id, t: 0 };
+  return h(
+    'div',
+    { class: 'lk-acts' },
+    h('button', { type: 'button', class: 'primary', 'data-fk': 'open-send', disabled: !cloudReady() || sending, title: cloudReady() ? null : 'This build has no cloud connection', onclick: () => openQuestionsAct(q, 'send') },
+      icon(sending ? 'spin' : 'search', `sm${sending ? ' spin' : ''}`), sending ? 'Sending…' : waiting.length === 1 ? 'Look it up' : `Look up both`),
+    open.some((x) => x.state === 'offered') && h('button', { type: 'button', class: 'quiet', 'data-fk': 'open-never', onclick: () => openQuestionsAct(q, 'never') }, waiting.length === 1 ? 'Don’t look it up' : 'Don’t look these up'),
+  );
+}
+
+// One of the person's own searches. `acts`: the look-up buttons, on the last waiting one.
+function openRow(d, x, i, acts = null) {
+  const head = h('p', { class: 'lk-q' }, '“', str(x.query).trim(), '”');
+  const a = x.state === 'done' && x.answer && typeof x.answer === 'object' ? x.answer : null;
+  if (!a) {
+    const say = { offered: 'Not looked up yet.', sending: 'Looking it up…', failed: `The look-up didn’t finish.${x.error ? ` ${str(x.error)}` : ''}` }[x.state] ?? '';
+    return h('li', { class: `lk is-${str(x.state)}` }, head, say && h('p', { class: 'lk-state' }, say), acts);
+  }
+  const items = (Array.isArray(a.items) ? a.items : []).filter((it) => it && typeof it === 'object' && str(it.name).trim()).slice(0, 8);
+  return answerRow(`${d.id}:q${i}`, head, a, { items, t: x.doneT });
+}
+
+// A finished look-up: the short answer, and "More" for the points, caveats and sources.
+function answerRow(key, head, res, { deadline = '', extra = '', items = [], app = false, t = null, html = '' }) {
+  const open = S.lkOpen === key;
+  const summary = str(res.summary).trim();
+  const caveats = str(res.caveats).trim();
+  const sources = (Array.isArray(res.sources) ? res.sources : []).filter((s) => s && typeof s === 'object');
+  const searched = res.searched === true;
+  const from = [searched ? 'Gemini, with a web search' : 'Gemini’s memory, no web search', sources.length && plural(sources.length, 'source'), typeof t === 'number' && dayTime(t)].filter(Boolean).join(' · ');
+  return h(
+    'li',
+    { class: `lk is-done${open ? ' is-open' : ''}` },
+    head,
+    res.known === false && h('p', { class: 'lk-state' }, 'Gemini found nothing reliable.'),
+    deadline && h('p', { class: 'tp-due' }, icon('calendar'), h('span', {}, /^(due|by|deadline|closes)\b/i.test(deadline) ? deadline : `Due ${deadline}`)),
+    summary && h('p', { class: 'lk-sum' }, summary),
+    extra && h('p', { class: 'lk-extra' }, icon('chip', 'sm'), extra),
+    open && items.length > 0 && h('ul', { class: 'tp-items' }, items.map((x) => leftItem(x, app))),
+    open && caveats && h('p', { class: 'lk-caveats' }, h('b', {}, 'Worth knowing: '), caveats),
+    open && !searched && h('p', { class: 'rs-warn' }, icon('alert', 'sm'), h('span', {}, 'This came from the model’s memory, not a web search. Dates and deadlines may be out of date.')),
+    open && sources.length > 0 && h('div', { class: 'rs-sources' }, h('ul', {}, sources.map(sourceItem))),
+    open && html && suggestionsFrame(html),
+    open && str(res.model).trim() && h('p', { class: 'lk-model' }, `Answered by ${str(res.model).trim()}${duration(res.ms) ? ` in ${duration(res.ms)}` : ''}`),
+    h(
+      'button',
+      { type: 'button', class: 'quiet tp-src', 'data-fk': `lk-${key}`, 'aria-expanded': String(open), onclick: () => { S.lkOpen = open ? null : key; renderDetail(); } },
+      icon('cloud', 'sm'),
+      h('span', {}, open ? 'Show less' : from),
+      icon('chev', 'sm'),
+    ),
+  );
+}
+
+const LEFT_WORD = { done: 'Done', started: 'Started', no_evidence: 'Not seen' };
+function leftItem(x, app) {
+  const st = app ? STATUS[x.status] : null;
+  const detail = str(x.detail).trim();
+  return h(
+    'li',
+    { class: 'tp-item', 'data-status': app ? (st ? x.status : 'unchecked') : 'none' },
+    app ? icon(st ? st[0] : 'ring', 'tp-mark') : h('span', { class: 'tp-bullet', 'aria-hidden': 'true' }),
+    h('div', { class: 'tp-item-body' }, h('p', { class: 'tp-name' }, str(x.name).trim()), detail && h('p', { class: 'tp-detail' }, detail)),
+    app && h('span', { class: 'tp-state' }, LEFT_WORD[x.status] ?? 'Not checked'),
+  );
+}
+
+// Every note but the newest, newest first: three at first, then all of them by day.
+function earlierNotes(notes) {
+  const rest = notes.slice(0, -1).reverse();
+  if (!rest.length) return null;
+  const all = S.allNotes;
+  let list;
+  if (!all) {
+    list = h('ul', { class: 'tp-notes' }, rest.slice(0, 3).map((n) => h('li', {}, h('span', { class: 'tp-when' }, n.t ? dayLabel(n.t) : ''), h('span', { class: 'tp-text' }, str(n.note)))));
+  } else {
+    const days = [];
+    for (const n of rest) {
+      const key = n.t ? dayLabel(n.t) : '';
+      if (days.at(-1)?.key !== key) days.push({ key, notes: [] });
+      days.at(-1).notes.push(n);
+    }
+    list = days.map((g) =>
+      h('div', { class: 'tp-day' },
+        h('h4', {}, g.key),
+        h('ul', { class: 'tp-notes' }, g.notes.map((n) => h('li', {}, h('span', { class: 'tp-when' }, n.t ? clock(n.t) : ''), h('div', { class: 'tp-text' }, str(n.subject).trim() && h('p', { class: 'tp-subj' }, str(n.subject)), h('p', {}, str(n.note))))))),
+    );
+  }
+  return h(
+    'section',
+    { class: 'tp-sec' },
+    h('h3', { class: 'lbl' }, 'Before that'),
+    list,
+    rest.length > 3 &&
+      h('button', { type: 'button', class: 'quiet tp-link', 'data-fk': 'all-notes', 'aria-expanded': String(all), onclick: () => { S.allNotes = !all; renderDetail(); } },
+        all ? 'Show fewer' : `All ${plural(notes.length, 'note')}`),
+  );
 }
 
 // A task the person added: its name and description are theirs to change.
@@ -3460,22 +3537,6 @@ async function removeTask(id) {
   S.editTask = null;
   closeEpisode();
   await loadEpisodes();
-}
-
-function noteRow(n) {
-  const today = startOfDay(n.t) === startOfDay(Date.now());
-  return h(
-    'li',
-    {},
-    h('span', { class: 'note-time' }, !today && h('span', { class: 'note-day' }, dayLabel(n.t)), n.t ? clock(n.t) : ''),
-    h(
-      'div',
-      {},
-      n.subject && h('p', { class: 'note-subject' }, str(n.subject)),
-      h('p', { class: 'note-text' }, str(n.note)),
-      HOW[n.how] && h('span', { class: `tag how-${n.how}`, title: 'How this note was filed' }, HOW[n.how]),
-    ),
-  );
 }
 
 /* ====================================================================== */

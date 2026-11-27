@@ -256,6 +256,7 @@
     {
       id: 21,
       title: 'Applying to the Halden Fellowship',
+      desc: 'Applying for the 2027 round.',
       about: 'Working on the Halden Fellowship application: read the eligibility page, drafted the personal statement and asked two people for references. The project proposal is half written.',
       first: 2 * DAY + 4 * HOUR,
       last: 4 * MIN,
@@ -339,6 +340,11 @@
         id: d.id,
         title: d.title,
         about: d.about,
+        // The person's own tasks (see CONTRACT: Sidekick no longer creates visible ones).
+        user: true,
+        hidden: false,
+        desc: d.desc ?? '',
+        suggest: null,
         firstT,
         lastT,
         burstCount: count,
@@ -502,6 +508,28 @@
     return clone(out);
   }
 
+  // Open questions on the Halden task (research scenarios): one answered, one waiting.
+  const OPEN_ANSWER = (query) => ({
+    known: true,
+    summary: /budget/i.test(query)
+      ? 'There is no set template. Most applicants give a one-page table of costs by month, and the fellowship pays up to £18,000 for the year.'
+      : 'Two pages is the limit, so most proposals spend about half a page each on the aim, the plan, and why now.',
+    items: /budget/i.test(query) ? [{ name: 'Format', detail: 'A simple table: item, cost, month.' }, { name: 'Limit', detail: 'Up to £18,000 for the year.' }] : [{ name: 'Length', detail: 'Two pages at most.' }],
+    caveats: '',
+    searched: true,
+    sources: [{ title: 'Budget and proposal guidance – Halden Fellowship', uri: 'https://haldenfellowship.example.org/guidance' }],
+    model: 'gemini-2.5-flash',
+    ms: 3800,
+  });
+  const openQs = new Map(
+    sc.research
+      ? [[21, [
+          { query: 'halden fellowship budget template', question: 'Answer this question someone searched for: “halden fellowship budget template”', state: 'done', sentT: NOW - 50 * MIN, doneT: NOW - 49 * MIN, error: null, answer: OPEN_ANSWER('budget') },
+          { query: 'how long should a fellowship project proposal be', question: 'Answer this question someone searched for: “how long should a fellowship project proposal be”', state: 'offered', sentT: null, doneT: null, error: null, answer: null },
+        ]]]
+      : [],
+  );
+
   async function handle(msg) {
     switch (msg.type) {
       case 'get-state':
@@ -512,14 +540,46 @@
         const e = episodes.find((x) => x.id === msg.id);
         if (!e) return null;
         const out = { ...e, active: Date.now() - e.lastT < 30 * MIN };
+        out.openQuestions = clone(openQs.get(e.id) ?? []);
         if (!sc.oldCore) {
           out.research = records.has(e.id) ? records.get(e.id).state : null;
           out.researchDetail = records.has(e.id) ? records.get(e.id) : null;
         }
         return clone(out);
       }
+      case 'update-task': {
+        const e = episodes.find((x) => x.id === msg.id);
+        if (!e) return { ok: false };
+        if (typeof msg.title === 'string' && msg.title.trim()) e.title = msg.title.trim().slice(0, 80);
+        if (typeof msg.desc === 'string') e.desc = msg.desc.trim().slice(0, 300);
+        emitState();
+        return { ok: true };
+      }
+      case 'remove-task': {
+        const i = episodes.findIndex((x) => x.id === msg.id);
+        if (i < 0) return { ok: false };
+        episodes.splice(i, 1);
+        syncMemory();
+        emitState();
+        return { ok: true };
+      }
       case 'research-action': {
         if (sc.oldCore) return undefined;
+        // Open questions: the task's own searches (see CONTRACT).
+        if (String(msg.action).startsWith('open-')) {
+          const list = openQs.get(msg.episodeId) ?? [];
+          if (msg.action === 'open-never') openQs.set(msg.episodeId, list.filter((x) => x.state !== 'offered'));
+          if (msg.action === 'open-send') {
+            const now = Date.now();
+            for (const x of list) if (x.state === 'offered' || x.state === 'failed') Object.assign(x, { state: 'sending', sentT: now });
+            setTimeout(() => {
+              for (const x of list) if (x.state === 'sending') Object.assign(x, { state: 'done', doneT: Date.now(), answer: OPEN_ANSWER(x.query) });
+              emitState();
+            }, 1500);
+          }
+          emitState();
+          return clone(state);
+        }
         const rec = records.get(msg.episodeId);
         // No offer for that episode: ignored. A failed lookup can be sent again
         // here (the contract leaves this open; see the panel's report).

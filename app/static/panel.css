@@ -3667,3 +3667,424 @@ main {
   gap: 6px;
   margin-top: 8px;
 }
+
+/* ---------- the task page, T1 "resume first" (2026-11-26) ---------- */
+
+.task-bar {
+  min-height: 48px;
+  padding: 6px 10px 6px 12px;
+  border-bottom: 0;
+}
+
+.task-menu-wrap {
+  position: relative;
+}
+
+.task-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.task-menu-btn .i {
+  stroke-width: 3;
+}
+
+.task-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+.task-menu button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.task-menu button:hover,
+.task-menu button:focus-visible {
+  background: var(--tint);
+}
+
+.task-menu .danger-text {
+  color: var(--bad);
+}
+
+.detail.t1 {
+  padding: 6px 24px 28px;
+}
+
+.t1 .detail-title {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.t1 .detail-desc {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.t1 .detail-actions {
+  margin-top: 14px;
+}
+
+.tp-sec {
+  margin-top: 30px;
+}
+
+.tp-sec .lbl {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tp-sec .lbl:focus {
+  outline: 0;
+}
+
+.left-card {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.left-subject {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.left-note {
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.left-subject + .left-note {
+  margin-top: 3px;
+}
+
+.tp-quiet {
+  margin: 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tp-due {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px 2px;
+  font-size: 13.5px;
+}
+
+.tp-due .i {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.tp-summary {
+  margin: 0 2px 6px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.tp-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 2px;
+}
+
+.tp-mark {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: #5a5a5a;
+}
+
+.tp-item[data-status='done'] .tp-mark {
+  color: var(--device);
+}
+
+.tp-item[data-status='started'] .tp-mark {
+  color: var(--warn);
+}
+
+.tp-bullet {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 8px 5px 0;
+  border-radius: 50%;
+  background: #5a5a5a;
+}
+
+.tp-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.tp-name {
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.tp-item[data-status='done'] .tp-name {
+  color: var(--muted);
+}
+
+.tp-detail {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.tp-state {
+  flex: none;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tp-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.tp-dev {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tp-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0 2px;
+  color: var(--cloud);
+  font-size: 12px;
+  text-align: left;
+}
+
+.tp-src:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--cloud) 80%, white);
+}
+
+.tp-src[aria-expanded='true'] .i:last-child {
+  transform: rotate(90deg);
+}
+
+.tp-sec.research .rs-card {
+  margin-top: 8px;
+}
+
+.tp-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-notes li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 2px;
+}
+
+.tp-when {
+  flex: none;
+  width: 66px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tp-text {
+  min-width: 0;
+  color: #bdbdbd;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.tp-subj {
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.tp-subj + p {
+  margin-top: 2px;
+}
+
+.tp-day h4 {
+  margin: 16px 0 2px 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tp-day:first-child h4 {
+  margin-top: 0;
+}
+
+/* ---------- the task page: everything looked up, one row per question (2026-11-26) ---------- */
+
+.lk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lk {
+  padding: 14px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.lk:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.lk-q {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.lk-state {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lk .tp-due {
+  margin: 8px 0 0;
+}
+
+.lk-sum {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.lk.is-open .lk-sum {
+  display: block;
+}
+
+.lk-extra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lk .tp-items {
+  margin-top: 6px;
+}
+
+.lk-caveats {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.lk .rs-warn,
+.lk .rs-sources {
+  margin-top: 10px;
+}
+
+.lk-model {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lk .tp-src {
+  margin-top: 6px;
+}
+
+.lk .rs-card,
+.lk .rs-failed {
+  margin-top: 8px;
+}
+
+.lk.is-offered .rs-card {
+  margin-top: 0;
+}
+
+.lk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lk-bad {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--soft);
+}
+
+.lk-bad .i {
+  margin-top: 3px;
+  color: var(--warn);
+}
+
+.lk .rq {
+  margin-top: 2px;
+}
