@@ -36,8 +36,13 @@ const owl = { x: SIZE.width - 16 - 17, y: SIZE.height - 16 - 15 };
 const OPEN = { label: 'Open in Sidekick', action: 'open', panel: true };
 const out = {};
 
+// 0. The faded owl: a page that is no task of theirs.
+await draw({ id: 'idle', kind: 'idle', dot: false, faded: true, peek: null, card: { title: 'Not one of your tasks', lines: [{ label: 'Last on', text: 'Fellowship application' }, { label: 'Left off', text: 'Saved a draft with the project title filled in.' }], note: '', actions: [{ ...OPEN, primary: true }] } });
+await page.waitForTimeout(1800);
+await shot('mark-0-faded.png');
+
 // 1. The mark alone, on a task's page.
-const task = { id: 't:1', kind: 'task', dot: false, peek: null, card: { title: 'Fellowship application', lines: [{ label: 'Left off', text: 'Saved a draft with the project title filled in.' }], note: '', actions: [{ ...OPEN, primary: true }] } };
+const task = { id: 't:1', kind: 'task', dot: false, faded: false, peek: null, card: { title: 'Fellowship application', lines: [{ label: 'Left off', text: 'Saved a draft with the project title filled in.' }], note: '', actions: [{ ...OPEN, primary: true }] } };
 out.drawn = await draw(task);
 await page.waitForTimeout(1800);
 await shot('mark-1-owl.png');

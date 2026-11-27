@@ -29,6 +29,7 @@ function make() {
     answers: () => w.answers,
     offer: () => w.offer,
     taskInfo: (id) => w.info[id] ?? null,
+    lastTask: () => w.lastTask ?? null,
     busy: () => w.busy,
     quiet: () => !!w.quiet,
     isPaused: () => w.paused,
@@ -51,22 +52,35 @@ test('on a page of one of their tasks: just the owl, no dot, no peek; its card s
   w.go(5, 'Apply - Corvale Fellowship');
   const { tabId, show } = w.last();
   assert.equal(tabId, 5);
-  assert.deepEqual([show.kind, show.dot, show.peek], ['task', false, null]);
+  assert.deepEqual([show.kind, show.dot, show.faded, show.peek], ['task', false, false, null]);
   assert.equal(show.card.title, 'Fellowship application');
   assert.deepEqual(show.card.lines, [{ label: 'Left off', text: 'Saved a draft with the project title filled in.' }, { label: 'Next', text: 'Personal statement' }]);
   assert.deepEqual(show.card.actions, [{ label: 'Open in Sidekick', action: 'open', panel: true, primary: true }]);
 });
 
-test('nothing on a page that is no task of theirs, a hidden task’s page included; it is taken away when they move there', () => {
+test('on any other page, a detour’s included: the faded owl, whose card points back to the task they were last on', () => {
   const { w, eng } = make();
+  w.lastTask = 1;
   w.go(6, 'Cat videos - YouTube');
-  assert.equal(w.sent.length, 0);
+  let { tabId, show } = w.last();
+  assert.equal(tabId, 6);
+  assert.deepEqual([show.id, show.kind, show.dot, show.faded, show.peek], ['idle', 'idle', false, true, null]);
+  assert.equal(show.card.title, 'Not one of your tasks');
+  assert.deepEqual(show.card.lines.slice(0, 2), [{ label: 'Last on', text: 'Fellowship application' }, { label: 'Left off', text: 'Saved a draft with the project title filled in.' }]);
+
+  // Moving to a task's page: taken off the old tab, drawn in full colour on the new one.
   w.go(5, 'Apply - Corvale Fellowship');
-  w.go(6, 'Cat videos - YouTube');
-  assert.deepEqual(w.last(), { tabId: 5, show: null });
+  assert.deepEqual(w.sent.at(-2), { tabId: 6, show: null });
+  assert.deepEqual([w.last().tabId, w.last().show.kind, w.last().show.faded], [5, 'task', false]);
   const n = w.sent.length;
   eng.tick(w.now);
   assert.equal(w.sent.length, n, 'nothing is redrawn while nothing changes');
+
+  // With no task at all, the card says how to start.
+  w.lastTask = null;
+  w.go(6, 'Cat videos - YouTube');
+  assert.equal(w.last().show.card.title, 'Sidekick');
+  assert.equal(eng.action('idle', 'open'), true);
 });
 
 test('a return reminder: a dot, one peek, and a card with left off, next and what was found', () => {
@@ -149,7 +163,7 @@ test('messages end by themselves: an answer is seen once its card was opened and
   assert.equal(w.last().show.kind, 'offer');
   w.now += OFFER_SHOW_MS;
   eng.tick(w.now);
-  assert.deepEqual(w.last(), { tabId: 9, show: null }, 'the panel keeps the offer; the page lets it go');
+  assert.equal(w.last().show.kind, 'idle', 'the panel keeps the offer; the page lets it go');
 });
 
 test('during a focus session the dot shows but nothing peeks', () => {
@@ -203,7 +217,7 @@ import { createMemoryStore } from '../src/store.js';
 import { createFakeGenerate, fakeAvailability } from '../src/fake.js';
 import { ev, T0 as LOG0 } from './helpers.mjs';
 
-test('through the core: a task’s page gets the owl with where they left off; a return reminder turns it into a dot and a peek; the card’s buttons answer the core', async () => {
+test('through the core: a task’s page gets the owl with where they left off, any other page the faded one; a return reminder turns it into a dot and a peek; the card’s buttons answer the core', async () => {
   const clock = { now: LOG0 };
   const marks = [];
   const send = async (msg) => {
@@ -257,7 +271,9 @@ test('through the core: a task’s page gets the owl with where they left off; a
   await line(210, 2, 'tab', undefined, news);
   await line(211, 2, 'click', undefined, news);
   await pass(211, 2);
-  assert.deepEqual(marks.at(-1), { to: 'sw', type: 'mark', tabId: 1, show: null });
+  assert.deepEqual(marks.at(-2), { to: 'sw', type: 'mark', tabId: 1, show: null });
+  assert.deepEqual([marks.at(-1).tabId, marks.at(-1).show.kind, marks.at(-1).show.faded], [2, 'idle', true]);
+  assert.deepEqual(marks.at(-1).show.card.lines[0], { label: 'Last on', text: 'Fellowship application' });
   await line(300, 1, 'tab', undefined, form);
   await pass(300, 8);
   const s = await ask({ type: 'get-state' });

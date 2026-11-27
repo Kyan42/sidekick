@@ -92,8 +92,9 @@ type State = {
 // The corner mark as the service worker draws it. Every string is shown as text.
 type Mark = {
   id: string;              // what it is about; `mark-action` names it
-  kind: 'task' | 'reminder' | 'answer' | 'offer';
+  kind: 'task' | 'reminder' | 'answer' | 'offer' | 'idle'; // 'idle': a page that is no task of theirs
   dot: boolean;            // there is something to say
+  faded: boolean;          // the quiet look, for 'idle'
   peek: string | null;     // one line to show beside the owl for a few seconds, this once
   card: { title: string; lines: { label: string; text: string }[]; note: string; actions: { label: string; action: string; primary?: boolean; panel?: boolean }[] };
 };
@@ -260,7 +261,7 @@ type DebugExport = {
   - `'back'` hides the nudge. `'part'` marks the page as part of that focus task for the session (checked before ownership, so a later filing cannot flip it back) and merges the hidden task that owns the page, now or once it exists, into that task. `'snooze'` stops nudges for 10 minutes. `'end'` ends focus.
   - Focus ends when its last task is removed or memory is cleared, and stays on across a restart of the core. Reminders and research offers are unchanged by it.
 - **The corner mark** (`mark.js`): Sidekick's presence on the page itself, so nothing depends on the side panel being open. The core sends `mark` to the service worker, which draws a small owl in the corner of the page in front with `chrome.scripting` (or takes it away). It escalates in steps, and only the first three happen without the person:
-  - **Mark.** On a page that belongs to exactly one of the person's tasks: just the owl.
+  - **Mark.** Always there, on every page Chrome lets extensions into, with two looks: in full colour on a page that belongs to exactly one of the person's tasks, faded (`faded: true`, kind `'idle'`) on any other page. The faded owl's card names the task they were last on and where they left off.
   - **Dot.** There is one message to deliver. One at a time, in this order: a return reminder (`State.nudge`), an answer that came back for one of their searches and has not been seen, an offer of open questions (`State.research.open`). While the focus nudge is showing the mark carries no message. A message shows on whatever page is in front.
   - **Peek.** One line beside the owl for 5 seconds, once per message, on a page that is known. At most one unprompted peek every 10 minutes; a return reminder is not held back (it has its own rate limit).
   - **Card.** Only when the person clicks the owl. Built by code from memory, with no model call: where they left off (the latest note), a next step when a looked-up checklist has an item not done, and what was found for their searches. An answer's card has "Got it"; an offer's has "Send to Gemini" and "Not now"; a reminder's has "Dismiss". "Open in Sidekick" opens the side panel (the service worker's `open-panel`, asked for inside the click).

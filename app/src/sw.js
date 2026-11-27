@@ -293,7 +293,8 @@ function showCornerMark(m) {
     .wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #ededed; }
     .row { display: flex; align-items: center; gap: 8px; }
     .owl { all: unset; position: relative; width: 34px; height: 31px; cursor: pointer; opacity: .88; transition: opacity .15s, transform .15s; }
-    .owl:hover, .owl:focus-visible, .open .owl { opacity: 1; transform: translateY(-1px); }
+    .faded .owl { opacity: .38; filter: saturate(.3); }
+    .owl:hover, .owl:focus-visible, .open .owl { opacity: 1; filter: none; transform: translateY(-1px); }
     .owl:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 3px; border-radius: 6px; }
     .owl svg { width: 34px; height: 31px; display: block; shape-rendering: crispEdges; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
     .dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #7aa7ff; box-shadow: 0 0 0 2px #1a1a1a; }
@@ -326,7 +327,7 @@ function showCornerMark(m) {
     if (text != null) n.textContent = text; // task titles, notes and answers are shown as text, never as markup
     return n;
   };
-  const wrap = el('div', 'wrap');
+  const wrap = el('div', m.faded ? 'wrap faded' : 'wrap'); // faded: this page is not one of their tasks
 
   // The card: only ever opened by the person.
   const c = m.card || {};
@@ -390,7 +391,7 @@ function showCornerMark(m) {
   const owl = el('button', 'owl');
   owl.type = 'button';
   owl.title = 'Sidekick';
-  owl.setAttribute('aria-label', m.dot ? 'Sidekick has something for you' : 'Sidekick');
+  owl.setAttribute('aria-label', m.dot ? 'Sidekick has something for you' : m.faded ? 'Sidekick: this page is not one of your tasks' : 'Sidekick');
   owl.setAttribute('aria-expanded', 'false');
   owl.append(svg);
   if (m.dot) owl.append(el('span', 'dot'));

@@ -144,6 +144,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
         answers: research.openDetail(id).filter((q) => q.state === 'done' && q.answer).map((q) => ({ query: q.query, summary: q.answer.summary ?? '' })),
       };
     },
+    lastTask: () => currentTask()?.episodeId ?? null,
     busy: () => !!focus.view().nudge, // the focus nudge has the page
     quiet: () => focus.view().on, // a focus session: the dot may show, nothing peeks
     isPaused: () => paused,

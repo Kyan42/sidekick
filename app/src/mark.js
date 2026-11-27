@@ -2,7 +2,10 @@
 // corner mark"). A small owl in the corner of the page in front, drawn by the
 // service worker. It escalates in steps, and only the first two happen
 // without the person:
-//   mark   on a page of one of their tasks: just the owl. Nothing is asked.
+//   mark   always there, on every page, with two looks: in full colour on a
+//          page of one of their tasks, faded on any other page. So the owl
+//          itself says whether the page counts, and that Sidekick is running.
+//          Nothing is asked.
 //   dot    Sidekick has something to say (see the order below).
 //   peek   one line beside the owl for a few seconds, once per message. Only
 //          at a natural break: when the person arrives on a page (a tab or
@@ -63,6 +66,7 @@ function taskLines(info, leftOff) {
  *   answers()           answers not seen yet: [{ episodeId, episodeTitle, query, summary, searched }]
  *   offer()             open questions waiting for a say-so (the contract's OpenOffer), or null
  *   taskInfo(id)        { title, lastNote, next, answers: [{ query, summary }] } for a task's card
+ *   lastTask()          the id of the user task worked on last (for the card on a page that is no task's), or null
  *   busy()              true while the focus nudge has the page
  *   quiet()             true during a focus session: the dot may show, but nothing peeks
  *   onMark(msg)         { tabId, show: Mark } to draw it on a tab, { tabId, show: null } to take it away
@@ -76,6 +80,7 @@ export function createMarkEngine({
   answers = () => [],
   offer = () => null,
   taskInfo = () => null,
+  lastTask = () => null,
   busy = () => false,
   quiet = () => false,
   isPaused = () => false,
@@ -173,14 +178,22 @@ export function createMarkEngine({
     }
     const msg = safe(busy) ? null : message(now);
     const owner = ownerOf(front);
-    if (!msg && !owner) return { tabId: front.tabId, key, show: null };
-    if (msg) return { tabId: front.tabId, key, msg, show: { id: msg.id, kind: msg.kind, dot: true, peek: null, card: msg.card } };
+    if (msg) return { tabId: front.tabId, key, msg, show: { id: msg.id, kind: msg.kind, dot: true, faded: false, peek: null, card: msg.card } };
+    if (!owner) {
+      // Not a page of one of their tasks: the faded owl. Its card points back to what they were last on.
+      const lastId = safe(lastTask);
+      const info = lastId != null ? safe(taskInfo, lastId) : null;
+      const card = info
+        ? { title: 'Not one of your tasks', lines: [{ label: 'Last on', text: clip(info.title, 80) }, ...taskLines(info, null)], note: '', actions: [{ ...OPEN, primary: true }] }
+        : { title: 'Sidekick', lines: [{ label: '', text: 'Add a task in Sidekick, and it keeps notes on it as you work in Chrome.' }], note: '', actions: [{ ...OPEN, primary: true }] };
+      return { tabId: front.tabId, key, show: { id: 'idle', kind: 'idle', dot: false, faded: true, peek: null, card } };
+    }
     const info = safe(taskInfo, owner.id);
     const lines = taskLines(info, null);
     return {
       tabId: front.tabId,
       key,
-      show: { id: `t:${owner.id}`, kind: 'task', dot: false, peek: null, card: { title: clip(owner.title, 80), lines: lines.length ? lines : [{ label: '', text: 'No notes yet. They land here as you work on this task.' }], note: '', actions: [{ ...OPEN, primary: true }] } },
+      show: { id: `t:${owner.id}`, kind: 'task', dot: false, faded: false, peek: null, card: { title: clip(owner.title, 80), lines: lines.length ? lines : [{ label: '', text: 'No notes yet. They land here as you work on this task.' }], note: '', actions: [{ ...OPEN, primary: true }] } },
     };
   }
 
