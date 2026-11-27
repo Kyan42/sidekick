@@ -777,6 +777,7 @@ function addBurst(ep, burst, record, places, transit = {}) {
   ep.firstT = empty ? burst.startT : Math.min(ep.firstT, burst.startT);
   ep.lastT = empty ? burst.endT : Math.max(ep.lastT, burst.endT);
   ep.lastNote = record.note;
+  ep.lastSubject = record.subject || ''; // the latest note's 3 to 8 word subject, for short catch-ups
   ep.notes.push(record.note);
   ep.bursts.push(burst.index);
   ep.transit ||= {}; // place -> transit kind, for the places that were transit
@@ -974,7 +975,7 @@ const maxOrNull = (a, b) => (a == null ? (b ?? null) : b == null ? a : Math.max(
  */
 export function mergeEpisodes(a, b, { side: asSide = true } = {}) {
   const pairs = [];
-  const push = (ep) => (ep.bursts || []).forEach((index, i) => pairs.push({ index, note: ep.notes?.[i] ?? '' }));
+  const push = (ep) => (ep.bursts || []).forEach((index, i) => pairs.push({ index, note: ep.notes?.[i] ?? '', from: ep }));
   push(a);
   push(b);
   pairs.sort((x, y) => x.index - y.index);
@@ -1008,6 +1009,7 @@ export function mergeEpisodes(a, b, { side: asSide = true } = {}) {
     fields: addCounts(a.fields, b.fields),
     notes: pairs.map((x) => x.note),
     lastNote: pairs.length ? pairs.at(-1).note : a.lastNote,
+    lastSubject: (pairs.at(-1)?.from ?? a).lastSubject ?? '',
     bursts: pairs.map((x) => x.index),
     inputs: (a.inputs || 0) + (b.inputs || 0),
     lastInputT: maxOrNull(a.lastInputT ?? null, b.lastInputT ?? null),

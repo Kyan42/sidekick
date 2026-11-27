@@ -681,3 +681,11 @@ test('the describe prompt leaves out how the person moved around', () => {
   // A page title that happens to end like a moving line is not touched: only the action is matched.
   assert.deepEqual(tidyLines(['09:00:00  tab 1  How I closed this tab  clicked button: Save']), ['09:00:00  tab 1  How I closed this tab  clicked button: Save']);
 });
+
+test('a merged episode keeps the subject of whichever note is latest', () => {
+  const a = { id: 1, title: 'A', places: {}, notes: ['a1', 'a2'], bursts: [1, 5], lastNote: 'a2', lastSubject: 'A latest', firstT: 1, lastT: 5 };
+  const b = { id: 2, title: 'B', places: {}, notes: ['b1'], bursts: [3], lastNote: 'b1', lastSubject: 'B latest', firstT: 3, lastT: 3 };
+  assert.equal(mergeEpisodes(a, b).lastSubject, 'A latest');
+  assert.equal(mergeEpisodes(a, { ...b, bursts: [9] }).lastSubject, 'B latest');
+  assert.equal(mergeEpisodes({ ...a, lastSubject: undefined }, { ...b, bursts: [] , notes: [] }).lastSubject, '');
+});

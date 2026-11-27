@@ -432,14 +432,18 @@ function showCornerMark(m) {
     .open .peek { display: none; }
     .title { font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
     .line { margin: 5px 0 0; overflow-wrap: anywhere; }
-    .sec { margin: 10px 0 0; }
-    .sec-h { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: #9a9a9a; font-size: 11.5px; }
-    .sec-h svg { width: 14px; height: 14px; margin-left: auto; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    .sec-h .device { stroke: #6fd3a0; }
-    .sec-h .cloud { stroke: #b89cf5; }
-    .item { margin: 3px 0 0; overflow-wrap: anywhere; }
-    .item .q { display: block; color: #bdbdbd; }
-    .item.pending { color: #8a8a8a; font-style: italic; }
+    .left { margin: 2px 0 0; color: #8f8f8f; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .next { display: flex; gap: 8px; margin: 10px 0 0; font-size: 14.5px; line-height: 1.4; color: #f2f2f2; overflow-wrap: anywhere; }
+    .next.pending { color: #8a8a8a; font-style: italic; }
+    .sym { flex: none; width: 14px; height: 14px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .next .sym { margin-top: 3px; }
+    .sym.device { stroke: #6fd3a0; }
+    .sym.cloud { stroke: #b89cf5; }
+    .acts.split { flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .acts .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.ans { all: unset; display: inline-flex; align-items: center; gap: 6px; color: #c9b8f2; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    button.ans:hover { color: #e2d6ff; }
+    button.ans:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 2px; border-radius: 4px; }
     .k { color: #9a9a9a; margin-right: 6px; }
     .note { margin: 6px 0 0; color: #9a9a9a; font-size: 12px; }
     .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -474,59 +478,82 @@ function showCornerMark(m) {
     p.append(String(line.text ?? ''));
     card.append(p);
   }
-  // The catch-up's sections, each with the symbol for who produced it (the panel's own: a chip
-  // for the model on this device, a cloud for Gemini).
+  // The catch-up, kept short (the panel has the rest): where they left off in one quiet line, the
+  // next step as the main line, and the looked-up answers as a link. The symbols are the panel's
+  // own: a chip for the model on this device, a cloud for Gemini.
   const SYMBOL = {
     device: { title: 'Done on this device', paths: ['M7 7h10v10H7z', 'M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5'] },
     cloud: { title: 'Looked up by Gemini, from a question you approved', paths: ['M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.5 4.5 0 0 0 7.5 18.5z'] },
   };
   const SVG = 'http://www.w3.org/2000/svg';
-  for (const sec of Array.isArray(c.sections) ? c.sections : []) {
-    const box = el('div', 'sec');
-    const head = el('p', 'sec-h', sec.label);
-    const sym = SYMBOL[sec.by];
-    if (sym) {
-      const g = document.createElementNS(SVG, 'svg');
-      g.setAttribute('viewBox', '0 0 24 24');
-      g.setAttribute('class', sec.by);
-      g.setAttribute('role', 'img');
-      g.setAttribute('aria-label', sym.title);
-      const t = document.createElementNS(SVG, 'title');
-      t.textContent = sym.title;
-      g.append(t);
-      for (const d of sym.paths) {
-        const path = document.createElementNS(SVG, 'path');
-        path.setAttribute('d', d);
-        g.append(path);
-      }
-      head.append(g);
+  const symbol = (by) => {
+    const sym = SYMBOL[by];
+    const g = document.createElementNS(SVG, 'svg');
+    g.setAttribute('viewBox', '0 0 24 24');
+    g.setAttribute('class', `sym ${by}`);
+    g.setAttribute('role', 'img');
+    g.setAttribute('aria-label', sym.title);
+    const t = document.createElementNS(SVG, 'title');
+    t.textContent = sym.title;
+    g.append(t);
+    for (const d of sym.paths) {
+      const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('d', d);
+      g.append(path);
     }
-    box.append(head);
-    for (const it of Array.isArray(sec.items) ? sec.items : []) {
-      const p = el('p', it.pending ? 'item pending' : 'item');
-      if (it.q) p.append(el('span', 'q', it.q));
-      p.append(String(it.text ?? ''));
-      box.append(p);
-    }
-    card.append(box);
+    return g;
+  };
+  // "20 min ago", worked out when the card is drawn.
+  const ago = (t) => {
+    const m = Math.round((Date.now() - t) / 60_000);
+    if (m < 1) return 'just now';
+    if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+    const d = Math.round(h / 24);
+    return `${d} ${d === 1 ? 'day' : 'days'} ago`;
+  };
+  const cu = c.catchUp;
+  if (cu?.left) {
+    const p = el('p', 'left', `Left off: ${cu.left}${Number.isFinite(cu.leftT) ? ` · ${ago(cu.leftT)}` : ''}`);
+    p.title = p.textContent;
+    card.append(p);
+  }
+  if (cu?.next) {
+    const p = el('p', cu.pending ? 'next pending' : 'next');
+    p.append(symbol('device'), el('span', '', cu.next));
+    card.append(p);
   }
   if (c.note) card.append(el('p', 'note', c.note));
+  // Opening the panel must be asked for inside the click, or Chrome refuses it.
+  const press = (a) => {
+    if (a.panel) {
+      try {
+        chrome.runtime.sendMessage({ to: 'sw', type: 'open-panel' }).catch(() => {});
+      } catch {}
+    }
+    send(a.action);
+    setOpen(false);
+  };
   const acts = el('div', 'acts');
+  const grp = el('div', 'grp');
   for (const a of Array.isArray(c.actions) ? c.actions : []) {
     const b = el('button', a.primary ? 'b p' : 'b', a.label);
     b.type = 'button';
-    b.addEventListener('click', () => {
-      // Opening the panel must be asked for here, inside the click, or Chrome refuses it.
-      if (a.panel) {
-        try {
-          chrome.runtime.sendMessage({ to: 'sw', type: 'open-panel' }).catch(() => {});
-        } catch {}
-      }
-      send(a.action);
-      setOpen(false);
-    });
-    acts.append(b);
+    b.addEventListener('click', () => press(a));
+    grp.append(b);
   }
+  const open = (Array.isArray(c.actions) ? c.actions : []).find((a) => a.action === 'open');
+  if (cu?.answers > 0 && open) {
+    // The answers themselves are on the task's page: the link opens it, like "Open in Sidekick".
+    const link = el('button', 'ans');
+    link.type = 'button';
+    link.append(symbol('cloud'), `${cu.answers} ${cu.answers === 1 ? 'answer' : 'answers'} looked up`);
+    link.addEventListener('click', () => press(open));
+    acts.classList.add('split');
+    acts.append(link);
+  }
+  acts.append(grp);
   card.append(acts);
 
   // The owl, 12 x 11 pixels, as in the panel.

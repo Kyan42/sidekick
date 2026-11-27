@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Dev preview of the owl's card: the real showCornerMark, read from src/sw.js, over a sample task page.
+     ?answers=0 hides the answers link, ?pending=1 shows the next step on its way, ?old=1 a note with no subject. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owl card preview</title>
+<style>
+  body { margin: 0; font: 16.5px/1.65 Georgia, serif; color: #3b3f45; background: #fcfcfb; }
+  main { max-width: 620px; margin: 56px 0 0 150px; }
+  .site { font: 600 13px system-ui, sans-serif; color: #3f7d6e; }
+  h1 { font: 600 34px/1.15 system-ui, sans-serif; letter-spacing: -.02em; color: #24272b; margin: 12px 0 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="site">NHI Mgmt Group</div>
+  <h1>What causes a trust boundary violation?</h1>
+  <p>Every system that handles data from more than one source draws lines between what it trusts and what it does not. Those lines are trust boundaries, and most serious failures happen where something crosses one unchecked.</p>
+  <p>A violation happens when data or control moves from a less trusted context into a more trusted one without being validated on the way.</p>
+</main>
+<script>
+  window.chrome = { runtime: { sendMessage: (m) => (console.log('sendMessage', m), Promise.resolve()) } };
+  (async () => {
+    const q = new URLSearchParams(location.search);
+    const src = await (await fetch('../src/sw.js')).text();
+    const start = src.indexOf('function showCornerMark(m) {');
+    const fn = src.slice(start, src.indexOf('// ---------- tab events', start));
+    const show = new Function(fn + '; return showCornerMark;')();
+    const old = q.get('old') === '1';
+    show({
+      id: 't:1', kind: 'task', dot: false, faded: false, peek: null,
+      card: {
+        title: 'AI Safety and Security Learning',
+        lines: [],
+        catchUp: {
+          left: old ? "Searched 'What causes a trust boundary violation' on nhimg.org and read a detailed page about the issue, then copied a sentence explaining such failures." : 'Trust boundary violations',
+          leftT: Date.now() - 20 * 60_000,
+          next: q.get('pending') === '1' ? 'Working out a next step…' : 'Answer the Gemini prompt using the information you gathered.',
+          pending: q.get('pending') === '1',
+          answers: Number(q.get('answers') ?? 2),
+        },
+        note: '',
+        actions: [{ label: 'Open in Sidekick', action: 'open', panel: true, primary: true }],
+      },
+    });
+  })();
+</script>
+</body>
+</html>

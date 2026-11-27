@@ -171,6 +171,8 @@ export function createCore({ generate, availability = chromeAvailability, store,
       return {
         title: ep.title ?? '',
         lastNote: ep.lastNote ?? '',
+        lastSubject: ep.lastSubject ?? '',
+        lastT: Number.isFinite(ep.lastT) ? ep.lastT : null,
         // The model's one line once it is there; until then, an unfinished checklist item if a look-up gave one.
         next: cu?.next || (todo ? `${todo.name}${todo.status === 'started' ? ' (started)' : ''}` : ''),
         nextState: cu?.state ?? 'none',
