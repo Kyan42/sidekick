@@ -116,6 +116,126 @@
 
   const describe = (el) => `${roleOf(el)}: ${nameOf(el) || '(no name)'}`;
 
+  // ---------- what a page is about: a short excerpt ----------
+  //
+  // A word count and headings do not say what a page is (a quiz page read
+  // "about 317 words, headings: Menu"). Two short pieces do, most of the time:
+  // the description the site wrote for itself, and the first sentences of its
+  // main content. Menus, banners, forms and anything hidden are left out.
+  // Scrubbed and clipped like every line; nothing here is read from a field.
+  const EXCERPT_MAX = 170; // each piece, so the whole line stays under the prompt's 200 characters
+  const NOT_CONTENT =
+    'nav,header,footer,aside,form,button,select,textarea,script,style,noscript,template,svg,[hidden],[aria-hidden="true"],' +
+    '[role="navigation"],[role="banner"],[role="contentinfo"],[role="dialog"],[role="menu"],[role="tablist"]';
+
+  function pageDescription() {
+    for (const sel of ['meta[name="description" i]', 'meta[property="og:description" i]', 'meta[name="twitter:description" i]']) {
+      const text = clean(document.querySelector(sel)?.getAttribute('content'));
+      if (text.length >= 20) return text;
+    }
+    return '';
+  }
+
+  // Boxes that sit in the content but are not it: tables, figures, notices.
+  const NOT_PROSE = `${NOT_CONTENT},table,figure,figcaption,[role="note"],[role="alert"],[role="status"]`;
+
+  // Page text is stricter than field text about numbers: any run of six or more digits is hidden
+  // (account, routing, phone and order numbers), and text that reads like an account statement
+  // (an account or routing number, a balance, a card) gives no excerpt at all.
+  const ACCOUNT_TEXT = /account\s*(number|no\b|#)|routing|\biban\b|sort\s*code|\bswift\b|\bbalance\b|card\s*(number|ending)|social\s*security|\bssn\b|passport\s*(number|no\b)|recovery\s*(code|key|phrase)|seed\s*phrase|\bcvv\b/i;
+  function excerpt(text, max = EXCERPT_MAX) {
+    const t = clean(text);
+    if (!t || ACCOUNT_TEXT.test(t)) return '';
+    return clip(t.replace(/\d(?:[ .-]?\d){5,}/g, '[number hidden]'), max);
+  }
+
+  // Text someone is writing (a draft beside the field) is not page text.
+  const EDITABLE = 'textarea,[contenteditable=""],[contenteditable="true"],[role="textbox"]';
+
+  /**
+   * A page that asks for a password, a one-time code or a card: no excerpt and no near-field
+   * text is taken from it. Text on such pages can be a secret shown in the open (a recovery
+   * code, a revealed password), which the field guards do not cover.
+   */
+  const sensitivePage = () =>
+    !!document.querySelector('input[type="password"],input[autocomplete*="one-time-code" i],input[autocomplete*="cc-" i],input[autocomplete*="password" i]');
+
+  /**
+   * The text of `el` without its links', controls' and editable regions' text (a row of links
+   * is not a sentence). `budget.nodes` is shared by a whole walk, so a long page costs little.
+   */
+  function plainText(el, budget = { nodes: 400 }) {
+    let text = '';
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node && budget.nodes > 0 && text.length <= 600; node = walker.nextNode(), budget.nodes--) {
+      if (!node.parentElement?.closest(`a,button,select,script,style,${EDITABLE}`)) text += ` ${node.nodeValue}`;
+    }
+    return clean(text);
+  }
+  const letters = (s) => (s.match(/\p{L}/gu) || []).length;
+
+  /**
+   * The first `max` characters of `root`'s readable text. Paragraphs first (whole, links and
+   * all); on a page built without them, its longer runs of text; failing that, any text.
+   */
+  function leadText(root, max) {
+    const parts = [];
+    let length = 0;
+    for (const el of root.querySelectorAll('p,blockquote,dd')) {
+      if (length >= max) break;
+      const text = clean(el.textContent);
+      if (text.length < 60 || el.closest(NOT_PROSE)) continue;
+      parts.push(text);
+      length += text.length + 1;
+    }
+    if (length >= 60) return parts.join(' ');
+    const read = (minLength) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const parts = [];
+      let length = 0;
+      for (let seen = 0, node = walker.nextNode(); node && seen < 4000 && length < max; node = walker.nextNode(), seen++) {
+        const text = clean(node.nodeValue);
+        if (text.length < minLength) continue;
+        if (node.parentElement?.closest(NOT_CONTENT)) continue;
+        parts.push(text);
+        length += text.length + 1;
+      }
+      return parts.join(' ');
+    };
+    const sentences = read(40);
+    return sentences.length >= 60 ? sentences : read(3);
+  }
+
+  /**
+   * The text next to a field: the question or prompt it answers. Walks up from
+   * the field and takes the text of what sits beside it (never another control
+   * or the field itself). A large region is not "next to" anything, and gives none.
+   */
+  function nearText(field) {
+    const own = nameOf(field);
+    const budget = { nodes: 600 }; // text nodes read in all: it runs while the person types
+    let node = field;
+    for (let up = 0; up < 5 && node.parentElement && node !== document.body && budget.nodes > 0; up++) {
+      const parent = node.parentElement;
+      let length = 0;
+      const parts = [];
+      for (const child of parent.childNodes) {
+        if (child === node) continue;
+        let part = '';
+        if (child.nodeType === 3) part = child.nodeValue;
+        else if (child.nodeType === 1 && !child.matches(`${NOT_CONTENT},${EDITABLE},input,label,a`)) part = plainText(child, budget);
+        parts.push(part);
+        length += part.length;
+        if (length > 600 || budget.nodes <= 0) return ''; // a large region: stop reading
+      }
+      const text = clean(parts.join(' '));
+      if (text.length > 600) return '';
+      if (letters(text) >= 20 && text !== own) return text;
+      node = parent;
+    }
+    return '';
+  }
+
   // Words in a field's name, id, aria-label or placeholder that mark a secret.
   // Matched after camelCase is split and lowercased. Guards are "not a letter"
   // rather than \b, since _ counts as a word character: otp_code, pin_code and
@@ -554,6 +674,7 @@
       // When text was added to the end, log only the new part.
       const added = before && now.startsWith(before) ? now.slice(before.length) : now;
       const shown = secret ? '[hidden]' : quote(added, field.localName !== 'input');
+      logNear(field, secret);
       log('typed', `typed ${shown} into ${describe(field)}`);
     }
 
@@ -596,6 +717,20 @@
     }
     on('change', onChange);
 
+    // What a field is answering (a quiz question, the message being replied to): one line, logged
+    // only when it differs from the last one, so fifty answers to one question give one line.
+    let lastNear = '';
+    function logNear(field, secret) {
+      if (secret || window !== window.top || sensitivePage()) return;
+      let text = '';
+      try {
+        text = excerpt(nearText(field));
+      } catch {}
+      if (!text || text === lastNear) return;
+      lastNear = text;
+      log('page', `next to this field: "${text}"`);
+    }
+
     on('keydown', (event) => {
       const start = origin(event);
       watchRoots(start);
@@ -614,6 +749,7 @@
       const value = field.value;
       lastValue.set(field, value);
       const shown = secret ? '[hidden]' : quote(value);
+      logNear(field, secret);
       log('enter', `pressed Enter in ${describe(field)}${clean(value) ? ` with ${shown}` : ''}`);
     });
 
@@ -738,6 +874,14 @@
             headings.length ? `headings: ${headings.join(' | ')}` : 'no headings'
           }`,
         );
+        // What the page is about, as one line each (see "a short excerpt" above).
+        try {
+          if (sensitivePage()) throw new Error('no excerpt on a sign-in or payment page');
+          const about = excerpt(pageDescription());
+          if (about) log('page', `page description: "${about}"`);
+          const lead = excerpt(leadText(main, EXCERPT_MAX + 40));
+          if (lead && lead !== about) log('page', `page starts: "${lead}"`);
+        } catch {}
         if (FULL_TEXT) {
           const all = scrub(clean(document.body.innerText ?? document.body.textContent));
           if (all) log('text', `page text: ${all.length > FULL_TEXT_MAX ? `${all.slice(0, FULL_TEXT_MAX)}…` : all}`);

@@ -19,7 +19,7 @@ One line per action, tagged with its kind, the tab and the page title. Lines fro
 - `copied`, `cut`, `pasted`: the text that moved through the clipboard, and which field it came from or went into.
 - `selected`: page text you highlighted (outside fields), once the selection settles.
 - `submitted`: a form was submitted, with its name and number of fields.
-- `page`: a summary of the page shortly after it loads, and again when a single-page app changes address: word count, form field count, up to five headings.
+- `page`: a summary of the page shortly after it loads, and again when a single-page app changes address: word count, form field count, up to five headings. Since 26 November 2026 a page read is followed by a short excerpt, one line each, at most 170 characters: `page description: "…"` (the description the site wrote for itself) and `page starts: "…"` (the first sentences of its main content; menus, banners, forms, tables and hidden parts are left out). When the person types or presses Enter in a field, `next to this field: "…"` gives the text beside it (the question it answers), once per change. Excerpts hide any run of six or more digits, give nothing for text that reads like an account statement, and are not taken at all on a page with a password, one-time-code or card field, nor from a draft being written.
 - `tab`: a tab opened, switched to, or closed.
 - `nav`: a tab went to a new address.
 - `focus`: you left Chrome for another app, or came back.
