@@ -119,9 +119,23 @@ export function createCore({ generate, availability = chromeAvailability, store,
       saving = saving.then(() => store.setKv?.(FOCUS_KEY, saved)).catch((e) => console.warn('sidekick: saving focus failed', e));
     },
     // The nudge is shown on the page itself: the service worker puts it there (and takes it away).
-    onBanner: ({ tabId, show }) => post({ to: 'sw', type: 'focus-banner', tabId, show }),
+    onBanner: ({ tabId, show }) => void showBanner(tabId, show),
     merge: (from, into) => void pipeline.mergeTask(from, into).catch(() => {}),
   });
+
+  // The nudge's "Back to it" closes the page it is on and switches to an open tab of a focus
+  // task. Which tab is decided when the nudge is shown, so its button can name the task.
+  let back = null; // { id, from, to }: the nudge showing, its tab, and the tab to go back to
+  let bannerSeq = 0;
+  async function showBanner(tabId, show) {
+    const seq = ++bannerSeq;
+    if (!show) return post({ to: 'sw', type: 'focus-banner', tabId, show: null });
+    const r = await post({ to: 'sw', type: 'list-tabs' });
+    if (seq !== bannerSeq || focus.view().nudge?.id !== show.id) return; // taken away or moved on meanwhile
+    const target = focus.backTarget(Array.isArray(r?.tabs) ? r.tabs : [], tabId);
+    back = target ? { id: show.id, from: tabId, to: target.tabId } : null;
+    return post({ to: 'sw', type: 'focus-banner', tabId, show: { ...show, back: target ? { taskId: target.taskId, title: target.title } : null } }); // title null: a tab judged part of a focus task, no task named
+  }
 
   // A catch-up's next step: one on-device call per task, shared by the owl's card and the task's page.
   const catchUp = createCatchUp({
@@ -525,8 +539,16 @@ export function createCore({ generate, availability = chromeAvailability, store,
         mark.setEnabled(!!msg.enabled, clock());
         saving = saving.then(() => store.setKv?.(MARK_KEY, { enabled: mark.enabled() })).catch((e) => console.warn('sidekick: saving the mark setting failed', e));
         return Promise.resolve(state());
-      case 'focus-action':
-        return Promise.resolve({ ok: focus.action(String(msg.id ?? ''), String(msg.action ?? ''), { taskId: msg.taskId }, clock()) });
+      case 'focus-action': {
+        const id = String(msg.id ?? '');
+        const act = String(msg.action ?? '');
+        const go = act === 'back' && !msg.stay && back?.id === id ? back : null; // stay: Esc, which only hides
+        const ok = focus.action(id, act, { taskId: msg.taskId }, clock());
+        if (!ok) return Promise.resolve({ ok });
+        back = null;
+        // Back to it: the detour's tab closes and the task's tab comes to the front.
+        return (go ? post({ to: 'sw', type: 'go-tab', fromTabId: go.from, toTabId: go.to }) : Promise.resolve()).then(() => ({ ok }));
+      }
       case 'get-research-log':
         return Promise.resolve(research.log());
       case 'recheck-model':

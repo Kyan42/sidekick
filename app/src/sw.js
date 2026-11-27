@@ -168,6 +168,10 @@ async function handleSw(msg) {
       return { ok: true };
     case 'focus-banner':
       return focusBanner(msg.tabId, msg.show);
+    case 'list-tabs':
+      return listTabs();
+    case 'go-tab':
+      return goTab(msg.fromTabId, msg.toTabId);
     case 'mark':
       return cornerMark(msg.tabId, msg.show);
     default:
@@ -189,6 +193,27 @@ async function focusBanner(tabId, show) {
   }
 }
 
+// The open tabs, for the focus nudge's "Back to it": titles and short addresses only (as logged).
+async function listTabs() {
+  const tabs = await Promise.resolve(chrome.tabs.query({})).catch(() => []);
+  return { tabs: (tabs || []).map((t) => ({ id: t.id, windowId: t.windowId, title: t.title || '', url: shortUrl(t.url || ''), lastAccessed: t.lastAccessed || 0 })) };
+}
+
+// "Back to it": the task's tab comes to the front (and its window), then the detour's tab closes.
+// When the task's tab is gone the detour's tab is left alone.
+async function goTab(from, to) {
+  if (!Number.isInteger(to)) return { ok: false, error: 'no tab' };
+  try {
+    const tab = await chrome.tabs.get(to);
+    await chrome.tabs.update(to, { active: true });
+    if (Number.isInteger(tab?.windowId)) await Promise.resolve(chrome.windows.update(tab.windowId, { focused: true })).catch(() => {});
+    if (Number.isInteger(from) && from !== to) await Promise.resolve(chrome.tabs.remove(from)).catch(() => {});
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e).slice(0, 160) };
+  }
+}
+
 // Both run inside the page (Chrome serialises them), so they use nothing from this file.
 function removeFocusBanner() {
   document.getElementById('sidekick-focus-nudge')?.remove();
@@ -199,65 +224,165 @@ function showFocusBanner(b) {
   document.getElementById(ID)?.remove();
   const host = document.createElement('div');
   host.id = ID;
-  host.style.cssText = 'all: initial; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2147483647;';
+  host.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647;';
   const root = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
+  // The whole page dims and softens like dusk; the owl waits in the middle with one question.
   style.textContent = `
-    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; box-sizing: border-box; width: max-content; max-width: min(760px, calc(100vw - 32px)); padding: 9px 10px 9px 14px;
-      border: 1px solid #363636; border-radius: 12px; background: #1a1a1a; color: #ededed;
-      font: 13.5px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
-      opacity: 0; transform: translateY(-6px); transition: opacity .18s ease-out, transform .18s ease-out; }
-    .bar.in { opacity: 1; transform: none; }
-    .text { flex: 1 1 250px; min-width: 0; }
-    .text b { font-weight: 600; }
-    .acts { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 6px; }
-    button { all: unset; box-sizing: border-box; padding: 5px 10px; border: 1px solid #363636; border-radius: 8px; color: #cfcfcf;
-      font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
-    button:hover { color: #ededed; border-color: #5a5a5a; }
-    button:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 1px; }
-    button.primary { background: #ededed; border-color: #ededed; color: #141414; font-weight: 600; }
-    button.x { border-color: transparent; padding: 5px 7px; }
-    @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+    * { box-sizing: border-box; }
+    .veil { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(24, 21, 18, .70), rgba(10, 9, 8, .90));
+      -webkit-backdrop-filter: blur(8px) saturate(.55); backdrop-filter: blur(8px) saturate(.55); animation: dusk 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes dusk { from { opacity: 0; -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); } }
+    .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 24px 54px;
+      color: #f4efe6; font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+    .owl { width: 96px; height: 88px; display: block; shape-rendering: crispEdges; animation: land 1s .45s cubic-bezier(.16, 1, .3, 1) both; }
+    .lid { opacity: 0; animation: blink 5s 2.4s infinite; }
+    @keyframes blink { 0%, 92%, 100% { opacity: 0; } 94%, 97% { opacity: 1; } }
+    @keyframes land { from { opacity: 0; transform: translateY(-18px); } }
+    h2 { margin: 26px 0 0; font-size: 40px; font-weight: 500; letter-spacing: -.025em; line-height: 1.1; color: #f4efe6; animation: rise .9s .7s cubic-bezier(.16, 1, .3, 1) both; }
+    .sub { margin: 12px 0 0; max-width: 60ch; color: #c9c2b6; text-wrap: balance; animation: rise .9s .8s cubic-bezier(.16, 1, .3, 1) both; }
+    .sub b { color: #f4efe6; font-weight: 500; }
+    .acts { margin-top: 30px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; animation: rise .9s .9s cubic-bezier(.16, 1, .3, 1) both; }
+    .hint { margin-top: 22px; color: #8a8378; font-size: 12px; animation: rise .9s 1.1s cubic-bezier(.16, 1, .3, 1) both; }
+    kbd { font: inherit; padding: 1px 6px; border: 1px solid currentColor; border-radius: 5px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    button { all: unset; box-sizing: border-box; height: 40px; padding: 0 18px; border-radius: 10px; font: 500 14px/1 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap; max-width: 340px; transition: background .15s, color .15s, border-color .15s; }
+    button span { overflow: hidden; text-overflow: ellipsis; }
+    button svg { flex: none; }
+    button:focus-visible { outline: 2px solid #f2b84b; outline-offset: 2px; }
+    .pri { background: #ededed; color: #141414; }
+    .pri:hover { background: #fff; }
+    .sec { border: 1px solid #3a3733; color: #d6d0c6; }
+    .sec:hover, .sec[aria-expanded="true"] { border-color: #6a645b; color: #f4efe6; }
+    .txt { color: #a59e93; padding: 0 10px; }
+    .txt:hover { color: #f4efe6; }
+    .part { position: relative; }
+    .menu { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); min-width: 250px; max-width: 340px; padding: 6px; border-radius: 12px; background: #1f1d1a; border: 1px solid #3a3733;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .4); display: flex; flex-direction: column; z-index: 1; }
+    .menu[hidden] { display: none; }
+    .menu button { height: auto; min-height: 36px; padding: 9px 12px; border-radius: 8px; justify-content: flex-start; font-weight: 400; font-size: 13.5px; color: #e6e0d6; }
+    .menu button:hover, .menu button:focus-visible { background: #2c2925; outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) { .veil, .owl, h2, .sub, .acts, .hint, .lid { animation: none; } }
   `;
-  const send = (action, taskId) => {
-    try {
-      chrome.runtime.sendMessage({ to: 'core', type: 'focus-action', id: b.id, action, ...(taskId != null ? { taskId } : {}) }).catch(() => {});
-    } catch {}
-    host.remove();
-  };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text; // page and task titles are shown as text, never as markup
     return n;
   };
-  const button = (cls, text, title, fn) => {
-    const n = el('button', cls, text);
+  let done = false;
+  let closeMenu = null; // set while the "part of my task" menu is open
+  const send = (action, taskId, extra = {}) => {
+    if (done) return;
+    done = true;
+    try {
+      chrome.runtime.sendMessage({ to: 'core', type: 'focus-action', id: b.id, action, ...(taskId != null ? { taskId } : {}), ...extra }).catch(() => {});
+    } catch {}
+    host.remove();
+  };
+  const button = (cls, label, title, fn) => {
+    const n = el('button', cls);
     n.type = 'button';
+    n.append(el('span', '', label));
     if (title) n.title = title;
     n.addEventListener('click', fn);
     return n;
   };
+  const NS = 'http://www.w3.org/2000/svg';
+  const rect = (svg, x, y, w, h, fill) => {
+    const r = document.createElementNS(NS, 'rect');
+    for (const [k, v] of Object.entries({ x, y, width: w, height: h, fill })) r.setAttribute(k, String(v));
+    svg.append(r);
+    return r;
+  };
+
+  // The owl, 12 x 11 pixels, as in the panel and the corner mark; its lids close now and then.
+  const ROWS = ['..B......B..', '..BB....BB..', '.BBBBBBBBBB.', '.BEEBBBBEEB.', '.BEEBKKBEEB.', '.BBBBBBBBBB.', '.WBBBBBBBBW.', '.WBBLLLLBBW.', '..WBBLLBBW..', '...BBBBBB...', '...FF..FF...'];
+  const COLOURS = { B: '#f2b84b', W: '#c98b2a', L: '#f8d991', E: '#fff6dc', K: '#e07b39', F: '#c98b2a' };
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'owl');
+  svg.setAttribute('viewBox', '0 0 12 11');
+  svg.setAttribute('aria-hidden', 'true');
+  ROWS.forEach((row, y) => [...row].forEach((ch, x) => COLOURS[ch] && rect(svg, x, y, 1, 1, COLOURS[ch])));
+  rect(svg, 3, 4, 1, 1, '#141414');
+  rect(svg, 9, 4, 1, 1, '#141414');
+  const lid = document.createElementNS(NS, 'g');
+  lid.setAttribute('class', 'lid');
+  rect(lid, 2, 3, 2, 2, '#f2b84b');
+  rect(lid, 8, 3, 2, 2, '#f2b84b');
+  svg.append(lid);
+
   const tasks = Array.isArray(b.tasks) ? b.tasks : [];
-  const bar = el('div', 'bar');
-  bar.setAttribute('role', 'status');
-  const text = el('div', 'text');
-  text.append('Off track? You’re focusing on ');
+  const c = el('div', 'c');
+  c.setAttribute('role', 'dialog');
+  c.setAttribute('aria-modal', 'true');
+  c.setAttribute('aria-labelledby', 'sk-h');
+  const h = el('h2', '', 'Little detour?');
+  h.id = 'sk-h';
+  const sub = el('p', 'sub');
+  sub.append('You’re focusing on ');
   tasks.forEach((t, i) => {
-    if (i) text.append(i === tasks.length - 1 && !b.more ? ' and ' : ', ');
-    text.append(el('b', '', t.title));
+    if (i) sub.append(i === tasks.length - 1 && !b.more ? ' and ' : ', ');
+    sub.append(el('b', '', t.title));
   });
-  if (b.more) text.append(` and ${b.more} more`);
-  text.append('.');
+  if (b.more) sub.append(` and ${b.more} more`);
+  sub.append('.');
+
   const acts = el('div', 'acts');
-  acts.append(button('primary', 'Back to it', 'Hide this and get back to your task', () => send('back')));
-  if (b.canAttach) for (const t of tasks) acts.append(button('', `Part of “${t.title}”`, 'This page belongs to that task: Sidekick stops nudging about it and files it there', () => send('part', t.id)));
-  acts.append(button('', `Break, ${b.snoozeMin} min`, `No nudges for ${b.snoozeMin} minutes`, () => send('snooze')));
-  acts.append(button('x', '✕', 'End focus', () => send('end')));
-  bar.append(text, acts);
-  root.append(style, bar);
+  const ARROW = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>';
+  // With a tab of the task open, this one closes and that one comes to the front; otherwise it only hides.
+  const back = b.back
+    ? button('pri', b.back.title ? `Back to ${b.back.title}` : 'Back to it', 'Close this tab and go back to your task', () => send('back'))
+    : button('pri', 'Back to it', 'Hide this and get back to your task', () => send('back'));
+  back.insertAdjacentHTML('afterbegin', ARROW);
+  acts.append(back);
+  if (b.canAttach && tasks.length) {
+    const wrap = el('div', 'part');
+    const menu = el('div', 'menu');
+    menu.hidden = true;
+    const toggle = button('sec', 'It’s part of my task', 'This page belongs to one of your focus tasks: no more nudges about it', () => {
+      if (tasks.length === 1) return send('part', tasks[0].id);
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute('aria-expanded', String(!menu.hidden));
+      closeMenu = menu.hidden ? null : () => {
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+        closeMenu = null;
+      };
+      if (!menu.hidden) menu.querySelector('button')?.focus();
+    });
+    if (tasks.length > 1) {
+      toggle.setAttribute('aria-haspopup', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.insertAdjacentHTML('beforeend', '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>');
+      for (const t of tasks) menu.append(button('', t.title, `File this page under “${t.title}”`, () => send('part', t.id)));
+    }
+    wrap.append(toggle, menu);
+    acts.append(wrap);
+  }
+  acts.append(button('sec', `Break, ${b.snoozeMin} min`, `No nudges for ${b.snoozeMin} minutes`, () => send('snooze')));
+  acts.append(button('txt', 'End focus', 'Turn focus mode off', () => send('end')));
+
+  const hint = el('div', 'hint');
+  hint.append(el('kbd', '', 'Esc'), ' hides this');
+  c.append(svg, h, sub, acts, hint);
+  const veil = el('div', 'veil');
+  // The page underneath does not scroll while the nudge is up.
+  host.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+  const onKey = (e) => {
+    if (!host.isConnected) return document.removeEventListener('keydown', onKey, true);
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (closeMenu) return closeMenu(); // first the menu, then the nudge
+    send('back', null, { stay: true }); // Esc only hides: the tab stays open
+  };
+  document.addEventListener('keydown', onKey, true);
+  root.append(style, veil, c);
   (document.body || document.documentElement).append(host);
-  requestAnimationFrame(() => bar.classList.add('in'));
+  back.focus({ preventScroll: true });
 }
 
 // ---------- the corner mark: the owl on the page itself ----------

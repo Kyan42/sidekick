@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createFocusEngine, isNeutralPage, buildFocusPrompt, GRACE_MS, PEEK_DWELL_MS, SNOOZE_MS, RENUDGE_MS } from '../src/focus.js';
+import { placeOf } from '../../capture-test/extension/note-two.js';
+import { createFocusEngine, isNeutralPage, buildFocusPrompt, pickBackTab, GRACE_MS, PEEK_DWELL_MS, SNOOZE_MS, RENUDGE_MS } from '../src/focus.js';
 
 const settle = async () => {
   for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
@@ -293,6 +294,34 @@ test('the prompt gives each focus task’s title, the person’s description and
   assert.equal(p, 'Tasks:\n1. "Fellowship application". What it is: The Rhodes one Filling in the form.\n\nPage: "Some page" (www.example.com)');
 });
 
+test('Back to it: a tab of the focus task worked on last, the one used last, never the nudge’s own tab', () => {
+  const tasks = [task(2, 'Thesis chapter', ['Draft - Docs']), task(1, 'Fellowship application', ['Fellowship form'])];
+  const places = (ep) => Object.keys(ep.places);
+  const tabs = [
+    { id: 5, title: 'Cat videos - YouTube', url: 'www.youtube.com/watch', lastAccessed: 900 },
+    { id: 6, title: 'Fellowship form', url: 'apply.example.org/form', lastAccessed: 500 },
+    { id: 7, title: 'Draft - Docs', url: 'docs.example.com/d/1', lastAccessed: 100 },
+    { id: 8, title: 'Draft - Docs', url: 'docs.example.com/d/1', lastAccessed: 300 },
+  ];
+  assert.deepEqual(pickBackTab(tasks, tabs, places, 5), { taskId: 2, title: 'Thesis chapter', tabId: 8 }, 'the first task with an open tab; its tab used last');
+  assert.deepEqual(pickBackTab(tasks, tabs.filter((t) => t.id !== 7 && t.id !== 8), places, 5), { taskId: 1, title: 'Fellowship application', tabId: 6 });
+  assert.equal(pickBackTab(tasks, [tabs[0]], places, 5), null, 'none open');
+  assert.equal(pickBackTab(tasks, [{ ...tabs[1], id: 5 }], places, 5), null, 'the nudge’s own tab never counts');
+  assert.deepEqual(pickBackTab(tasks, [tabs[0], { id: 9, title: 'Essay tips', url: 'tips.example.org' }], places, 5, [placeOf({ title: 'Essay tips', url: 'tips.example.org' }).key]), { taskId: null, title: null, tabId: 9 }, 'a page judged part of a task, as a last resort');
+});
+
+test('the engine’s back target follows the focus tasks, newest first, and the pages said to be part of one', async () => {
+  const eps = [task(1, 'Fellowship application', ['Fellowship form'], { lastT: 100 }), task(2, 'Thesis chapter', ['Draft - Docs'], { lastT: 900 }), hidden(3, 'Watching videos', ['Cat videos - YouTube'])];
+  const { w, engine } = make({ eps });
+  const tabs = [{ id: 6, title: 'Fellowship form', url: 'a.example/f' }, { id: 7, title: 'Draft - Docs', url: 'd.example/d' }];
+  assert.equal(engine.backTarget(tabs, 5), null, 'focus is off');
+  engine.set({ on: true, taskIds: [1, 2] }, w.now);
+  assert.equal(engine.backTarget(tabs, 5).tabId, 7, 'the thesis was worked on last');
+  engine.set({ on: false }, w.now);
+  engine.set({ on: true, taskIds: [1] }, w.now);
+  assert.equal(engine.backTarget(tabs, 5).tabId, 6, 'only focus tasks count');
+});
+
 // ---------- through the core ----------
 
 import { createCore } from '../src/core.js';
@@ -309,6 +338,7 @@ test('through the core: focus on a task, drift to an unknown page, and the servi
     if (msg.type === 'get-events') return { events: [] };
     if (msg.type === 'get-paused') return { paused: false };
     toSw.push(msg);
+    if (msg.type === 'list-tabs') return { tabs: [{ id: 1, title: 'Fellowship essay tips', url: 'advice.example.org/essay', lastAccessed: 5 }, { id: 2, title: 'Cat videos - YouTube', url: 'www.youtube.com/watch', lastAccessed: 9 }] };
     return { ok: true };
   };
   const core = createCore({ generate: createFakeGenerate(), availability: fakeAvailability('available'), store, send, clock: () => clock.now });
@@ -344,6 +374,7 @@ test('through the core: focus on a task, drift to an unknown page, and the servi
   assert.equal(banner.tabId, 2);
   assert.deepEqual(banner.show.tasks, [{ id, title: 'Fellowship application' }]);
   assert.equal(s.focus.nudge.id, banner.show.id);
+  assert.deepEqual(banner.show.back, { taskId: null, title: null }, 'the essay tips tab, judged part of the task, is where Back to it goes');
 
   // The page's own button answers the core directly.
   assert.deepEqual(await ask({ type: 'focus-action', id: 'stale', action: 'back' }), { ok: false });
@@ -357,4 +388,53 @@ test('through the core: focus on a task, drift to an unknown page, and the servi
   assert.equal(again.state().focus.on, true);
   await again.handle({ to: 'core', type: 'remove-task', id });
   assert.equal(again.state().focus.on, false);
+});
+
+test('through the core: Back to it closes the detour’s tab and brings the task’s tab to the front; Esc only hides', async () => {
+  const clock = { now: T0 };
+  const toSw = [];
+  const store = createMemoryStore();
+  let tabs = [];
+  const send = async (msg) => {
+    if (msg.to !== 'sw') return undefined;
+    if (msg.type === 'get-events') return { events: [] };
+    if (msg.type === 'get-paused') return { paused: false };
+    toSw.push(msg);
+    if (msg.type === 'list-tabs') return { tabs };
+    return { ok: true };
+  };
+  const core = createCore({ generate: createFakeGenerate(), availability: fakeAvailability('available'), store, send, clock: () => clock.now });
+  await core.start();
+  const ask = (msg) => core.handle({ to: 'core', ...msg });
+  const line = async (sec, tabId, kind, title, url) => {
+    clock.now = T0 + sec * 1000;
+    await ask({ type: 'event', event: ev(sec, tabId, kind, undefined, { title, url }) });
+  };
+  const pass = async (from, secs) => {
+    for (let s = 1; s <= secs; s++) {
+      clock.now = T0 + (from + s) * 1000;
+      core.nudgeTick();
+      await settle();
+    }
+  };
+  const { id } = await ask({ type: 'add-task', title: 'Fellowship application' });
+  await ask({ type: 'set-focus', on: true, taskIds: [id] });
+  await line(0, 1, 'tab', 'Fellowship essay tips', 'advice.example.org/essay');
+  await pass(0, 6);
+  tabs = [{ id: 1, title: 'Fellowship essay tips', url: 'advice.example.org/essay', lastAccessed: 5 }];
+  await line(10, 2, 'tab', 'Cat videos - YouTube', 'www.youtube.com/watch?v=1');
+  await pass(10, 16);
+  let banner = toSw.findLast((m) => m.type === 'focus-banner');
+  assert.deepEqual(banner.show.back, { taskId: null, title: null });
+
+  // Esc: hidden, nothing closed.
+  assert.deepEqual(await ask({ type: 'focus-action', id: banner.show.id, action: 'back', stay: true }), { ok: true });
+  assert.equal(toSw.some((m) => m.type === 'go-tab'), false);
+
+  // Still off track three minutes later: nudged again, and this time Back to it.
+  await pass(26, 200);
+  banner = toSw.findLast((m) => m.type === 'focus-banner' && m.show);
+  assert.notEqual(banner, undefined);
+  assert.deepEqual(await ask({ type: 'focus-action', id: banner.show.id, action: 'back' }), { ok: true });
+  assert.deepEqual(toSw.findLast((m) => m.type === 'go-tab'), { to: 'sw', type: 'go-tab', fromTabId: 2, toTabId: 1 });
 });

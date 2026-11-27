@@ -36,7 +36,7 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `set-research-options` | optional `enabled` (boolean), optional `auto` (boolean), optional `leaveMs` (number) | `State` |
 | `get-research-log` | | `ResearchSent[]`, newest first: everything that was ever sent to the cloud |
 | `set-focus` | `on` (boolean), optional `taskIds` (number[]) | `State`. Starts focus mode for those user tasks (all of the person's tasks when `taskIds` is absent), or ends it. Unchanged when none of the ids is a user task |
-| `focus-action` | `id`, `action`: `'back'` \| `'part'` \| `'snooze'` \| `'end'`, with `'part'`: `taskId` | `{ ok }`. The person's answer to the focus nudge with that id (sent by the nudge on the page, see below). `ok: false` when `id` is not the nudge showing |
+| `focus-action` | `id`, `action`: `'back'` \| `'part'` \| `'snooze'` \| `'end'`, with `'part'`: `taskId`; with `'back'`: optional `stay` (Esc: hide only) | `{ ok }`. The person's answer to the focus nudge with that id (sent by the nudge on the page, see below). `ok: false` when `id` is not the nudge showing |
 
 ## Core → panel (broadcast, no reply)
 
@@ -53,6 +53,8 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `badge` | `text`: `''`, `'1'` or `'?'`. The service worker shows it on the toolbar button; `'1'` means a reminder is waiting, `'?'` a research offer (a reminder wins when both wait) |
 | `mark` | `tabId`, `show`: `Mark` or `null`. The service worker draws the corner mark on that tab's page, or takes it away (see "The corner mark") |
 | `focus-banner` | `tabId`, `show`: `FocusBanner` or `null`. The service worker puts the focus nudge on that tab's page (with `chrome.scripting`), or takes it away. The nudge's buttons send `focus-action` to the core themselves |
+| `list-tabs` | Replies `{ tabs: [{ id, windowId, title, url, lastAccessed }] }`: every open tab, its address shortened as in the log. Asked before a focus nudge is shown |
+| `go-tab` | `fromTabId`, `toTabId`. Brings `toTabId` and its window to the front, then closes `fromTabId`; replies `{ ok }`, and closes nothing when `toTabId` is gone |
 
 ## Shapes
 
@@ -116,6 +118,7 @@ type FocusBanner = {
   more: number;            // how many more focus tasks there are
   canAttach: boolean;      // offer "Part of [task]" (not when the page belongs to another of the person's own tasks)
   snoozeMin: number;
+  back: { taskId: number | null; title: string | null } | null; // where "Back to it" goes: an open tab of that focus task (null task: a tab judged part of one); null: it only hides
 };
 
 // The one task Home leads with. 'now': the page in front belongs to this task and the person is at
@@ -268,7 +271,7 @@ type DebugExport = {
   - A page that is an identifying place of episodes (hidden ones included) is on track when all its owners are focus tasks, off track when none is.
   - Any other page is asked about once the person has stayed on it 4 seconds: ONE on-device call (user priority) sees the focus tasks' titles, descriptions and "about" texts and the page's title and site, and answers yes or no. Nothing is filed. The answer is kept for the session; a failed call is tried again after 30 seconds and never causes a nudge. During an off-track stretch, an unknown page on a site already seen off counts as off for now and is still asked about; a yes ends the stretch.
   - After 15 seconds off track (counted from arriving on the page), the nudge is shown on that page. At most one nudge every 3 minutes unless the person got back on track in between; it follows the person to the next off-track page and is put back after a reload. An on-track page, leaving Chrome or pausing capture ends the stretch and takes the nudge away. Going idle does not (watching a video is idle).
-  - `'back'` hides the nudge. `'part'` marks the page as part of that focus task for the session (checked before ownership, so a later filing cannot flip it back) and merges the hidden task that owns the page, now or once it exists, into that task. `'snooze'` stops nudges for 10 minutes. `'end'` ends focus.
+  - The nudge covers the whole page: it dims and blurs it, with the owl, "Little detour?" and the focus tasks in the middle. `'back'` hides the nudge; when an open tab shows a page of a focus task (the task worked on last first, its tab used last; failing that, a page the model said is part of one), "Back to [task]" also brings that tab to the front and closes the detour's tab (`go-tab`). Esc only hides it. `'part'` marks the page as part of that focus task for the session (checked before ownership, so a later filing cannot flip it back) and merges the hidden task that owns the page, now or once it exists, into that task. `'snooze'` stops nudges for 10 minutes. `'end'` ends focus.
   - Focus ends when its last task is removed or memory is cleared, and stays on across a restart of the core. Reminders and research offers are unchanged by it.
 - **The corner mark** (`mark.js`): Sidekick's presence on the page itself, so nothing depends on the side panel being open. The core sends `mark` to the service worker, which draws a small owl in the corner of the page in front with `chrome.scripting` (or takes it away). It escalates in steps, and only the first three happen without the person:
   - **Mark.** Always there, on every page Chrome lets extensions into, with two looks: in full colour on a page that belongs to exactly one of the person's tasks, faded (`faded: true`, kind `'idle'`) on any other page. The faded owl's card names the task they were last on and where they left off.

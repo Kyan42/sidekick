@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Dev preview of the focus nudge: the real showFocusBanner, read from src/sw.js, over a sample detour page.
+     ?tasks=1 one focus task; ?back=none no open tab of a focus task. Served from the repo root. -->
+<meta charset="utf-8"><title>Focus nudge preview</title>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,summary{all:unset;cursor:pointer;box-sizing:border-box}
+summary::-webkit-details-marker{display:none}
+::selection{background:#f2b84b;color:#141414}
+.win{position:relative;width:1280px;height:800px;background:#141414;font-family:Inter,system-ui,sans-serif;overflow:hidden;color:#ededed}
+.tabs{height:38px;background:#d9dde3;display:flex;align-items:flex-end;padding:0 12px;gap:2px}
+.dots{display:flex;gap:7px;align-self:center;margin-right:14px}.dots i{width:11px;height:11px;border-radius:50%;background:#b9bec6;display:block}
+.tab{height:30px;width:250px;border-radius:9px 9px 0 0;background:#f4f5f7;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#3a3d42;white-space:nowrap;overflow:hidden}
+.tab.dim{background:transparent;color:#5d626a;width:200px}
+.fav{width:14px;height:14px;border-radius:4px;background:#e8604c;flex:none}.fav.b{background:#6d8fd8}
+.omni{height:42px;background:#f4f5f7;display:flex;align-items:center;padding:0 14px;gap:12px;border-bottom:1px solid #dcdfe4}
+.url{flex:1;height:30px;border-radius:15px;background:#e6e8ec;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#4a4e55}
+.replay{height:28px;padding:0 12px;border-radius:14px;background:#141414;color:#ededed;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.replay:hover{background:#2a2a2a}
+.vp{position:absolute;left:0;right:0;top:80px;bottom:0;overflow:hidden}
+.pg{position:absolute;inset:0;background:#fbfbfa;color:#1d1f22;transform-origin:30% 40%}
+.ph{height:60px;display:flex;align-items:center;gap:28px;padding:0 28px;border-bottom:1px solid #ececea}
+.logo{font-weight:600;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}.logo i{width:22px;height:16px;border-radius:5px;background:#e8604c;display:block}
+.srch{width:420px;height:36px;border-radius:18px;border:1px solid #dedede;background:#fff}
+.main{display:flex;gap:28px;padding:24px 28px}
+.vid{width:832px;height:468px;border-radius:14px;background:linear-gradient(135deg,#c9b8a3,#9fb3b0 55%,#7f8f9e);position:relative}
+.vid:after{content:'';position:absolute;left:50%;top:50%;margin:-26px 0 0 -18px;border-left:44px solid rgba(255,255,255,.9);border-top:26px solid transparent;border-bottom:26px solid transparent}
+.vt{font-size:20px;font-weight:600;margin:16px 0 6px;letter-spacing:-.01em}
+.vm{font-size:13px;color:#6b6f75}
+.side{flex:1;display:flex;flex-direction:column;gap:14px}
+.rec{display:flex;gap:10px}.rec b{width:150px;height:84px;border-radius:9px;background:#dcd6cc;flex:none;display:block}.rec:nth-child(2) b{background:#c7d1d6}.rec:nth-child(3) b{background:#d9cfd8}.rec:nth-child(4) b{background:#cfd8c9}
+.rec span{display:block;height:10px;border-radius:5px;background:#e3e3e0;margin:4px 0 8px;width:140px}.rec span+span{width:90px}
+.mark{position:absolute;right:18px;bottom:18px;opacity:.38;filter:saturate(.3)}
+.hint{color:#8a8378;font-size:12px}
+kbd{font:inherit;padding:1px 6px;border:1px solid currentColor;border-radius:5px;opacity:.8}
+.cta{height:40px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,color .15s,border-color .15s}
+.cta.pri{background:#ededed;color:#141414}.cta.pri:hover{background:#fff}
+.cta.sec{border:1px solid #3a3733;color:#d6d0c6}.cta.sec:hover{border-color:#6a645b;color:#f4efe6}
+.cta.txt{color:#a59e93;padding:0 10px}.cta.txt:hover{color:#f4efe6}
+.cta:focus-visible{outline:2px solid #f2b84b;outline-offset:2px}
+.lid{opacity:0;animation:blink 5s 2.2s infinite}
+@keyframes blink{0%,92%,100%{opacity:0}94%,97%{opacity:1}}
+#rp{position:absolute;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation-duration:1ms!important;animation-delay:0s!important;transition:none!important}}
+.replay{text-decoration:none}</style>
+<body style="margin:0"><div class="win">
+<input type="checkbox" id="rp">
+<div class="stage">
+<div class="tabs"><div class="dots"><i></i><i></i><i></i></div>
+<div class="tab dim"><span class="fav b"></span>Corvale Fellowship · Apply</div>
+<div class="tab"><span class="fav"></span>12 tiny apartments that feel huge</div></div>
+<div class="omni"><div class="url">clipdeck.example/watch?v=tiny-apartments</div><a class="replay" href="javascript:location.reload()">Replay</a></div>
+<div class="vp">
+<div class="pg"><div class="ph"><div class="logo"><i></i>Clipdeck</div><div class="srch"></div></div>
+<div class="main"><div><div class="vid"></div><div class="vt">12 tiny apartments that feel huge</div><div class="vm">2.1M views · 3 days ago</div></div>
+<div class="side"><div class="rec"><b></b><div><span></span><span></span></div></div><div class="rec"><b></b><div><span></span><span></span></div></div><div class="rec"><b></b><div><span></span><span></span></div></div><div class="rec"><b></b><div><span></span><span></span></div></div></div></div>
+</div>
+<div class="mark"><svg class="owl" width="34" height="31" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="#f2b84b"/><rect x="9" y="0" width="1" height="1" fill="#f2b84b"/><rect x="2" y="1" width="1" height="1" fill="#f2b84b"/><rect x="3" y="1" width="1" height="1" fill="#f2b84b"/><rect x="8" y="1" width="1" height="1" fill="#f2b84b"/><rect x="9" y="1" width="1" height="1" fill="#f2b84b"/><rect x="1" y="2" width="1" height="1" fill="#f2b84b"/><rect x="2" y="2" width="1" height="1" fill="#f2b84b"/><rect x="3" y="2" width="1" height="1" fill="#f2b84b"/><rect x="4" y="2" width="1" height="1" fill="#f2b84b"/><rect x="5" y="2" width="1" height="1" fill="#f2b84b"/><rect x="6" y="2" width="1" height="1" fill="#f2b84b"/><rect x="7" y="2" width="1" height="1" fill="#f2b84b"/><rect x="8" y="2" width="1" height="1" fill="#f2b84b"/><rect x="9" y="2" width="1" height="1" fill="#f2b84b"/><rect x="10" y="2" width="1" height="1" fill="#f2b84b"/><rect x="1" y="3" width="1" height="1" fill="#f2b84b"/><rect x="2" y="3" width="1" height="1" fill="#fff6dc"/><rect x="3" y="3" width="1" height="1" fill="#fff6dc"/><rect x="4" y="3" width="1" height="1" fill="#f2b84b"/><rect x="5" y="3" width="1" height="1" fill="#f2b84b"/><rect x="6" y="3" width="1" height="1" fill="#f2b84b"/><rect x="7" y="3" width="1" height="1" fill="#f2b84b"/><rect x="8" y="3" width="1" height="1" fill="#fff6dc"/><rect x="9" y="3" width="1" height="1" fill="#fff6dc"/><rect x="10" y="3" width="1" height="1" fill="#f2b84b"/><rect x="1" y="4" width="1" height="1" fill="#f2b84b"/><rect x="2" y="4" width="1" height="1" fill="#fff6dc"/><rect x="3" y="4" width="1" height="1" fill="#fff6dc"/><rect x="4" y="4" width="1" height="1" fill="#f2b84b"/><rect x="5" y="4" width="1" height="1" fill="#e07b39"/><rect x="6" y="4" width="1" height="1" fill="#e07b39"/><rect x="7" y="4" width="1" height="1" fill="#f2b84b"/><rect x="8" y="4" width="1" height="1" fill="#fff6dc"/><rect x="9" y="4" width="1" height="1" fill="#fff6dc"/><rect x="10" y="4" width="1" height="1" fill="#f2b84b"/><rect x="1" y="5" width="1" height="1" fill="#f2b84b"/><rect x="2" y="5" width="1" height="1" fill="#f2b84b"/><rect x="3" y="5" width="1" height="1" fill="#f2b84b"/><rect x="4" y="5" width="1" height="1" fill="#f2b84b"/><rect x="5" y="5" width="1" height="1" fill="#f2b84b"/><rect x="6" y="5" width="1" height="1" fill="#f2b84b"/><rect x="7" y="5" width="1" height="1" fill="#f2b84b"/><rect x="8" y="5" width="1" height="1" fill="#f2b84b"/><rect x="9" y="5" width="1" height="1" fill="#f2b84b"/><rect x="10" y="5" width="1" height="1" fill="#f2b84b"/><rect x="1" y="6" width="1" height="1" fill="#c98b2a"/><rect x="2" y="6" width="1" height="1" fill="#f2b84b"/><rect x="3" y="6" width="1" height="1" fill="#f2b84b"/><rect x="4" y="6" width="1" height="1" fill="#f2b84b"/><rect x="5" y="6" width="1" height="1" fill="#f2b84b"/><rect x="6" y="6" width="1" height="1" fill="#f2b84b"/><rect x="7" y="6" width="1" height="1" fill="#f2b84b"/><rect x="8" y="6" width="1" height="1" fill="#f2b84b"/><rect x="9" y="6" width="1" height="1" fill="#f2b84b"/><rect x="10" y="6" width="1" height="1" fill="#c98b2a"/><rect x="1" y="7" width="1" height="1" fill="#c98b2a"/><rect x="2" y="7" width="1" height="1" fill="#f2b84b"/><rect x="3" y="7" width="1" height="1" fill="#f2b84b"/><rect x="4" y="7" width="1" height="1" fill="#f8d991"/><rect x="5" y="7" width="1" height="1" fill="#f8d991"/><rect x="6" y="7" width="1" height="1" fill="#f8d991"/><rect x="7" y="7" width="1" height="1" fill="#f8d991"/><rect x="8" y="7" width="1" height="1" fill="#f2b84b"/><rect x="9" y="7" width="1" height="1" fill="#f2b84b"/><rect x="10" y="7" width="1" height="1" fill="#c98b2a"/><rect x="2" y="8" width="1" height="1" fill="#c98b2a"/><rect x="3" y="8" width="1" height="1" fill="#f2b84b"/><rect x="4" y="8" width="1" height="1" fill="#f2b84b"/><rect x="5" y="8" width="1" height="1" fill="#f8d991"/><rect x="6" y="8" width="1" height="1" fill="#f8d991"/><rect x="7" y="8" width="1" height="1" fill="#f2b84b"/><rect x="8" y="8" width="1" height="1" fill="#f2b84b"/><rect x="9" y="8" width="1" height="1" fill="#c98b2a"/><rect x="3" y="9" width="1" height="1" fill="#f2b84b"/><rect x="4" y="9" width="1" height="1" fill="#f2b84b"/><rect x="5" y="9" width="1" height="1" fill="#f2b84b"/><rect x="6" y="9" width="1" height="1" fill="#f2b84b"/><rect x="7" y="9" width="1" height="1" fill="#f2b84b"/><rect x="8" y="9" width="1" height="1" fill="#f2b84b"/><rect x="3" y="10" width="1" height="1" fill="#c98b2a"/><rect x="4" y="10" width="1" height="1" fill="#c98b2a"/><rect x="7" y="10" width="1" height="1" fill="#c98b2a"/><rect x="8" y="10" width="1" height="1" fill="#c98b2a"/><rect x="3" y="4" width="1" height="1" fill="#141414"/><rect x="9" y="4" width="1" height="1" fill="#141414"/><g class="lid"><rect x="2" y="3" width="2" height="2" fill="#f2b84b"/><rect x="8" y="3" width="2" height="2" fill="#f2b84b"/></g></svg></div>
+
+</div>
+</div>
+</div>
+<script>
+window.chrome = { runtime: { sendMessage: async (m) => { console.log('focus-action', JSON.stringify(m)); document.title = 'sent ' + m.action + (m.stay ? ' (stay)' : ''); } } };
+(async () => {
+  const src = await (await fetch('../src/sw.js')).text();
+  const fn = src.slice(src.indexOf('function showFocusBanner(b) {'), src.indexOf('// ---------- the corner mark'));
+  const show = new Function(fn + '; return showFocusBanner;')();
+  const q = new URLSearchParams(location.search);
+  const tasks = [{ id: 1, title: 'Corvale Fellowship application' }, { id: 2, title: 'CS 161 problem set 4' }].slice(0, q.get('tasks') === '1' ? 1 : 2);
+  show({ id: 'f1', pageTitle: '12 tiny apartments that feel huge', tasks, more: 0, canAttach: true, snoozeMin: 10, back: q.get('back') === 'none' ? null : { taskId: 1, title: 'Corvale Fellowship application' } });
+})();
+</script>

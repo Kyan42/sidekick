@@ -100,6 +100,28 @@ export function isNeutralPage(page) {
   return NEW_TAB.test(url) || SEARCH.test(url);
 }
 
+/**
+ * Where "Back to it" goes: an open tab, other than the one the nudge is on, that shows a
+ * page of one of the focus tasks (its identifying places, or a page the person said is
+ * part of it). Tasks are tried in the order given (worked on last first); among a task's
+ * tabs the one used last wins. Failing those, a tab whose page the model said is part of
+ * one of them (onKeys), with no task named. tabs: [{ id, title, url, lastAccessed }].
+ * Returns { taskId, title, tabId } (taskId and title null for the fallback) or null.
+ */
+export function pickBackTab(tasks, tabs, placesOf, fromTabId, onKeys = []) {
+  const open = (tabs || []).filter((t) => Number.isInteger(t?.id) && t.id !== fromTabId);
+  const latest = (hits) => hits.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+  const keyOf = (t) => placeOf({ title: t.title, url: t.url })?.key;
+  for (const ep of tasks) {
+    const places = new Set(placesOf(ep));
+    const hits = open.filter((t) => places.has(keyOf(t)));
+    if (hits.length) return { taskId: ep.id, title: oneLine(ep.title, 60), tabId: latest(hits).id };
+  }
+  const on = new Set(onKeys);
+  const hits = open.filter((t) => on.has(keyOf(t)));
+  return hits.length ? { taskId: null, title: null, tabId: latest(hits).id } : null;
+}
+
 const freshStats = () => ({ onMs: 0, offMs: 0, detours: 0, nudges: 0 });
 
 /**
@@ -384,11 +406,21 @@ export function createFocusEngine({
     };
   }
 
+  /** The tab "Back to it" would switch to from the nudge's tab, given the open tabs (see pickBackTab). */
+  function backTarget(tabs, fromTabId = nudge?.tabId) {
+    if (!settings.on) return null;
+    const tasks = [...focusTasks()].sort((a, b) => (b.lastT ?? -Infinity) - (a.lastT ?? -Infinity));
+    const placesOf = (ep) => [...joinPlaces(ep), ...[...overrides].filter(([, id]) => id === ep.id).map(([k]) => k)];
+    const onKeys = [...verdicts].filter(([, on]) => on).map(([k]) => k);
+    return pickBackTab(tasks, tabs, placesOf, fromTabId, onKeys);
+  }
+
   return {
     tick,
     set,
     action,
     view,
+    backTarget,
     /** Loads what was saved: a session that was on stays on across a restart of the core. */
     load(saved) {
       if (!saved || typeof saved !== 'object') return;

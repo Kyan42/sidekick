@@ -310,3 +310,32 @@ test("the core's mark message draws the corner mark on that tab or takes it away
   assert.deepEqual(await s.deliver({ to: 'sw', type: 'open-panel' }, { tab: { id: 7 } }), { ok: true });
   assert.deepEqual(opened, [{ tabId: 7 }]);
 });
+
+test("list-tabs gives the open tabs' titles and short addresses; go-tab brings a tab and its window to the front and closes the other", async () => {
+  const s = loadSw();
+  const calls = [];
+  s.chrome.tabs.query = async () => [
+    { id: 4, windowId: 1, title: 'Fellowship form', url: 'https://apply.example.org/form?token=x', lastAccessed: 50 },
+    { id: 5, windowId: 2, title: 'Cats', url: 'https://videos.example/watch?v=1' },
+  ];
+  s.chrome.tabs.get = async (id) => {
+    if (id !== 4) throw new Error('No tab with id');
+    return { id: 4, windowId: 1 };
+  };
+  s.chrome.tabs.update = async (id, o) => calls.push(['update', id, o]);
+  s.chrome.tabs.remove = async (id) => calls.push(['remove', id]);
+  s.chrome.windows.update = async (id, o) => calls.push(['window', id, o]);
+  await settle();
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'list-tabs' }), {
+    tabs: [
+      { id: 4, windowId: 1, title: 'Fellowship form', url: 'apply.example.org/form', lastAccessed: 50 },
+      { id: 5, windowId: 2, title: 'Cats', url: 'videos.example/watch', lastAccessed: 0 },
+    ],
+  });
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'go-tab', fromTabId: 5, toTabId: 4 }), { ok: true });
+  assert.deepEqual(calls, [['update', 4, { active: true }], ['window', 1, { focused: true }], ['remove', 5]]);
+  calls.length = 0;
+  const gone = await s.deliver({ to: 'sw', type: 'go-tab', fromTabId: 5, toTabId: 9 });
+  assert.equal(gone.ok, false);
+  assert.deepEqual(calls, [], 'the task’s tab is gone: the detour stays open');
+});
