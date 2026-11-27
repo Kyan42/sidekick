@@ -28,7 +28,8 @@ import { placeOf, isUserTask } from '../../capture-test/extension/note-two.js';
 export const PEEK_GAP_MS = 10 * 60_000; // between unprompted peeks (reminders aside)
 export const OFFER_SHOW_MS = 15 * 60_000; // an offer nobody touched leaves the mark after this long
 export const MAX_LINE = 220; // characters of any one line on the card
-export const ACTIONS = ['opened', 'open', 'dismiss', 'seen', 'send', 'later'];
+export const ACTIONS = ['opened', 'open', 'dismiss', 'seen', 'send', 'later']; // and 'part:<task id>' on the faded owl's card
+export const PART_TASKS = 3; // the faded owl's card offers at most this many tasks to place the page in
 
 const clip = (s, n = MAX_LINE) => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -66,6 +67,8 @@ function taskLines(info, leftOff) {
  *   answers()           answers not seen yet: [{ episodeId, episodeTitle, query, summary, searched }]
  *   offer()             open questions waiting for a say-so (the contract's OpenOffer), or null
  *   taskInfo(id)        { title, lastNote, next, answers: [{ query, summary }] } for a task's card
+ *   tasks()             the person's tasks, most recently worked first: [{ id, title }]
+ *   claim(taskId, page) the person said the page in front is part of that task
  *   lastTask()          the id of the user task worked on last (for the card on a page that is no task's), or null
  *   busy()              true while the focus nudge has the page
  *   quiet()             true during a focus session: the dot may show, but nothing peeks
@@ -81,6 +84,8 @@ export function createMarkEngine({
   offer = () => null,
   taskInfo = () => null,
   lastTask = () => null,
+  tasks = () => [],
+  claim = () => {},
   busy = () => false,
   quiet = () => false,
   isPaused = () => false,
@@ -183,9 +188,14 @@ export function createMarkEngine({
       // Not a page of one of their tasks: the faded owl. Its card points back to what they were last on.
       const lastId = safe(lastTask);
       const info = lastId != null ? safe(taskInfo, lastId) : null;
+      // "Part of [task]": the person can place this page themselves, which is how a task whose
+      // wording shares nothing with its pages gets started. Not on a page that is still loading.
+      const part = front.known ? (safe(tasks) || []).slice(0, PART_TASKS).map((t) => ({ label: `Part of “${clip(t.title, 40)}”`, action: `part:${t.id}` })) : [];
       const card = info
-        ? { title: 'Not one of your tasks', lines: [{ label: 'Last on', text: clip(info.title, 80) }, ...taskLines(info, null)], note: '', actions: [{ ...OPEN, primary: true }] }
-        : { title: 'Sidekick', lines: [{ label: '', text: 'Add a task in Sidekick, and it keeps notes on it as you work in Chrome.' }], note: '', actions: [{ ...OPEN, primary: true }] };
+        ? { title: 'Not one of your tasks', lines: [{ label: 'Last on', text: clip(info.title, 80) }, ...taskLines(info, null)], note: part.length ? 'If this page belongs to a task, say which.' : '', actions: [...part, OPEN] }
+        : part.length
+          ? { title: 'Not one of your tasks', lines: [], note: 'If this page belongs to a task, say which.', actions: [...part, OPEN] }
+          : { title: 'Sidekick', lines: [{ label: '', text: 'Add a task in Sidekick, and it keeps notes on it as you work in Chrome.' }], note: '', actions: [{ ...OPEN, primary: true }] };
       return { tabId: front.tabId, key, show: { id: 'idle', kind: 'idle', dot: false, faded: true, peek: null, card } };
     }
     const info = safe(taskInfo, owner.id);
@@ -223,9 +233,17 @@ export function createMarkEngine({
 
   /** What the person did on the mark with this id. Returns false when it is not the mark showing. */
   function action(id, what, now = clock()) {
-    if (!ACTIONS.includes(what)) return false;
+    const part = /^part:(\d+)$/.exec(String(what));
+    if (!part && !ACTIONS.includes(what)) return false;
     const w = wanted(now);
     if (!w?.show || w.show.id !== String(id)) return false;
+    if (part) {
+      // Only from the faded owl, and only for a task that was offered.
+      const p = safe(presence) || {};
+      if (w.show.kind !== 'idle' || !p.front?.known || !w.show.card.actions.some((a) => a.action === what)) return false;
+      safe(claim, Number(part[1]), { title: p.front.title, url: p.front.url });
+      return true;
+    }
     const m = w.msg;
     if (!m) return true; // a task's own card: nothing to record
     if (m.kind === 'reminder') {

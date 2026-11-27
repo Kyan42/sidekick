@@ -4098,3 +4098,40 @@ main {
 .lk .rq {
   margin-top: 2px;
 }
+
+/* ---------- a task's pages, each removable (2026-11-27) ---------- */
+
+.page-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.page-list li:first-child {
+  border-top: 0;
+}
+
+.page-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.page-out {
+  flex: none;
+  padding: 3px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}

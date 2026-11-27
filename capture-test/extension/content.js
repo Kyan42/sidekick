@@ -139,14 +139,15 @@
   // Boxes that sit in the content but are not it: tables, figures, notices.
   const NOT_PROSE = `${NOT_CONTENT},table,figure,figcaption,[role="note"],[role="alert"],[role="status"]`;
 
-  // Page text is stricter than field text about numbers: any run of six or more digits is hidden
-  // (account, routing, phone and order numbers), and text that reads like an account statement
+  // Page text is stricter than field text: email addresses are hidden (a profile page shows the
+  // person's own), any run of six or more digits is hidden (account, routing, phone and order
+  // numbers), and text that reads like an account statement
   // (an account or routing number, a balance, a card) gives no excerpt at all.
   const ACCOUNT_TEXT = /account\s*(number|no\b|#)|routing|\biban\b|sort\s*code|\bswift\b|\bbalance\b|card\s*(number|ending)|social\s*security|\bssn\b|passport\s*(number|no\b)|recovery\s*(code|key|phrase)|seed\s*phrase|\bcvv\b/i;
   function excerpt(text, max = EXCERPT_MAX) {
     const t = clean(text);
     if (!t || ACCOUNT_TEXT.test(t)) return '';
-    return clip(t.replace(/\d(?:[ .-]?\d){5,}/g, '[number hidden]'), max);
+    return clip(t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email hidden]').replace(/\d(?:[ .-]?\d){5,}/g, '[number hidden]'), max);
   }
 
   // Text someone is writing (a draft beside the field) is not page text.

@@ -20,7 +20,7 @@
 // at the cap.
 
 import { cutBursts, DEFAULTS, isActivity, isSwitch, isIdleLine } from '../../capture-test/extension/bursts.js';
-import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf, isUserTask, newUserTask, userTaskText, mergeEpisodes } from '../../capture-test/extension/note-two.js';
+import { createTwoState, runTwoBurst, placeOf, isFinished, storedTransitOf, isUserTask, newUserTask, userTaskText, mergeEpisodes, normTitle, transitKindOf } from '../../capture-test/extension/note-two.js';
 import { ModelNotReady } from '../../capture-test/extension/note-session.js';
 
 export const SETTLE_MS = 6_000;
@@ -356,6 +356,8 @@ export function createPipeline({
       calls: record.calls ?? 0,
       modelMs: record.modelMs ?? 0,
       ...(record.ok && record.carry === false ? { carry: false } : {}), // an inbox or calendar check matched to a user task: its tab does not carry the task on
+      // Which tasks the model was asked about for this burst, and why each was a candidate: for the debug export.
+      ...(record.candidates?.length ? { asked: record.candidates.map((c) => ({ episodeId: c.episodeId, score: c.score, reasons: c.reasons, same: !!c.same })) } : {}),
       ...(record.ok && record.suggested ? { suggested: record.suggested } : {}), // a hidden task was suggested as part of a user task: { episode, into }
       ...(record.taskChecks?.length ? { checks: record.taskChecks } : {}), // what the hidden-task check asked and was answered, for the debug export
       ...(record.ok && record.merged?.length ? { merged: record.merged } : {}), // look-back merges: [{ from, into, word, signal }]
@@ -550,6 +552,106 @@ export function createPipeline({
     return true;
   }
 
+  /** Waits for a burst that is being filed: it may be going into the task about to change. */
+  async function idle() {
+    const gen = generation;
+    while (loop) await loop.catch(() => {});
+    return gen === generation;
+  }
+
+  /**
+   * "Not part of this": takes a page out of one of the person's tasks. The notes made on that
+   * page (the bursts whose last activity was on it) move to a new hidden task, which owns the
+   * page from then on, so later work there is filed with it and not back into the task. That
+   * hidden task is never suggested for the task it came from. Returns its id, or null.
+   */
+  async function detachPage(taskId, pageTitle) {
+    if (!started || !(await idle())) return null;
+    const ep = episodes.find((e) => e.id === Number(taskId) && isUserTask(e));
+    const key = normTitle(pageTitle);
+    if (!ep || !key) return null;
+    const moved = filed.filter((f) => f.ok && f.episodeId === ep.id && normTitle(f.page || '') === key);
+    if (!moved.length && !(ep.places || {})[key]) return null;
+    const seqs = new Set(moved.map((f) => f.seq));
+    const keep = { notes: [], bursts: [] };
+    const out = { notes: [], bursts: [] };
+    (ep.bursts || []).forEach((seq, i) => {
+      const to = seqs.has(seq) ? out : keep;
+      to.bursts.push(seq);
+      to.notes.push(ep.notes?.[i] ?? '');
+    });
+    const now = clock();
+    const detour = {
+      id: episodes.reduce((m, e) => Math.max(m, e.id, ...(e.absorbed || [])), 0) + 1,
+      title: key.slice(0, 80),
+      about: '',
+      firstT: moved.length ? Math.min(...moved.map((f) => f.startT)) : now,
+      lastT: moved.length ? Math.max(...moved.map((f) => f.endT)) : now,
+      siteCounts: {},
+      sites: [],
+      places: { [key]: Math.max(1, moved.length) },
+      placeUrls: (ep.placeUrls || {})[key] ? { [key]: true } : {},
+      transit: {},
+      fields: {},
+      notes: out.notes,
+      lastNote: out.notes.at(-1) ?? '',
+      bursts: out.bursts,
+      descriptions: [],
+      declined: [ep.id], // the person took it out: it is not suggested back
+    };
+    for (const k of ['places', 'placeUrls', 'transit', 'side']) if (ep[k]) delete ep[k][key];
+    ep.notes = keep.notes;
+    ep.bursts = keep.bursts;
+    ep.lastNote = keep.notes.at(-1) ?? '';
+    const rest = filed.filter((f) => f.ok && f.episodeId === ep.id && !seqs.has(f.seq));
+    if (rest.length) {
+      ep.firstT = Math.min(...rest.map((f) => f.startT));
+      ep.lastT = Math.max(...rest.map((f) => f.endT));
+    }
+    // The summary described the page that has gone: it is cleared, and written afresh from what
+    // is left when the task next gets a burst. Until then matching goes by the person's own words.
+    ep.about = '';
+    ep.redescribe = true;
+    // A form submit or typing that happened in a moved burst is no longer the task's.
+    const inMoved = (t) => t != null && moved.some((f) => t >= f.startT && t <= f.endT);
+    if (inMoved(ep.submittedT)) ep.submittedT = null;
+    if (inMoved(ep.lastInputT)) ep.lastInputT = null;
+    episodes.push(detour);
+    for (const f of moved) {
+      f.episodeId = detour.id;
+      two.assigned.set(f.seq, detour.id);
+    }
+    if (meta.prevEpisode === ep.id && moved.some((f) => f.seq === filed.at(-1)?.seq)) meta.prevEpisode = detour.id;
+    await store.saveBurst({ meta: serialMeta(), episodes, bursts: moved });
+    changed();
+    return detour.id;
+  }
+
+  /**
+   * "This is part of [task]": the person places the page in front into one of their tasks. A
+   * hidden task that owns the page goes into the task whole (its notes and pages); either way
+   * the page becomes one of the task's own, so work on it is filed there from now on. Inboxes,
+   * calendars and a site's feed pages cannot be placed (they belong to no task). Returns true when done.
+   */
+  async function claimPage(taskId, page) {
+    if (!started || !(await idle())) return false;
+    const place = placeOf({ title: page?.title, url: page?.url });
+    if (!place || place.hub || transitKindOf(page?.url)) return false;
+    let ep = episodes.find((e) => e.id === Number(taskId) && isUserTask(e));
+    if (!ep) return false;
+    const owners = episodes.filter((e) => e !== ep && !isUserTask(e) && (e.places || {})[place.key]);
+    if (owners.length === 1) await mergeTask(owners[0].id, ep.id);
+    ep = episodes.find((e) => e.id === Number(taskId) && isUserTask(e));
+    if (!ep) return false;
+    ep.places ||= {};
+    ep.places[place.key] = ep.places[place.key] || 1;
+    if (place.url) (ep.placeUrls ||= {})[place.key] = true;
+    if (ep.side) delete ep.side[place.key];
+    await store.saveBurst({ meta: serialMeta(), episodes });
+    changed();
+    return true;
+  }
+
   /** The person said a suggested hidden task is not part of that task: never suggested, or asked about, again. */
   function declineSuggestion(id) {
     if (!started) return Promise.resolve(false);
@@ -606,6 +708,8 @@ export function createPipeline({
     mergeTask,
     declineSuggestion,
     suggestions,
+    detachPage,
+    claimPage,
     nextBurst,
     front,
     /** An episode's places that can identify it (not generic, not transit), by the place book in use now. */

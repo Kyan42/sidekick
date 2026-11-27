@@ -3210,6 +3210,7 @@ function renderDetail() {
       leftOff(d, notes),
       lookupsSection(d),
       earlierNotes(notes),
+      pagesSection(d),
     );
   }
   // Keep focus (and the caret in a field) across a re-render.
@@ -3544,6 +3545,39 @@ async function mergeTask(id, into) {
   S.memTab = 'mine';
   await loadEpisodes();
   openEpisode(into, 'memory'); // the task it went into, with the notes of both
+}
+
+// The pages a task of the person's owns, each with a way to take it out ("not part of this"):
+// the notes made on that page move to a detour, and later work there is filed with it.
+function pagesSection(d) {
+  const pages = (Array.isArray(d?.pages) ? d.pages : []).map(str).filter(Boolean);
+  if (!d?.user || d.hidden || !pages.length) return null;
+  return h(
+    'section',
+    { class: 'tp-sec task-pages', 'aria-labelledby': 'task-pages-head' },
+    h('h3', { class: 'lbl', id: 'task-pages-head' }, 'Pages in this task'),
+    h(
+      'ul',
+      { class: 'page-list' },
+      pages.map((p) =>
+        h(
+          'li',
+          {},
+          h('span', { class: 'page-name', title: p }, p),
+          h('button', { type: 'button', class: 'quiet page-out', title: 'Moves this page and the notes made on it out of the task, into Detours', onclick: () => detachPage(d.id, p) }, 'Not part of this'),
+        ),
+      ),
+    ),
+  );
+}
+
+async function detachPage(id, page) {
+  try {
+    await request('detach-page', { id, page }, { patience: 90_000 });
+  } catch {
+    return; // the banner says the core is not answering
+  }
+  await Promise.all([loadDetail(id, { quiet: true }), loadEpisodes()]);
 }
 
 // A removed task comes back under its own name, with its notes.

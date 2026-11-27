@@ -30,6 +30,8 @@ function make() {
     offer: () => w.offer,
     taskInfo: (id) => w.info[id] ?? null,
     lastTask: () => w.lastTask ?? null,
+    tasks: () => w.tasks ?? [],
+    claim: (...x) => w.calls.push(['claim', ...x]),
     busy: () => w.busy,
     quiet: () => !!w.quiet,
     isPaused: () => w.paused,
@@ -68,6 +70,7 @@ test('on any other page, a detour’s included: the faded owl, whose card points
   assert.equal(show.card.title, 'Not one of your tasks');
   assert.deepEqual(show.card.lines.slice(0, 2), [{ label: 'Last on', text: 'Fellowship application' }, { label: 'Left off', text: 'Saved a draft with the project title filled in.' }]);
 
+  assert.equal(eng.action('t:1', 'part:1'), false, 'not from a card that did not offer it');
   // Moving to a task's page: taken off the old tab, drawn in full colour on the new one.
   w.go(5, 'Apply - Corvale Fellowship');
   assert.deepEqual(w.sent.at(-2), { tabId: 6, show: null });
@@ -75,6 +78,18 @@ test('on any other page, a detour’s included: the faded owl, whose card points
   const n = w.sent.length;
   eng.tick(w.now);
   assert.equal(w.sent.length, n, 'nothing is redrawn while nothing changes');
+
+  // The faded card offers to place the page in one of their tasks; only an offered task is accepted.
+  w.tasks = [{ id: 1, title: 'Fellowship application' }];
+  w.go(6, 'Cat videos - YouTube', 'www.youtube.com/watch?v=1');
+  show = w.last().show;
+  assert.deepEqual(show.card.actions.map((a) => a.action), ['part:1', 'open']);
+  assert.equal(show.card.actions[0].label, 'Part of “Fellowship application”');
+  assert.equal(eng.action('idle', 'part:9'), false);
+  assert.equal(eng.action('idle', 'part:1'), true);
+  assert.deepEqual(w.calls, [['claim', 1, { title: 'Cat videos - YouTube', url: 'www.youtube.com/watch?v=1' }]]);
+  w.tasks = [];
+  w.calls.length = 0;
 
   // With no task at all, the card says how to start.
   w.lastTask = null;
@@ -288,6 +303,25 @@ test('through the core: a task’s page gets the owl with where they left off, a
   await pass(308, 1);
   assert.equal((await ask({ type: 'get-state' })).nudge, null);
   assert.equal(marks.at(-1).show.kind, 'task');
+
+  // On another page, the faded card offers "Part of [task]"; choosing it makes that page the task's own.
+  await line(320, 2, 'tab', undefined, news);
+  await pass(320, 2);
+  last = marks.at(-1);
+  assert.deepEqual([last.show.kind, last.show.card.actions.map((a) => a.action)], ['idle', [`part:${id}`, 'open']]);
+  assert.deepEqual(await ask({ type: 'mark-action', id: 'idle', action: `part:${id}` }), { ok: true });
+  await settle();
+  await pass(322, 2);
+  assert.ok(core.pipeline.episodes().find((e) => e.id === id).places['Daily News'], 'the page is now one of the task’s');
+  assert.equal(marks.at(-1).show.kind, 'task', 'and the owl is in full colour on it');
+
+  // "Not part of this" on the task's page takes it out again, into a detour.
+  const out = await ask({ type: 'detach-page', id, page: 'Daily News' });
+  assert.equal(out.ok, true);
+  assert.equal((await ask({ type: 'list-episodes', hidden: true })).some((e) => e.id === out.id), true);
+  assert.equal(core.pipeline.episodes().find((e) => e.id === id).places['Daily News'], undefined);
+  await line(330, 1, 'tab', undefined, form);
+  await pass(330, 2);
 
   // Switched off: taken away, and it stays off.
   const off = await ask({ type: 'set-mark', enabled: false });

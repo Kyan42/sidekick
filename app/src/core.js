@@ -145,6 +145,8 @@ export function createCore({ generate, availability = chromeAvailability, store,
       };
     },
     lastTask: () => currentTask()?.episodeId ?? null,
+    tasks: () => pipeline.summaries().filter((s) => !s.hidden).map((s) => ({ id: s.id, title: s.title })),
+    claim: (taskId, page) => void pipeline.claimPage(taskId, page).then(() => (mark.tick(clock()), pushState())).catch(() => {}),
     busy: () => !!focus.view().nudge, // the focus nudge has the page
     quiet: () => focus.view().on, // a focus session: the dot may show, nothing peeks
     isPaused: () => paused,
@@ -382,6 +384,13 @@ export function createCore({ generate, availability = chromeAvailability, store,
           const ok = await pipeline.mergeTask(msg.id, msg.into);
           pushState();
           return { ok };
+        })();
+      case 'detach-page':
+        // "Not part of this" on a task's page: that page's notes move out to a detour.
+        return (async () => {
+          const id = await pipeline.detachPage(msg.id, msg.page);
+          pushState();
+          return { ok: id != null, id };
         })();
       case 'suggestion-action':
         // 'merge': the hidden task goes into the task it was suggested for. 'no': it is never suggested for that task again.

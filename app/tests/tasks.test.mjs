@@ -63,16 +63,58 @@ test('a burst is filed into the task the person added; its title and description
   assert.ok(ep.about, 'the model still writes what the task is');
   assert.equal(ep.firstT, b.startT, 'its times are its first burst’s, not when it was added');
 
-  // The description goes wherever the title goes: the match question and the task writer.
+  // The description goes with the title into the match question.
   const match = prompts.find((x) => x.prompt.includes('Is the new activity part of the task?'));
   assert.match(match.prompt, /Task: "Fellowship application"\nThe person's own description: The Rhodes one, due in January\n/);
+  // The summary writer is NOT told the task's name or description: it says only what the notes show.
   const writer = prompts.find((x) => x.prompt.includes('What the person did:'));
-  assert.match(writer.prompt, /^The person named this task: "Fellowship application"\nThe person's own description: The Rhodes one, due in January\n/);
+  assert.match(writer.prompt, /^Pages:\n/);
+  assert.doesNotMatch(writer.prompt, /Fellowship application|Rhodes/);
 
   // The next burst on the same page joins by page, with no question.
   await burst(200, 1, 'Fellowship form');
   assert.equal(p.filed().at(-1).how, 'place');
   assert.equal(p.filed().at(-1).episodeId, id);
+});
+
+test('a task is only asked about with evidence: nothing in common means no question, whatever the model would say', async () => {
+  // A model that says yes to everything, as the real one did for an empty task with a broad name.
+  const { p, burst, prompts } = await makePipeline({ matchAnswer: () => true });
+  const id = await p.addTask({ title: 'AI Safety and Security Learnings', desc: 'for microsoft AI red team recruiting' });
+  // Questions about this task (a detour may be asked about on its own evidence; that is not what is tested here).
+  const asked = () => prompts.filter((x) => x.prompt.includes('Task: "AI Safety and Security Learnings"')).length;
+
+  await burst(0, 1, 'Kyan42/hybrid-ai-hackathon: Sidekick: a Chrome side-panel extension');
+  assert.equal(asked(), 0, 'no shared page, link or word: the model is not asked');
+  assert.equal(p.filed().at(-1).how, 'new');
+  assert.notEqual(p.filed().at(-1).episodeId, id);
+
+  // A word of the person's own name for the task is evidence, even alone.
+  await burst(200, 2, 'AI Safety Fundamentals course');
+  assert.equal(p.filed().at(-1).episodeId, id);
+  assert.equal(p.filed().at(-1).how, 'match');
+  const n = asked();
+  assert.ok(n >= 1);
+
+  // A task that names a site is asked about that site's pages, however short the name.
+  const x = await p.addTask({ title: 'Post on X' });
+  await burst(400, 4, 'T3 Code (@t3dotcodes) / X', 'x.com/t3dotcodes');
+  assert.deepEqual([p.filed().at(-1).how, p.filed().at(-1).episodeId], ['match', x]);
+  assert.match(p.filed().at(-1).asked[0].reasons.join(), /names the site: x/);
+  const n2 = asked();
+  void n2;
+
+  // One word that only the model's summary shares is not evidence either, even straight after the task.
+  task(p, id).about = 'The person is exploring startups and job opportunities.';
+  await burst(500, 5, 'Startups directory');
+  assert.equal(asked(), n2);
+  assert.notEqual(p.filed().at(-1).episodeId, id);
+
+  // Having just been on the task is not evidence: the next unrelated page is not asked about.
+  await burst(700, 3, 'Startups | Neo Portal');
+  assert.equal(asked(), n2);
+  assert.notEqual(p.filed().at(-1).episodeId, id);
+  assert.equal(task(p, id).bursts.length, 1);
 });
 
 test('activity that fits no task goes into a hidden task, which is never one of the person’s', async () => {
@@ -92,7 +134,7 @@ test('activity that fits no task goes into a hidden task, which is never one of 
 test('a hidden task that looks like one of the person’s tasks is suggested, never merged by itself; they merge it', async () => {
   // The fake says no to every burst, and yes once the hidden task's own description is asked.
   const { p, burst, store } = await makePipeline({ matchAnswer: (text) => /\nNew activity: Task on /.test(text) });
-  const id = await p.addTask({ title: 'Thesis chapter' });
+  const id = await p.addTask({ title: 'Thesis draft' });
   await burst(0, 1, 'Draft - Docs');
   const hiddenId = p.filed()[0].episodeId;
   assert.notEqual(hiddenId, id);
@@ -107,7 +149,7 @@ test('a hidden task that looks like one of the person’s tasks is suggested, ne
   assert.equal(p.episodes().length, 2);
   // The export keeps what was asked: the question, the hidden task's title and summary, the answer.
   assert.deepEqual(Object.keys(third.checks[0]).sort(), ['confirmed', 'episodeId', 'error', 'hidden', 'hiddenAbout', 'hiddenTitle', 'ms', 'prompt', 'same']);
-  assert.match(third.checks[0].prompt, /^Task: "Thesis chapter"\n/);
+  assert.match(third.checks[0].prompt, /^Task: "Thesis draft"\n/);
   assert.equal(third.checks[0].same, true);
   assert.deepEqual(p.summaries().find((x) => x.id === hiddenId).suggest, { into: id, t: third.endT });
   assert.deepEqual(p.suggestions().map((e) => e.id), [hiddenId]);
@@ -130,7 +172,7 @@ test('a hidden task that looks like one of the person’s tasks is suggested, ne
 
 test('a "no" to a suggestion is final: that hidden task is never suggested for, or asked about, that task again', async () => {
   const { p, burst } = await makePipeline({ matchAnswer: (text) => /\nNew activity: Task on /.test(text) });
-  const id = await p.addTask({ title: 'Thesis chapter' });
+  const id = await p.addTask({ title: 'Word study' });
   for (const sec of [0, 200, 400]) await burst(sec, 1, 'Word game');
   const hiddenId = p.filed()[0].episodeId;
   assert.deepEqual(p.suggestions().map((e) => e.id), [hiddenId]);
@@ -170,7 +212,7 @@ test('a task added while a burst is being filed survives that burst being undone
     store,
     clock: () => clock.now,
     sleep: async () => {
-      added = await p.addTask({ title: 'Thesis chapter', desc: 'Chapter 3' });
+      added = await p.addTask({ title: 'Thesis draft', desc: 'Chapter 3' });
       stack.availability.set('downloadable');
     },
   });
@@ -180,16 +222,16 @@ test('a task added while a burst is being filed survives that burst being undone
   clock.now = e.t + 60_000;
   assert.equal(await p.tick(), 'not-ready');
   assert.equal(typeof added, 'number');
-  assert.deepEqual(p.episodes().map((x) => [x.id, x.title, x.desc, x.user]), [[added, 'Thesis chapter', 'Chapter 3', true]]);
+  assert.deepEqual(p.episodes().map((x) => [x.id, x.title, x.desc, x.user]), [[added, 'Thesis draft', 'Chapter 3', true]]);
   assert.deepEqual((await store.load()).episodes.map((x) => x.id), [added], 'and it was written once filing ended');
 });
 
 test('a task added later: a hidden task is asked about it the next time it gets a burst, and suggested', async () => {
-  const { p, burst } = await makePipeline({ matchAnswer: (text) => /Task: "Thesis chapter"/.test(text) && /\nNew activity: Task on /.test(text) });
+  const { p, burst } = await makePipeline({ matchAnswer: (text) => /Task: "Thesis draft"/.test(text) && /\nNew activity: Task on /.test(text) });
   await burst(0, 1, 'Draft - Docs'); // no user tasks yet: a hidden task, nothing asked
   await burst(200, 1, 'Draft - Docs');
   const hiddenId = p.filed()[0].episodeId;
-  const id = await p.addTask({ title: 'Thesis chapter' });
+  const id = await p.addTask({ title: 'Thesis draft' });
   await burst(400, 1, 'Draft - Docs'); // joins by page; the list of tasks changed since it was last asked
   assert.deepEqual(p.filed().at(-1).suggested, { episode: hiddenId, into: id });
   assert.equal(task(p, id).bursts.length, 0, 'not merged until the person says so');
@@ -317,4 +359,58 @@ test('the core shows only the person’s tasks; the task in front is none while 
   assert.equal(list.length, 0);
   assert.ok((await ask({ type: 'list-episodes', hidden: true })).some((e) => e.id === id && e.user), 'a removed task is listed with the hidden ones');
   assert.equal((await ask({ type: 'get-state' })).current, null);
+});
+
+test('"not part of this": a page’s notes move out of the task to a detour that owns the page from then on', async () => {
+  const { p, burst, store } = await makePipeline();
+  const id = await p.addTask({ title: 'Fellowship application' });
+  await burst(0, 1, 'Fellowship form');
+  await burst(200, 2, 'Fellowship jobs board'); // misfiled, say: it shares a word
+  await burst(400, 2, 'Fellowship jobs board');
+  assert.equal(task(p, id).bursts.length, 3);
+
+  assert.ok(task(p, id).about, 'it has a summary, written from all three');
+  const detour = await p.detachPage(id, 'Fellowship jobs board');
+  assert.equal(typeof detour, 'number');
+  const t = task(p, id);
+  assert.equal(t.about, '', 'the summary described the page that has gone: cleared until it is written afresh');
+  assert.deepEqual([t.bursts.length, t.notes.length, Object.keys(t.places)], [1, 1, ['Fellowship form']]);
+  const d = task(p, detour);
+  assert.deepEqual([d.bursts.length, d.notes.length, Object.keys(d.places), d.declined], [2, 2, ['Fellowship jobs board'], [id]]);
+  assert.equal(p.summaries().find((s) => s.id === detour).hidden, true);
+  assert.deepEqual(p.filed().map((b) => b.episodeId), [id, detour, detour]);
+  assert.deepEqual((await store.load()).bursts.map((b) => b.episodeId), [id, detour, detour]);
+
+  // Later work on that page is filed with the detour, not back into the task, and it is not suggested back.
+  await burst(600, 2, 'Fellowship jobs board');
+  assert.equal(p.filed().at(-1).episodeId, detour);
+  assert.equal(p.filed().at(-1).how, 'place');
+  assert.deepEqual(p.suggestions(), []);
+  await burst(800, 1, 'Fellowship form');
+  assert.ok(task(p, id).about, 'and written afresh at the task’s next burst');
+  assert.equal(await p.detachPage(id, 'No such page'), null);
+  assert.equal(await p.detachPage(detour, 'Fellowship jobs board'), null, 'only from one of the person’s tasks');
+});
+
+test('"part of [task]": the page in front becomes the task’s own, and a detour that owned it goes into the task', async () => {
+  const { p, burst } = await makePipeline();
+  const id = await p.addTask({ title: 'Thesis chapter' });
+  await burst(0, 1, 'Draft - Docs', 'docs.example.com/d/1'); // nothing in common with the task: a detour
+  const detour = p.filed()[0].episodeId;
+  assert.notEqual(detour, id);
+
+  assert.equal(await p.claimPage(id, { title: 'Draft - Docs', url: 'docs.example.com/d/1' }), true);
+  assert.equal(task(p, detour), undefined, 'the detour went into the task');
+  assert.equal(task(p, id).bursts.length, 1);
+  await burst(200, 1, 'Draft - Docs', 'docs.example.com/d/1');
+  assert.deepEqual([p.filed().at(-1).how, p.filed().at(-1).episodeId], ['place', id]);
+
+  // A page nothing owns yet: placed first, filed there when its burst comes.
+  assert.equal(await p.claimPage(id, { title: 'Reference manager', url: 'refs.example.com/lib' }), true);
+  await burst(400, 3, 'Reference manager', 'refs.example.com/lib');
+  assert.deepEqual([p.filed().at(-1).how, p.filed().at(-1).episodeId], ['place', id]);
+
+  // An inbox belongs to no task and cannot be placed.
+  assert.equal(await p.claimPage(id, { title: 'Inbox - Mail', url: 'mail.google.com/mail/u/0/#inbox' }), false);
+  assert.equal(await p.claimPage(999, { title: 'Draft - Docs', url: 'docs.example.com/d/1' }), false);
 });
