@@ -148,7 +148,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     return {
       model: model.status(),
       capture: { paused, eventCount: events.length, lastEventT: events.length ? events[events.length - 1].t : null },
-      memory: { episodeCount: shownEpisodes().length, burstCount: pipeline.burstCount(shown), lastNote: pipeline.lastNote(shown) },
+      memory: { episodeCount: shownEpisodes().length, burstCount: pipeline.burstCount(shown), lastNote: pipeline.lastNote(shown), suggestions: pipeline.suggestions().length },
       work: model.work(),
       cloud: { configured: research.configured() },
       research: research.view(),
@@ -336,6 +336,14 @@ export function createCore({ generate, availability = chromeAvailability, store,
       case 'merge-task':
         return (async () => {
           const ok = await pipeline.mergeTask(msg.id, msg.into);
+          pushState();
+          return { ok };
+        })();
+      case 'suggestion-action':
+        // 'merge': the hidden task goes into the task it was suggested for. 'no': it is never suggested for that task again.
+        return (async () => {
+          const ep = pipeline.suggestions().find((e) => e.id === Number(msg.id));
+          const ok = !ep ? false : msg.action === 'merge' ? await pipeline.mergeTask(ep.id, ep.suggest.into) : msg.action === 'no' ? await pipeline.declineSuggestion(ep.id) : false;
           pushState();
           return { ok };
         })();

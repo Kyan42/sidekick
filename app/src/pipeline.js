@@ -71,6 +71,7 @@ export function episodeSummary(ep, now) {
     user: !!ep.user, // a task the person added (its title and desc are theirs)
     hidden: !isUserTask(ep), // not one of the person's tasks: filed, but not shown
     desc: ep.user ? ep.desc || '' : '',
+    suggest: ep.suggest && !isUserTask(ep) ? { into: ep.suggest.into, t: ep.suggest.t ?? null } : null, // a hidden task that looks like part of that user task
     firstT: ep.firstT,
     lastT: ep.lastT,
     burstCount: (ep.bursts || []).length,
@@ -355,6 +356,8 @@ export function createPipeline({
       calls: record.calls ?? 0,
       modelMs: record.modelMs ?? 0,
       ...(record.ok && record.carry === false ? { carry: false } : {}), // an inbox or calendar check matched to a user task: its tab does not carry the task on
+      ...(record.ok && record.suggested ? { suggested: record.suggested } : {}), // a hidden task was suggested as part of a user task: { episode, into }
+      ...(record.taskChecks?.length ? { checks: record.taskChecks } : {}), // what the hidden-task check asked and was answered, for the debug export
       ...(record.ok && record.merged?.length ? { merged: record.merged } : {}), // look-back merges: [{ from, into, word, signal }]
     };
     // A look-back merge: the stored bursts of the merged episode now belong to the one that absorbed it.
@@ -547,6 +550,21 @@ export function createPipeline({
     return true;
   }
 
+  /** The person said a suggested hidden task is not part of that task: never suggested, or asked about, again. */
+  function declineSuggestion(id) {
+    if (!started) return Promise.resolve(false);
+    return editTasks((eps) => {
+      const ep = eps.find((e) => e.id === Number(id));
+      if (!ep?.suggest) return null;
+      ep.declined = [...new Set([...(ep.declined || []), ep.suggest.into])];
+      delete ep.suggest;
+      return true;
+    }).then(Boolean);
+  }
+
+  /** The suggestions waiting: hidden tasks that look like part of a user task that still exists. */
+  const suggestions = () => episodes.filter((ep) => !isUserTask(ep) && ep.suggest && episodes.some((u) => u.id === ep.suggest.into && isUserTask(u)));
+
   async function clear() {
     generation++;
     await store.clear();
@@ -586,6 +604,8 @@ export function createPipeline({
     removeTask,
     promoteTask,
     mergeTask,
+    declineSuggestion,
+    suggestions,
     nextBurst,
     front,
     /** An episode's places that can identify it (not generic, not transit), by the place book in use now. */

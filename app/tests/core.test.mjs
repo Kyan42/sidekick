@@ -123,13 +123,13 @@ test('events: appended, deduplicated, filed into episodes; note and state broadc
   assert.equal(away.state, 'last');
   assert.equal(away.episodeId, cur.episodeId);
   for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].lastT >= list[i].lastT, 'most recently active first');
-  assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'desc', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'research', 'sites', 'submittedT', 'title', 'user']);
+  assert.deepEqual(Object.keys(list[0]).sort(), ['about', 'active', 'burstCount', 'desc', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'research', 'sites', 'submittedT', 'suggest', 'title', 'user']);
   for (const x of list) {
     assert.equal(typeof x.finished, 'boolean');
     assert.ok(x.submittedT === null || typeof x.submittedT === 'number');
   }
   const d = await ask({ type: 'get-episode', id: list[0].id });
-  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'desc', 'fields', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'notes', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'title', 'user']);
+  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'desc', 'fields', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'notes', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'suggest', 'title', 'user']);
   assert.equal(d.notes.length, d.burstCount);
   for (let i = 1; i < d.notes.length; i++) assert.ok(d.notes[i - 1].t <= d.notes[i].t, 'notes oldest first');
   assert.equal(await ask({ type: 'get-episode', id: 999 }), null);

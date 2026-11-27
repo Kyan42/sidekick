@@ -89,7 +89,7 @@ test('activity that fits no task goes into a hidden task, which is never one of 
   assert.equal(task(p, id).bursts.length, 0);
 });
 
-test('a hidden task is asked against the user tasks when its description is rewritten, and merged on a yes', async () => {
+test('a hidden task that looks like one of the person’s tasks is suggested, never merged by itself; they merge it', async () => {
   // The fake says no to every burst, and yes once the hidden task's own description is asked.
   const { p, burst, store } = await makePipeline({ matchAnswer: (text) => /\nNew activity: Task on /.test(text) });
   const id = await p.addTask({ title: 'Thesis chapter' });
@@ -97,30 +97,51 @@ test('a hidden task is asked against the user tasks when its description is rewr
   const hiddenId = p.filed()[0].episodeId;
   assert.notEqual(hiddenId, id);
   await burst(200, 1, 'Draft - Docs');
-  assert.equal(p.filed()[1].how, 'place');
   assert.equal(p.filed()[1].episodeId, hiddenId, 'the page pulls the next burst into the hidden task');
-  assert.equal(p.episodes().length, 2);
 
   await burst(400, 1, 'Draft - Docs'); // its third burst: the description is rewritten, and it is asked
   const third = p.filed()[2];
-  assert.deepEqual(third.merged, [{ from: hiddenId, into: id, signal: 'task' }]);
-  assert.equal(third.episodeId, id);
-  assert.deepEqual(p.filed().map((b) => b.episodeId), [id, id, id], 'the earlier bursts now belong to the user task');
+  assert.equal(third.merged, undefined, 'nothing is merged by the model');
+  assert.deepEqual(third.suggested, { episode: hiddenId, into: id });
+  assert.equal(third.episodeId, hiddenId);
+  assert.equal(p.episodes().length, 2);
+  // The export keeps what was asked: the question, the hidden task's title and summary, the answer.
+  assert.deepEqual(Object.keys(third.checks[0]).sort(), ['confirmed', 'episodeId', 'error', 'hidden', 'hiddenAbout', 'hiddenTitle', 'ms', 'prompt', 'same']);
+  assert.match(third.checks[0].prompt, /^Task: "Thesis chapter"\n/);
+  assert.equal(third.checks[0].same, true);
+  assert.deepEqual(p.summaries().find((x) => x.id === hiddenId).suggest, { into: id, t: third.endT });
+  assert.deepEqual(p.suggestions().map((e) => e.id), [hiddenId]);
+
+  // While it waits, later bursts ask nothing more.
+  for (const sec of [600, 800, 1000, 1200, 1400]) await burst(sec, 1, 'Draft - Docs'); // up to its 8th burst
+  assert.ok(p.filed().slice(3).every((b) => !b.checks && !b.suggested));
+
+  // The person merges it.
+  assert.equal(await p.mergeTask(hiddenId, id), true);
   assert.equal(p.episodes().length, 1);
-  const ep = task(p, id);
-  assert.equal(ep.title, 'Thesis chapter');
-  assert.equal(ep.bursts.length, 3);
-  assert.equal(ep.notes.length, 3);
-  assert.ok(!ep.side?.['Draft - Docs'], 'its pages are the task’s own, not side pages');
-  assert.deepEqual(ep.absorbed, [hiddenId]);
+  assert.equal(task(p, id).bursts.length, 8);
+  assert.ok(!task(p, id).side?.['Draft - Docs'], 'its pages are the task’s own, not side pages');
+  assert.deepEqual(p.suggestions(), []);
+  await burst(1600, 1, 'Draft - Docs');
+  assert.equal(p.filed().at(-1).how, 'place');
+  assert.equal(p.filed().at(-1).episodeId, id, 'later bursts on that page are filed into the user task by page');
+  assert.ok((await store.load()).bursts.every((b) => b.episodeId === id));
+});
 
-  await burst(600, 1, 'Draft - Docs');
-  assert.equal(p.filed()[3].how, 'place');
-  assert.equal(p.filed()[3].episodeId, id, 'later bursts on that page are filed into the user task by page');
-
-  const saved = await store.load();
-  assert.deepEqual(saved.bursts.map((b) => b.episodeId), [id, id, id, id]);
-  assert.equal(saved.episodes.length, 1);
+test('a "no" to a suggestion is final: that hidden task is never suggested for, or asked about, that task again', async () => {
+  const { p, burst } = await makePipeline({ matchAnswer: (text) => /\nNew activity: Task on /.test(text) });
+  const id = await p.addTask({ title: 'Thesis chapter' });
+  for (const sec of [0, 200, 400]) await burst(sec, 1, 'Word game');
+  const hiddenId = p.filed()[0].episodeId;
+  assert.deepEqual(p.suggestions().map((e) => e.id), [hiddenId]);
+  assert.equal(await p.declineSuggestion(hiddenId), true);
+  assert.deepEqual(p.suggestions(), []);
+  assert.deepEqual(task(p, hiddenId).declined, [id]);
+  assert.equal(await p.declineSuggestion(hiddenId), false, 'nothing waiting any more');
+  for (let i = 3; i < 16; i++) await burst(i * 200, 1, 'Word game'); // through its 8th and 16th bursts
+  assert.equal(task(p, hiddenId).bursts.length, 16);
+  assert.deepEqual(p.suggestions(), []);
+  assert.ok(p.filed().slice(3).every((b) => !b.checks), 'the only task it could be asked about was declined');
 });
 
 test('a hidden task beside an unrelated user task stays hidden when its description is rewritten', async () => {
@@ -163,15 +184,18 @@ test('a task added while a burst is being filed survives that burst being undone
   assert.deepEqual((await store.load()).episodes.map((x) => x.id), [added], 'and it was written once filing ended');
 });
 
-test('a task added later picks up a hidden task the next time that one gets a burst', async () => {
+test('a task added later: a hidden task is asked about it the next time it gets a burst, and suggested', async () => {
   const { p, burst } = await makePipeline({ matchAnswer: (text) => /Task: "Thesis chapter"/.test(text) && /\nNew activity: Task on /.test(text) });
   await burst(0, 1, 'Draft - Docs'); // no user tasks yet: a hidden task, nothing asked
   await burst(200, 1, 'Draft - Docs');
   const hiddenId = p.filed()[0].episodeId;
   const id = await p.addTask({ title: 'Thesis chapter' });
   await burst(400, 1, 'Draft - Docs'); // joins by page; the list of tasks changed since it was last asked
-  assert.deepEqual(p.filed().at(-1).merged, [{ from: hiddenId, into: id, signal: 'task' }]);
-  assert.equal(task(p, id).bursts.length, 3);
+  assert.deepEqual(p.filed().at(-1).suggested, { episode: hiddenId, into: id });
+  assert.equal(task(p, id).bursts.length, 0, 'not merged until the person says so');
+  // Removing the task it was suggested for drops the suggestion.
+  await p.removeTask(id);
+  assert.deepEqual(p.suggestions(), []);
 });
 
 test('inbox and calendar pages: asked against the user tasks first, else the standing hidden episode', async () => {
@@ -285,6 +309,8 @@ test('the core shows only the person’s tasks; the task in front is none while 
   assert.equal(s.memory.lastNote?.episodeId, id);
   assert.equal(sent.filter((m) => m.type === 'note').length, 1);
 
+  assert.equal(s.memory.suggestions, 0);
+  assert.deepEqual(await ask({ type: 'suggestion-action', id: 999, action: 'merge' }), { ok: false });
   assert.deepEqual(await ask({ type: 'update-task', id, title: 'Rhodes application' }), { ok: true });
   assert.deepEqual(await ask({ type: 'remove-task', id }), { ok: true });
   list = await ask({ type: 'list-episodes' });

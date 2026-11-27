@@ -3611,3 +3611,59 @@ main {
   gap: 6px;
   margin-top: 10px;
 }
+
+/* ---------- a hidden task suggested as part of one of yours (2026-11-26) ---------- */
+
+.suggest-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.suggest-link > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggest-link:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.suggest-go {
+  color: var(--accent);
+}
+
+.ep-suggest {
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.suggest-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.suggest-box p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.suggest-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}

@@ -18,6 +18,7 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `update-task` | `id`, optional `title`, optional `desc` | `{ ok }`: changes a user task's name or description |
 | `remove-task` | `id` | `{ ok }`: takes a user task off the list. Its notes are kept, as a hidden task |
 | `promote-task` | `id` | `{ ok }`: makes a hidden task one of the person's tasks, with its notes, pages and title (theirs to change from then on) |
+| `suggestion-action` | `id` (a hidden task with a `suggest`), `action`: `'merge'` \| `'no'` | `{ ok }`. `'merge'` does a `merge-task` into the task it was suggested for; `'no'` drops the suggestion, and that hidden task is never suggested for, or asked about, that task again |
 | `merge-task` | `id`, `into` | `{ ok }`: moves hidden task `id`'s notes, pages and history into user task `into`. The hidden task's id is gone for good, as after a look-back merge, and this cannot be undone. It answers after any burst being filed has finished |
 | `get-episode` | `id` | `EpisodeDetail` or `null` |
 | `ask` | `conversationId`, `requestId`, `text`, optional `episodeId` | `{ ok: true }` at once; progress arrives as `agent-step` messages: one `search` step from `code` naming the tasks looked at, then the `answer`. With `episodeId` the chat answers about that episode |
@@ -56,7 +57,7 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 type State = {
   model: { status: 'ready' | 'downloadable' | 'downloading' | 'unavailable' | 'checking'; detail?: string };
   capture: { paused: boolean; eventCount: number; lastEventT: number | null };
-  memory: { episodeCount: number; burstCount: number; lastNote: NoteItem | null };
+  memory: { episodeCount: number; burstCount: number; lastNote: NoteItem | null; suggestions: number }; // suggestions: hidden tasks waiting for a merge-or-no answer
   work: { busy: boolean; doing: 'note' | 'agent' | null; waiting: number }; // the model queue
   cloud: { configured: boolean }; // true when the extension was built with a Firebase config (firebase-config.json); nothing is sent without one
   research: {
@@ -174,6 +175,7 @@ type EpisodeSummary = {
   user: boolean;          // a task the person added: `title` and `desc` are theirs, never rewritten by the model (`about` still is)
   hidden: boolean;        // not one of the person's tasks. False in `list-episodes` unless it was asked for the hidden ones; `get-episode` answers for a hidden id
   desc: string;           // the person's own description of a user task, '' when none
+  suggest: { into: number; t: number | null } | null; // on a hidden task: the model thinks it is part of user task `into`. Only a suggestion; see `suggestion-action`
   firstT: number; lastT: number; burstCount: number;
   sites: string[];        // up to 4 hosts
   active: boolean;        // had activity in the last 30 minutes
@@ -228,7 +230,7 @@ type DebugExport = {
   - When code cannot place a burst by page or link, the model is asked about every user task first (at most 8), then the ranked hidden tasks. A user task that says yes wins and nothing more is asked. No yes means a new hidden task.
   - The description is given to the model wherever the title is: the yes/no question and the writer of `about`.
   - Email and Calendar are not tasks of their own. A burst on inbox or calendar pages only is asked against the user tasks; with no yes it goes to the hidden standing Email or Calendar episode. When one does match a user task, neither the page nor its tab carries that task on, so a later inbox check is asked afresh.
-  - When a hidden task's description is rewritten (at 3, 8, 16, … bursts), and once after the list of user tasks changes, it is asked against the user tasks and, on a yes (asked twice), merged into that task with its notes and pages. The stored burst gets `merged: [{ from, into, signal: 'task' }]` and the rules for a look-back merge below apply to reminders and research. A user task is never merged away.
+  - When a hidden task's description is rewritten (at 3, 8, 16, … bursts), and once after the list of user tasks changes, it is asked against the user tasks. A yes (asked twice) is only a suggestion: the hidden task gets `suggest`, `State.memory.suggestions` counts those waiting, and the person answers with `suggestion-action`. Nothing is merged by the model. While a suggestion waits nothing more is asked for that hidden task, and a task the person said no to is never asked about again for it. A merge the person makes gives the usual look-back rules for reminders and research. A user task is never merged away. Each stored burst that ran this check keeps `checks` (the question, the hidden task's title and summary at the time, and the answers) for the debug export.
   - `State.current` is the user task in front, or the one worked on last; while the person is on a hidden task it is that last one with `state: 'last'`, and `null` when no user task has a note yet.
 
 - Only the core calls the model. One call runs at a time; a user's request goes ahead of background notes.

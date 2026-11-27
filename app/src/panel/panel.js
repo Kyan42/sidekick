@@ -449,7 +449,11 @@ const homeConv = h('button', { type: 'button', class: 'conv-link', hidden: true,
 // Focus mode: off, it is one quiet button; picking, the person ticks which tasks to focus on; on, it
 // says what is in focus and whether the page in front is on track.
 const focusBox = h('section', { class: 'focus-box', 'aria-label': 'Focus mode' });
-const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, focusBox, otherList, addForm, homeConv);
+// A hidden task the model thinks is part of one of the person's tasks: a pointer to where they can answer.
+const homeSuggest = h('button', { type: 'button', class: 'suggest-link', hidden: true, onclick: () => (showAllTasks(), setMemTab('hidden')) });
+const homeMain = h('div', { class: 'home-main' }, homeGreet, nowCard, focusBox, otherList, addForm, homeSuggest, homeConv);
+
+const taskTitle = (id) => str(S.episodes?.find((e) => e.id === id)?.title) || 'one of your tasks';
 
 const FOCUS_STATUS = {
   on: 'On track',
@@ -2805,6 +2809,9 @@ function renderHome() {
   const cur = currentTask(st, eps);
   renderTopLine(cur, paused);
   renderFocus();
+  const waiting = st.memory?.suggestions ?? 0;
+  homeSuggest.hidden = waiting === 0;
+  if (waiting) put(homeSuggest, h('span', {}, waiting === 1 ? 'A hidden task may belong to one of your tasks' : `${waiting} hidden tasks may belong to your tasks`), h('span', { class: 'suggest-go' }, 'Review'), icon('chev', 'sm'));
 
   // Keep focus on the same task or link across the redraw.
   const active = homeMain.contains(document.activeElement) ? document.activeElement : null;
@@ -3071,6 +3078,8 @@ function renderEpisodeList() {
   const eps = onHidden ? S.hiddenEpisodes : S.episodes;
   const st = S.state;
   for (const b of memTabs.children) b.setAttribute('aria-selected', String(b.dataset.tab === S.memTab));
+  const toReview = st?.memory?.suggestions ?? 0;
+  memTabs.lastChild.textContent = toReview ? `Hidden · ${toReview} to review` : 'Hidden';
   memHead.hidden = !eps || eps.length === 0;
   filterInput.hidden = !eps || eps.length < 6;
 
@@ -3125,6 +3134,7 @@ function renderEpisodeList() {
           'button',
           { type: 'button', class: 'ep-row', 'data-ep': String(e.id), onclick: () => openEpisode(e.id) },
           h('span', { class: 'ep-title-line' }, h('span', { class: 'ep-title' }, str(e.title) || 'Untitled task'), e.active && h('span', { class: 'active-mark' }, 'Active')),
+          e.suggest && h('span', { class: 'ep-suggest' }, 'Looks like part of “', taskTitle(e.suggest.into), '”'),
           e.about && h('span', { class: 'ep-about' }, str(e.about)),
           tagLine(e, 'span', 'ep-tags', true),
           h('span', { class: 'ep-meta' }, [range(e.firstT, e.lastT), plural(e.burstCount || 0, 'note'), hostList(e.sites)].filter(Boolean).join(' · ')),
@@ -3278,6 +3288,18 @@ function renderDetail() {
       d.hidden && h('p', { class: 'detail-hidden' }, d.user ? 'You removed this task. Its notes are kept here.' : 'Hidden: this activity fit none of your tasks.'),
       d.active && h('p', { class: 'active-mark' }, 'Active in the last 30 minutes'),
       submittedTag(d, 'p', 'detail-tags'),
+      d.hidden && d.suggest &&
+        h(
+          'div',
+          { class: 'suggest-box' },
+          h('p', {}, 'This looks like part of “', taskTitle(d.suggest.into), '”. Merge it in?'),
+          h(
+            'div',
+            { class: 'suggest-acts' },
+            h('button', { type: 'button', class: 'primary', 'data-fk': 'suggest-merge', title: 'Moves its notes and pages into that task. This can’t be undone.', onclick: () => answerSuggestion(d, 'merge') }, 'Merge'),
+            h('button', { type: 'button', 'data-fk': 'suggest-no', title: 'Keeps it hidden, and stops suggesting that task for it', onclick: () => answerSuggestion(d, 'no') }, 'No, keep it hidden'),
+          ),
+        ),
       d.user && S.editTask !== d.id && d.desc && h('p', { class: 'detail-desc' }, str(d.desc)),
       d.user && S.editTask === d.id && taskEditor(d),
       d.about && h('p', { class: 'detail-about' }, str(d.about)),
@@ -3389,6 +3411,21 @@ function mergePicker(d) {
   const go = h('button', { type: 'button', 'data-fk': 'merge-go', disabled: !pick.value, title: 'Moves its notes and pages into that task. This can’t be undone.', onclick: () => mergeTask(d.id, Number(pick.value)) }, 'Merge');
   pick.addEventListener('change', () => (S.mergeInto = pick.value ? { from: d.id, into: Number(pick.value) } : null)); // kept across redraws
   return h('span', { class: 'merge-row' }, pick, go);
+}
+
+async function answerSuggestion(d, action) {
+  const into = d.suggest?.into;
+  try {
+    const r = await request('suggestion-action', { id: d.id, action }, { patience: 90_000 });
+    if (!r?.ok) return;
+  } catch {
+    return;
+  }
+  await loadEpisodes();
+  if (action === 'merge' && into != null) {
+    S.memTab = 'mine';
+    openEpisode(into, 'memory'); // the task it went into, with the notes of both
+  } else await loadDetail(d.id, { quiet: true });
 }
 
 async function mergeTask(id, into) {
