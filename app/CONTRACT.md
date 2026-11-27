@@ -79,6 +79,7 @@ type State = {
     counts: { shown: number; caughtUp: number; later: number; muted: number; expired: number }; // kept locally
   };
   current: CurrentTask | null; // the one task the person is on, or worked on last; null when memory holds no task
+  attention: { episodeId: number; t: number } | null; // "Open in Sidekick" was pressed on that task's card; cleared by `ack-attention`
   focus: {
     on: boolean;
     taskIds: number[];        // the user tasks in focus ([] when off)
@@ -97,7 +98,14 @@ type Mark = {
   dot: boolean;            // there is something to say
   faded: boolean;          // the quiet look, for 'idle'
   peek: string | null;     // one line to show beside the owl for a few seconds, this once
-  card: { title: string; lines: { label: string; text: string }[]; note: string; actions: { label: string; action: string; primary?: boolean; panel?: boolean }[] };
+  card: {
+    title: string;
+    lines: { label: string; text: string }[];
+    // A task's catch-up, in order: where they left off, next, looked up. `by` picks the symbol.
+    sections?: { label: string; by: 'device' | 'cloud'; items: { q?: string; text: string; pending?: boolean }[] }[];
+    note: string;
+    actions: { label: string; action: string; primary?: boolean; panel?: boolean }[];
+  };
 };
 
 // The focus nudge as the service worker shows it on the page. Every string is shown as text.
@@ -224,6 +232,7 @@ type EpisodeDetail = EpisodeSummary & {
   notes: NoteItem[];      // oldest first
   researchDetail: Research | null;
   openQuestions: OpenQuestion[]; // [] when the task has none
+  catchUp: { state: 'working' | 'ready' | 'none'; next: string }; // the catch-up's next step (see "Catch me up")
 };
 
 type AgentStep = {
@@ -311,6 +320,6 @@ type DebugExport = {
   - **When.** The task has been left for `leaveMs` (as for research), research is enabled, and it has searches not considered yet. A finished task counts too. A research offer for the same leave is decided first.
   - **Picking.** ONE on-device call (background priority) sees the task's title and description and the searches, and picks at most two that are real questions for the task. It only picks: code writes the question, a fixed sentence around the search word for word.
   - **Sending.** Nothing is sent unless the person chose `'open-send'`, having been shown each search. `auto` ("send without asking") does not apply to open questions. Exactly the question leaves the device, and every send is appended to the same log (`get-research-log`). The answer is kept on the task (`EpisodeDetail.openQuestions`).
-  - **Catch me up.** The panel's catch-up message asks for three parts: where the person left off, a suggested next step, and what was found for the task's open questions. The chat's main-task block lists each open question with its answer (or "not looked up yet"); the on-device model writes the answer. A look-back or manual merge carries a task's open questions to the absorbing task.
+  - **Catch me up** is one thing shown at two sizes, with three sections each marked by who produced it (the chip symbol for the device, the cloud symbol for Gemini): where the person left off (the latest note, by code), a next step, and what was looked up for the task. The short form is the corner mark's card (`Mark.card.sections`); the full form is the task's page in the panel, with the box for follow-up questions underneath. The next step is ONE on-device call per task (`catchup.js`, user priority), made when the card or the page is first opened and kept until the task gets another note: `EpisodeDetail.catchUp` is `{ state: 'working' | 'ready' | 'none', next }`, and the card shows the same line (or "Working out a next step…"). "Open in Sidekick" on the card sets `State.attention` (`{ episodeId, t }`); the panel opens that task's page and sends `ack-attention`, which clears it. A reminder's "Catch me up" in the panel opens the same page. Nothing is generated a second time. The chat's main-task block still lists each open question with its answer for follow-ups. A look-back or manual merge carries a task's open questions to the absorbing task.
 - `Research.result.suggestionsHtml` is markup from Google that its terms require showing with searched results. It is untrusted: the panel shows it only inside a sandboxed frame (`<iframe sandbox>` with no permissions, via `srcdoc`), never in its own document. `sources` are shown as links that open in a new tab (`rel="noopener noreferrer"`).
 - Times are millisecond timestamps. Text from pages and from the models (on-device and cloud) is untrusted: the panel shows it as text, never as HTML, with the one exception above.

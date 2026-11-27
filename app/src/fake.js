@@ -13,6 +13,7 @@ import { createModel } from './model.js';
 import { DECIDE_SYSTEM, MATCH_SYSTEM, PERSON_SYSTEM, CLOUD_MODEL, OPEN_SYSTEM } from './research.js';
 import { SYSTEM as CHAT_SYSTEM, PLAN_SYSTEM } from './agent.js';
 import { FOCUS_SYSTEM } from './focus.js';
+import { NEXT_SYSTEM } from './catchup.js';
 
 const STOP = new Set(
   "a an and are about any at be been can could did do does for from had has have how i if in into is it its just me my of on or our so that the their them then there these this to up was we were what when where which who why will with would you your can't continue left leave off working doing done".split(
@@ -176,6 +177,12 @@ export function createFakeGenerate({ delayMs = 0, fail = null } = {}) {
       await wait();
       const picks = [...String(prompt).matchAll(/^(\d+)\. (.+)$/gm)].filter((m) => m[2].trim().split(/\s+/).length >= 3).map((m) => Number(m[1])).slice(0, 2);
       return { text: JSON.stringify({ open: picks }), source: 'on_device' };
+    }
+    if (system === NEXT_SYSTEM) {
+      // A stand-in next step: carry on from the task's latest note.
+      await wait();
+      const latest = /^- (?:\([^)]*\) )?(.+)$/m.exec(String(prompt))?.[1] ?? '';
+      return { text: JSON.stringify({ next: latest ? `Carry on from: ${latest.slice(0, 80)}` : '' }), source: 'on_device' };
     }
     if (system === FOCUS_SYSTEM) {
       await wait();

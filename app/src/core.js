@@ -7,12 +7,13 @@
 import { createModel, languageModelAdapter, chromeAvailability } from './model.js';
 import { createPipeline, pageTitles, TICK_MS } from './pipeline.js';
 import { isUserTask } from '../../capture-test/extension/note-two.js';
-import { createAgent, docsFromEpisodes } from './agent.js';
+import { createAgent, docsFromEpisodes, chatTaskText } from './agent.js';
 import { createIdbStore } from './store.js';
 import { createNudgeEngine } from './nudge.js';
 import { createResearchEngine } from './research.js';
 import { createFocusEngine } from './focus.js';
 import { createMarkEngine } from './mark.js';
+import { createCatchUp } from './catchup.js';
 
 const RECHECK_MS = 30_000; // how often to look at the model again while it is not ready
 export const NUDGE_TICK_MS = 1_000; // how often the reminder engine checks a dwell or an expiry (pure code, cheap)
@@ -122,6 +123,21 @@ export function createCore({ generate, availability = chromeAvailability, store,
     merge: (from, into) => void pipeline.mergeTask(from, into).catch(() => {}),
   });
 
+  // A catch-up's next step: one on-device call per task, shared by the owl's card and the task's page.
+  const catchUp = createCatchUp({
+    ask: (req) => model.ask(req),
+    textFor: (id) => {
+      const d = docsFromEpisodes(shownEpisodes(), pipeline.filed()).find((x) => x.id === id);
+      return d && (d.notes?.length || d.recent?.length) ? chatTaskText({ ...d, research: research.detail(id), open: research.openDetail(id) }) : null;
+    },
+    stampOf: (id) => pipeline.episodes().find((x) => x.id === id)?.bursts?.length ?? -1,
+    onChange: () => {
+      mark.tick(clock());
+      pushState();
+    },
+  });
+  let attention = null; // { episodeId, t }: "Open in Sidekick" was pressed on that task's card
+
   // The corner mark: the owl on the page in front, with a dot, a one-line peek and a card (mark.js).
   // Everything on its card is built here by code from memory; it makes no model call.
   const mark = createMarkEngine({
@@ -137,15 +153,24 @@ export function createCore({ generate, availability = chromeAvailability, store,
       const r = research.detail(id);
       // A next step code can vouch for: the first thing on a looked-up checklist that is not done.
       const todo = r?.state === 'done' && r.kind === 'application' ? (r.result?.items || []).find((it) => it?.status && it.status !== 'done') : null;
+      const cu = catchUp.get(id);
       return {
         title: ep.title ?? '',
         lastNote: ep.lastNote ?? '',
-        next: todo ? `${todo.name}${todo.status === 'started' ? ' (started)' : ''}` : '',
+        // The model's one line once it is there; until then, an unfinished checklist item if a look-up gave one.
+        next: cu?.next || (todo ? `${todo.name}${todo.status === 'started' ? ' (started)' : ''}` : ''),
+        nextState: cu?.state ?? 'none',
         answers: research.openDetail(id).filter((q) => q.state === 'done' && q.answer).map((q) => ({ query: q.query, summary: q.answer.summary ?? '' })),
       };
     },
     lastTask: () => currentTask()?.episodeId ?? null,
     tasks: () => pipeline.summaries().filter((s) => !s.hidden).map((s) => ({ id: s.id, title: s.title })),
+    prepare: (taskId) => catchUp.ensure(taskId),
+    openTask: (taskId) => {
+      attention = { episodeId: taskId, t: clock() };
+      catchUp.ensure(taskId);
+      pushState();
+    },
     claim: (taskId, page) => void pipeline.claimPage(taskId, page).then(() => (mark.tick(clock()), pushState())).catch(() => {}),
     busy: () => !!focus.view().nudge, // the focus nudge has the page
     quiet: () => focus.view().on, // a focus session: the dot may show, nothing peeks
@@ -194,6 +219,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
       current: currentTask(),
       focus: focus.view(),
       mark: { enabled: mark.enabled() },
+      attention, // the task the panel should open on (the owl's "Open in Sidekick"), with when it was asked
     };
   }
 
@@ -329,7 +355,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
 
   /** Summaries and details with the task's research (decorated here; the filing code does not know about it). */
   const withResearch = (x) => (x ? { ...x, research: research.stateOf(x.id) } : x);
-  const detailWithResearch = (d) => (d ? { ...withResearch(d), researchDetail: research.detail(d.id), openQuestions: research.openDetail(d.id) } : null);
+  const detailWithResearch = (d) => (d ? { ...withResearch(d), researchDetail: research.detail(d.id), openQuestions: research.openDetail(d.id), catchUp: catchUp.get(d.id) ?? { state: 'none', next: '' } } : null);
 
   /** The timer: file what has settled, and look at the model again now and then while it is not ready. */
   async function tick() {
@@ -410,6 +436,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
         })();
       case 'get-episode':
         research.openSeen(msg.id); // its page shows the answers to its open questions: they have been seen
+        if (shown(pipeline.episodes().find((x) => x.id === Number(msg.id)))) catchUp.ensure(Number(msg.id)); // and its next step, worked out once
         return Promise.resolve(detailWithResearch(pipeline.detail(msg.id)));
       case 'export-debug':
         return Promise.resolve().then(exportDebug);
@@ -451,6 +478,8 @@ export function createCore({ generate, availability = chromeAvailability, store,
           nudges.clear(clock()); // muted episodes and counts go; enabled and awayMs are written back
           focus.clear(); // its tasks are gone
           mark.clear();
+          catchUp.clear();
+          attention = null;
           research.clear(); // records, the sent log and counts go; enabled, auto and leaveMs are written back
           pushState();
           return state();
@@ -484,6 +513,11 @@ export function createCore({ generate, availability = chromeAvailability, store,
       case 'set-focus':
         focus.set({ on: !!msg.on, ...(Array.isArray(msg.taskIds) ? { taskIds: msg.taskIds } : {}) }, clock());
         return Promise.resolve(state());
+      case 'ack-attention':
+        // The panel has opened on the task it was pointed at.
+        attention = null;
+        pushState();
+        return Promise.resolve({ ok: true });
       case 'mark-action':
         // What the person did on the corner mark (sent by the mark on the page itself).
         return Promise.resolve({ ok: mark.action(String(msg.id ?? ''), String(msg.action ?? ''), clock()) });

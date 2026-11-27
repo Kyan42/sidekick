@@ -198,6 +198,7 @@ const HOW = {
 const S = {
   view: 'home', // 'home' | 'chat' | 'memory' | 'settings'
   prevView: 'home',
+  attentionT: null, // the `State.attention` already acted on
   focusPick: null, // a Set of task ids while the person is choosing what to focus on, else null
   mergeInto: null, // { from, into }: the task picked in a hidden task's "Merge into…", until Merge is pressed
   memTab: 'mine', // All tasks: 'mine' (the person's tasks) | 'hidden'
@@ -716,6 +717,15 @@ function applyState(st) {
   if (!st || typeof st !== 'object') return;
   const prev = S.state;
   S.state = st;
+  // "Open in Sidekick" on the owl's card: land on that task's page (its catch-up), once.
+  const att = st.attention;
+  if (att && typeof att.episodeId === 'number' && att.t !== S.attentionT) {
+    S.attentionT = att.t;
+    setTimeout(() => {
+      openEpisode(att.episodeId, 'home');
+      request('ack-attention', {}, { patience: 10_000 }).catch(() => {});
+    }, 0);
+  }
   const last = st.memory?.lastNote;
   if (last && (!S.liveNote || last.t >= S.liveNote.t)) S.liveNote = last;
   if (!last && st.memory && st.memory.episodeCount === 0) S.liveNote = null;
@@ -1837,14 +1847,14 @@ function nudgeAct(action) {
 
 function nudgeCatchUp() {
   const n = nudgeCard.n;
-  if (!n || !modelReady() || activeTurn()) return;
+  if (!n) return;
   S.nudgeGone = n.id;
   request('nudge-action', { id: n.id, action: 'catch-up' }, { patience: 15_000 }).then(applyState, () => {});
-  if (S.view !== 'chat') show('chat');
-  // Three parts: where they left off, a next step, and what was found for their open questions.
-  startTurn(`Catch me up on “${n.title}”: where did I leave off, what should I do next, and what did you find for my open questions?`, { episodeId: n.episodeId });
+  // The catch-up is the task's own page: where they left off, a next step, what was looked up,
+  // each marked with who produced it, and a box underneath for follow-up questions. The same
+  // content as the owl's card, in full, and nothing is generated a second time.
+  openEpisode(n.episodeId, 'home');
   renderNudge();
-  textarea.focus();
 }
 
 /* ====================================================================== */
@@ -3124,6 +3134,8 @@ async function loadDetail(id, { quiet = false } = {}) {
     S.detail = null;
   }
   if (!quiet) watchResearch();
+  // The next step is being written: look again shortly (nothing announces it).
+  if (S.detail?.catchUp?.state === 'working') setTimeout(() => S.openId === id && loadDetail(id, { quiet: true }), 1500);
   if (S.view === 'memory' && changed) {
     const scroller = memDetail.querySelector('.scroll');
     const top = quiet && scroller ? scroller.scrollTop : 0;
@@ -3208,6 +3220,7 @@ function renderDetail() {
           mergePicker(d),
         ),
       leftOff(d, notes),
+      nextSection(d),
       lookupsSection(d),
       earlierNotes(notes),
       pagesSection(d),
@@ -3278,7 +3291,7 @@ function leftOff(d, notes) {
   const now = cur && cur.episodeId === d.id && cur.state === 'now';
   const label = now
     ? h('h3', { class: 'lbl' }, h('span', { class: 'now-dot', 'aria-hidden': 'true' }), 'Right now')
-    : h('h3', { class: 'lbl' }, last?.t ? `Where you left off · ${agoLong(last.t)}` : 'Where you left off');
+    : h('h3', { class: 'lbl' }, last?.t ? `Where you left off · ${agoLong(last.t)}` : 'Where you left off', bySymbol('device'));
   return h(
     'section',
     { class: 'tp-sec' },
@@ -3302,7 +3315,7 @@ function lookupsSection(d) {
   return h(
     'section',
     { class: 'tp-sec lookups', id: 'research-section', 'aria-labelledby': 'research-head' },
-    h('h3', { class: 'lbl', id: 'research-head', tabindex: '-1', 'data-fk': 'research-head' }, 'Looked up for this task'),
+    h('h3', { class: 'lbl', id: 'research-head', tabindex: '-1', 'data-fk': 'research-head' }, 'Looked up for this task', bySymbol('cloud')),
     h('ul', { class: 'lk-list' }, r && researchRow(d, r), open.map((x, i) => openRow(d, x, i, x === waiting.at(-1) ? openActs(d, open, waiting) : null))),
     (waiting.length > 0 || r?.state === 'offered') && h('p', { class: 'tp-dev lk-note' }, icon('cloud', 'sm'), 'Only these questions go to Gemini, exactly as shown, and only when you say so.'),
   );
@@ -3545,6 +3558,26 @@ async function mergeTask(id, into) {
   S.memTab = 'mine';
   await loadEpisodes();
   openEpisode(into, 'memory'); // the task it went into, with the notes of both
+}
+
+// Who produced a section: the chip for the model on this device, the cloud for Gemini (the same
+// symbols as everywhere else in the panel, and on the owl's card).
+function bySymbol(by) {
+  const cloud = by === 'cloud';
+  return h('span', { class: `by ${cloud ? 'by-cloud' : 'by-device'}`, role: 'img', 'aria-label': cloud ? 'Looked up by Gemini' : 'Done on this device', title: cloud ? 'Looked up by Gemini, from a question you approved' : 'Done on this device' }, icon(cloud ? 'cloud' : 'chip', 'sm'));
+}
+
+// The catch-up's next step: one line the on-device model writes once for the task as it is now
+// (the same line the owl's card shows). Nothing while there is none.
+function nextSection(d) {
+  const c = d?.catchUp;
+  if (!d?.user || d.hidden || !c || (c.state !== 'ready' && c.state !== 'working')) return null;
+  return h(
+    'section',
+    { class: 'tp-sec next-step' },
+    h('h3', { class: 'lbl' }, 'Next', bySymbol('device')),
+    c.state === 'ready' ? h('p', { class: 'next-text' }, str(c.next)) : h('p', { class: 'tp-quiet', role: 'status' }, 'Working out a next step…'),
+  );
 }
 
 // The pages a task of the person's owns, each with a way to take it out ("not part of this"):

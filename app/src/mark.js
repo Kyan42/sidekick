@@ -48,14 +48,21 @@ export function awayText(ms) {
 
 const OPEN = { label: 'Open in Sidekick', action: 'open', panel: true };
 
-/** The lines every task card shares: where they left off, a next step, what was found for their searches. */
-function taskLines(info, leftOff) {
-  const lines = [];
-  const left = clip(leftOff || info?.lastNote);
-  if (left) lines.push({ label: 'Left off', text: left });
-  if (info?.next) lines.push({ label: 'Next', text: clip(info.next) });
-  for (const a of (info?.answers || []).slice(-2)) lines.push({ label: 'You searched', text: clip(`“${a.query}”: ${a.summary}`) });
-  return lines;
+/**
+ * The catch-up every task card shares, as three labelled sections, each marked with who produced
+ * it ('device' or 'cloud'): where they left off (the latest note), a next step (one line the
+ * on-device model writes once the card is opened; `pending` while it is on its way), and what
+ * was looked up for their searches (the question, then a short answer).
+ */
+function taskSections(info, leftOff) {
+  const out = [];
+  const left = clip(leftOff || info?.lastNote, 170);
+  if (left) out.push({ label: 'Where you left off', by: 'device', items: [{ text: left }] });
+  if (info?.next) out.push({ label: 'Next', by: 'device', items: [{ text: clip(info.next, 170) }] });
+  else if (info?.nextState === 'working') out.push({ label: 'Next', by: 'device', items: [{ text: 'Working out a next step…', pending: true }] });
+  const answers = (info?.answers || []).slice(-2);
+  if (answers.length) out.push({ label: 'Looked up for you', by: 'cloud', items: answers.map((a) => ({ q: clip(a.query, 90), text: clip(a.summary, 130) })) });
+  return out;
 }
 
 /**
@@ -66,7 +73,9 @@ function taskLines(info, leftOff) {
  *   nudge()             the reminder waiting (the contract's Nudge), or null
  *   answers()           answers not seen yet: [{ episodeId, episodeTitle, query, summary, searched }]
  *   offer()             open questions waiting for a say-so (the contract's OpenOffer), or null
- *   taskInfo(id)        { title, lastNote, next, answers: [{ query, summary }] } for a task's card
+ *   taskInfo(id)        { title, lastNote, next, nextState, answers: [{ query, summary }] } for a task's card
+ *   prepare(taskId)     a task's card was opened: work out its next step
+ *   openTask(taskId)    "Open in Sidekick" on a task's card: the panel should open on that task
  *   tasks()             the person's tasks, most recently worked first: [{ id, title }]
  *   claim(taskId, page) the person said the page in front is part of that task
  *   lastTask()          the id of the user task worked on last (for the card on a page that is no task's), or null
@@ -86,6 +95,8 @@ export function createMarkEngine({
   lastTask = () => null,
   tasks = () => [],
   claim = () => {},
+  prepare = () => {},
+  openTask = () => {},
   busy = () => false,
   quiet = () => false,
   isPaused = () => false,
@@ -122,7 +133,7 @@ export function createMarkEngine({
         episodeId: n.episodeId,
         ref: n.id,
         peek: Number.isFinite(n.lastT) ? `Back after ${awayText(now - n.lastT)}` : 'Welcome back',
-        card: { title: clip(n.episodeTitle || info?.title, 80), lines: taskLines(info, n.lastNotes?.[0]), note: '', actions: [{ ...OPEN, primary: true }, { label: 'Dismiss', action: 'dismiss' }] },
+        card: { title: clip(n.episodeTitle || info?.title, 80), lines: [], sections: taskSections(info, n.lastNotes?.[0]), note: '', actions: [{ ...OPEN, primary: true }, { label: 'Dismiss', action: 'dismiss' }] },
       };
     }
     const list = safe(answers) || [];
@@ -183,7 +194,7 @@ export function createMarkEngine({
     }
     const msg = safe(busy) ? null : message(now);
     const owner = ownerOf(front);
-    if (msg) return { tabId: front.tabId, key, msg, show: { id: msg.id, kind: msg.kind, dot: true, faded: false, peek: null, card: msg.card } };
+    if (msg) return { tabId: front.tabId, key, msg, taskId: msg.episodeId ?? null, show: { id: msg.id, kind: msg.kind, dot: true, faded: false, peek: null, card: msg.card } };
     if (!owner) {
       // Not a page of one of their tasks: the faded owl. Its card points back to what they were last on.
       const lastId = safe(lastTask);
@@ -192,18 +203,19 @@ export function createMarkEngine({
       // wording shares nothing with its pages gets started. Not on a page that is still loading.
       const part = front.known ? (safe(tasks) || []).slice(0, PART_TASKS).map((t) => ({ label: `Part of “${clip(t.title, 40)}”`, action: `part:${t.id}` })) : [];
       const card = info
-        ? { title: 'Not one of your tasks', lines: [{ label: 'Last on', text: clip(info.title, 80) }, ...taskLines(info, null)], note: part.length ? 'If this page belongs to a task, say which.' : '', actions: [...part, OPEN] }
+        ? { title: 'Not one of your tasks', lines: [{ label: 'Last on', text: clip(info.title, 80) }], sections: taskSections(info, null), note: part.length ? 'If this page belongs to a task, say which.' : '', actions: [...part, OPEN] }
         : part.length
           ? { title: 'Not one of your tasks', lines: [], note: 'If this page belongs to a task, say which.', actions: [...part, OPEN] }
           : { title: 'Sidekick', lines: [{ label: '', text: 'Add a task in Sidekick, and it keeps notes on it as you work in Chrome.' }], note: '', actions: [{ ...OPEN, primary: true }] };
-      return { tabId: front.tabId, key, show: { id: 'idle', kind: 'idle', dot: false, faded: true, peek: null, card } };
+      return { tabId: front.tabId, key, taskId: lastId ?? null, show: { id: 'idle', kind: 'idle', dot: false, faded: true, peek: null, card } };
     }
     const info = safe(taskInfo, owner.id);
-    const lines = taskLines(info, null);
+    const sections = taskSections(info, null);
     return {
       tabId: front.tabId,
       key,
-      show: { id: `t:${owner.id}`, kind: 'task', dot: false, faded: false, peek: null, card: { title: clip(owner.title, 80), lines: lines.length ? lines : [{ label: '', text: 'No notes yet. They land here as you work on this task.' }], note: '', actions: [{ ...OPEN, primary: true }] } },
+      taskId: owner.id,
+      show: { id: `t:${owner.id}`, kind: 'task', dot: false, faded: false, peek: null, card: { title: clip(owner.title, 80), lines: sections.length ? [] : [{ label: '', text: 'No notes yet. They land here as you work on this task.' }], sections, note: '', actions: [{ ...OPEN, primary: true }] } },
     };
   }
 
@@ -244,8 +256,12 @@ export function createMarkEngine({
       safe(claim, Number(part[1]), { title: p.front.title, url: p.front.url });
       return true;
     }
+    // The card of a task was opened: its next step is worked out now (one on-device call, kept
+    // until the task gets another note). "Open in Sidekick": the panel opens on that task.
+    if (what === 'opened' && w.taskId != null && ['task', 'reminder', 'idle'].includes(w.show.kind)) safe(prepare, w.taskId);
+    if (what === 'open' && w.taskId != null) safe(openTask, w.taskId);
     const m = w.msg;
-    if (!m) return true; // a task's own card: nothing to record
+    if (!m) return true; // a task's own card: nothing else to record
     if (m.kind === 'reminder') {
       if (what === 'opened') safe(nudgeAction, m.ref, 'seen');
       else if (what === 'dismiss') safe(nudgeAction, m.ref, 'later');

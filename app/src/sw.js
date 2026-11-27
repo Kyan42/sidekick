@@ -307,6 +307,14 @@ function showCornerMark(m) {
     .open .peek { display: none; }
     .title { font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
     .line { margin: 5px 0 0; overflow-wrap: anywhere; }
+    .sec { margin: 10px 0 0; }
+    .sec-h { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: #9a9a9a; font-size: 11.5px; }
+    .sec-h svg { width: 14px; height: 14px; margin-left: auto; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sec-h .device { stroke: #6fd3a0; }
+    .sec-h .cloud { stroke: #b89cf5; }
+    .item { margin: 3px 0 0; overflow-wrap: anywhere; }
+    .item .q { display: block; color: #bdbdbd; }
+    .item.pending { color: #8a8a8a; font-style: italic; }
     .k { color: #9a9a9a; margin-right: 6px; }
     .note { margin: 6px 0 0; color: #9a9a9a; font-size: 12px; }
     .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -340,6 +348,42 @@ function showCornerMark(m) {
     if (line.label) p.append(el('span', 'k', line.label));
     p.append(String(line.text ?? ''));
     card.append(p);
+  }
+  // The catch-up's sections, each with the symbol for who produced it (the panel's own: a chip
+  // for the model on this device, a cloud for Gemini).
+  const SYMBOL = {
+    device: { title: 'Done on this device', paths: ['M7 7h10v10H7z', 'M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5'] },
+    cloud: { title: 'Looked up by Gemini, from a question you approved', paths: ['M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.5 4.5 0 0 0 7.5 18.5z'] },
+  };
+  const SVG = 'http://www.w3.org/2000/svg';
+  for (const sec of Array.isArray(c.sections) ? c.sections : []) {
+    const box = el('div', 'sec');
+    const head = el('p', 'sec-h', sec.label);
+    const sym = SYMBOL[sec.by];
+    if (sym) {
+      const g = document.createElementNS(SVG, 'svg');
+      g.setAttribute('viewBox', '0 0 24 24');
+      g.setAttribute('class', sec.by);
+      g.setAttribute('role', 'img');
+      g.setAttribute('aria-label', sym.title);
+      const t = document.createElementNS(SVG, 'title');
+      t.textContent = sym.title;
+      g.append(t);
+      for (const d of sym.paths) {
+        const path = document.createElementNS(SVG, 'path');
+        path.setAttribute('d', d);
+        g.append(path);
+      }
+      head.append(g);
+    }
+    box.append(head);
+    for (const it of Array.isArray(sec.items) ? sec.items : []) {
+      const p = el('p', it.pending ? 'item pending' : 'item');
+      if (it.q) p.append(el('span', 'q', it.q));
+      p.append(String(it.text ?? ''));
+      box.append(p);
+    }
+    card.append(box);
   }
   if (c.note) card.append(el('p', 'note', c.note));
   const acts = el('div', 'acts');

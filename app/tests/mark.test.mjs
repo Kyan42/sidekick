@@ -32,6 +32,8 @@ function make() {
     lastTask: () => w.lastTask ?? null,
     tasks: () => w.tasks ?? [],
     claim: (...x) => w.calls.push(['claim', ...x]),
+    prepare: (...x) => w.calls.push(['prepare', ...x]),
+    openTask: (...x) => w.calls.push(['openTask', ...x]),
     busy: () => w.busy,
     quiet: () => !!w.quiet,
     isPaused: () => w.paused,
@@ -56,7 +58,10 @@ test('on a page of one of their tasks: just the owl, no dot, no peek; its card s
   assert.equal(tabId, 5);
   assert.deepEqual([show.kind, show.dot, show.faded, show.peek], ['task', false, false, null]);
   assert.equal(show.card.title, 'Fellowship application');
-  assert.deepEqual(show.card.lines, [{ label: 'Left off', text: 'Saved a draft with the project title filled in.' }, { label: 'Next', text: 'Personal statement' }]);
+  assert.deepEqual(show.card.sections, [
+    { label: 'Where you left off', by: 'device', items: [{ text: 'Saved a draft with the project title filled in.' }] },
+    { label: 'Next', by: 'device', items: [{ text: 'Personal statement' }] },
+  ]);
   assert.deepEqual(show.card.actions, [{ label: 'Open in Sidekick', action: 'open', panel: true, primary: true }]);
 });
 
@@ -68,7 +73,8 @@ test('on any other page, a detour’s included: the faded owl, whose card points
   assert.equal(tabId, 6);
   assert.deepEqual([show.id, show.kind, show.dot, show.faded, show.peek], ['idle', 'idle', false, true, null]);
   assert.equal(show.card.title, 'Not one of your tasks');
-  assert.deepEqual(show.card.lines.slice(0, 2), [{ label: 'Last on', text: 'Fellowship application' }, { label: 'Left off', text: 'Saved a draft with the project title filled in.' }]);
+  assert.deepEqual(show.card.lines, [{ label: 'Last on', text: 'Fellowship application' }]);
+  assert.equal(show.card.sections[0].items[0].text, 'Saved a draft with the project title filled in.');
 
   assert.equal(eng.action('t:1', 'part:1'), false, 'not from a card that did not offer it');
   // Moving to a task's page: taken off the old tab, drawn in full colour on the new one.
@@ -105,10 +111,10 @@ test('a return reminder: a dot, one peek, and a card with left off, next and wha
   w.go(5, 'Apply - Corvale Fellowship');
   const { show } = w.last();
   assert.deepEqual([show.id, show.kind, show.dot, show.peek], ['r:n1', 'reminder', true, 'Back after 3 hours']);
-  assert.deepEqual(show.card.lines, [
-    { label: 'Left off', text: 'Saved the draft.' },
-    { label: 'Next', text: 'Personal statement' },
-    { label: 'You searched', text: '“how long should a statement be”: Usually 500 to 1,000 words.' },
+  assert.deepEqual(show.card.sections, [
+    { label: 'Where you left off', by: 'device', items: [{ text: 'Saved the draft.' }] },
+    { label: 'Next', by: 'device', items: [{ text: 'Personal statement' }] },
+    { label: 'Looked up for you', by: 'cloud', items: [{ q: 'how long should a statement be', text: 'Usually 500 to 1,000 words.' }] },
   ]);
   // Redrawn after a reload: the same message, but it has had its peek.
   w.front = { ...w.front, known: false };
@@ -117,9 +123,18 @@ test('a return reminder: a dot, one peek, and a card with left off, next and wha
   assert.equal(w.last().show.id, 'r:n1');
   assert.equal(w.last().show.peek, null);
 
+  // Opening the card asks for the task's next step; while it is on its way the card says so.
   assert.equal(eng.action('r:n1', 'opened'), true);
+  assert.deepEqual(w.calls, [['prepare', 1], ['nudge', 'n1', 'seen']]);
+  w.info[1] = { ...w.info[1], next: '', nextState: 'working' };
+  eng.tick(w.now);
+  assert.deepEqual(w.last().show.card.sections[1], { label: 'Next', by: 'device', items: [{ text: 'Working out a next step…', pending: true }] });
+  // "Open in Sidekick" names the task for the panel to open on.
+  assert.equal(eng.action('r:n1', 'open'), true);
+  assert.deepEqual(w.calls.at(-1), ['openTask', 1]);
+  w.calls.length = 0;
   assert.equal(eng.action('r:n1', 'dismiss'), true);
-  assert.deepEqual(w.calls, [['nudge', 'n1', 'seen'], ['nudge', 'n1', 'later']]);
+  assert.deepEqual(w.calls, [['nudge', 'n1', 'later']]);
   assert.equal(eng.action('stale', 'dismiss'), false, 'not the mark showing');
   assert.equal(eng.action('r:n1', 'explode'), false);
 });
@@ -278,9 +293,18 @@ test('through the core: a task’s page gets the owl with where they left off, a
   let last = marks.at(-1);
   assert.equal(last.tabId, 1);
   assert.deepEqual([last.show.kind, last.show.dot, last.show.card.title], ['task', false, 'Fellowship application']);
-  assert.equal(last.show.card.lines[0].label, 'Left off');
+  assert.equal(last.show.card.sections[0].label, 'Where you left off');
   assert.deepEqual(await ask({ type: 'mark-action', id: 'nope', action: 'open' }), { ok: false });
+  // Opening the card: the on-device model writes the next step once, and the card is redrawn with it.
+  assert.deepEqual(await ask({ type: 'mark-action', id: last.show.id, action: 'opened' }), { ok: true });
+  await settle();
+  await pass(202, 1);
+  const next = marks.at(-1).show.card.sections.find((x) => x.label === 'Next');
+  assert.deepEqual([next.by, next.items[0].pending ?? false, next.items[0].text.length > 0], ['device', false, true]);
+  // "Open in Sidekick": the state names the task for the panel to open on, and its page carries the same next step.
   assert.deepEqual(await ask({ type: 'mark-action', id: last.show.id, action: 'open' }), { ok: true });
+  assert.equal((await ask({ type: 'get-state' })).attention.episodeId, id);
+  assert.deepEqual((await ask({ type: 'get-episode', id })).catchUp, { state: 'ready', next: next.items[0].text });
 
   // Away on another page (no task of theirs: the owl is taken away), then back after the away time.
   await line(210, 2, 'tab', undefined, news);

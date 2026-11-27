@@ -54,11 +54,19 @@ const reminder = {
   dot: true,
   peek: 'Back after 3 hours',
   card: {
-    title: 'Fellowship application',
-    lines: [
-      { label: 'Left off', text: 'Saved a draft with the project title filled in.' },
-      { label: 'Next', text: 'Personal statement' },
-      { label: 'You searched', text: '“how long should a fellowship personal statement be”: Usually 500 to 1,000 words unless the form says otherwise.' },
+    title: 'AI Safety and Security Learning',
+    lines: [],
+    sections: [
+      { label: 'Where you left off', by: 'device', items: [{ text: 'Reading about trust boundaries. You’d just reached the quick check on an HR bot.' }] },
+      { label: 'Next', by: 'device', items: [{ text: 'Answer the quick check on the HR bot.' }] },
+      {
+        label: 'Looked up for you',
+        by: 'cloud',
+        items: [
+          { q: 'what is a trust boundary in ai security', text: 'The line between what a system controls and what it doesn’t.' },
+          { q: 'when is a trust boundary broken', text: 'When unchecked outside data reaches a trusted context.' },
+        ],
+      },
     ],
     note: '',
     actions: [{ ...OPEN, primary: true }, { label: 'Dismiss', action: 'dismiss' }],

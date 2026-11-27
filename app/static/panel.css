@@ -4135,3 +4135,25 @@ main {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* ---------- the catch-up: who produced each part, and the next step (2026-11-27) ---------- */
+
+.lbl .by {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+
+.by-device {
+  color: var(--device);
+}
+
+.by-cloud {
+  color: var(--cloud);
+}
+
+.next-text {
+  margin: 4px 0 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
