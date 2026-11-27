@@ -10,7 +10,7 @@
 
 import { createFakeLanguageModel } from '../../capture-test/extension/note-dev.js';
 import { createModel } from './model.js';
-import { DECIDE_SYSTEM, MATCH_SYSTEM, PERSON_SYSTEM, CLOUD_MODEL } from './research.js';
+import { DECIDE_SYSTEM, MATCH_SYSTEM, PERSON_SYSTEM, CLOUD_MODEL, OPEN_SYSTEM } from './research.js';
 import { SYSTEM as CHAT_SYSTEM, PLAN_SYSTEM } from './agent.js';
 import { FOCUS_SYSTEM } from './focus.js';
 
@@ -170,6 +170,12 @@ export function createFakeGenerate({ delayMs = 0, fail = null } = {}) {
     if (system === DECIDE_SYSTEM || system === MATCH_SYSTEM) {
       await wait();
       return { text: system === DECIDE_SYSTEM ? fakeDecideAnswer(prompt) : fakeMatchAnswer(prompt), source: 'on_device' };
+    }
+    if (system === OPEN_SYSTEM) {
+      // A stand-in for picking open questions: searches of three or more words read as questions.
+      await wait();
+      const picks = [...String(prompt).matchAll(/^(\d+)\. (.+)$/gm)].filter((m) => m[2].trim().split(/\s+/).length >= 3).map((m) => Number(m[1])).slice(0, 2);
+      return { text: JSON.stringify({ open: picks }), source: 'on_device' };
     }
     if (system === FOCUS_SYSTEM) {
       await wait();

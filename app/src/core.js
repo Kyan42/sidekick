@@ -12,10 +12,12 @@ import { createIdbStore } from './store.js';
 import { createNudgeEngine } from './nudge.js';
 import { createResearchEngine } from './research.js';
 import { createFocusEngine } from './focus.js';
+import { createMarkEngine } from './mark.js';
 
 const RECHECK_MS = 30_000; // how often to look at the model again while it is not ready
 export const NUDGE_TICK_MS = 1_000; // how often the reminder engine checks a dwell or an expiry (pure code, cheap)
 const NUDGE_KEY = 'nudge'; // the reminder settings and counts, in the store's kv
+const MARK_KEY = 'mark'; // the corner mark: whether it is on
 const FOCUS_KEY = 'focus'; // focus mode: whether it is on, for which tasks, since when
 const RESEARCH_KEY = 'research'; // research settings, records, what was considered and the sent log, in the store's kv
 
@@ -120,6 +122,38 @@ export function createCore({ generate, availability = chromeAvailability, store,
     merge: (from, into) => void pipeline.mergeTask(from, into).catch(() => {}),
   });
 
+  // The corner mark: the owl on the page in front, with a dot, a one-line peek and a card (mark.js).
+  // Everything on its card is built here by code from memory; it makes no model call.
+  const mark = createMarkEngine({
+    presence: () => nudges.presence(),
+    episodes: () => pipeline.episodes(),
+    joinPlaces: (ep) => pipeline.joinPlaces(ep),
+    nudge: () => nudges.nudge(),
+    answers: () => research.openUnseen().filter((a) => shown(pipeline.episodes().find((x) => x.id === a.episodeId))),
+    offer: () => research.openOffer(),
+    taskInfo: (id) => {
+      const ep = pipeline.episodes().find((x) => x.id === id);
+      if (!ep) return null;
+      const r = research.detail(id);
+      // A next step code can vouch for: the first thing on a looked-up checklist that is not done.
+      const todo = r?.state === 'done' && r.kind === 'application' ? (r.result?.items || []).find((it) => it?.status && it.status !== 'done') : null;
+      return {
+        title: ep.title ?? '',
+        lastNote: ep.lastNote ?? '',
+        next: todo ? `${todo.name}${todo.status === 'started' ? ' (started)' : ''}` : '',
+        answers: research.openDetail(id).filter((q) => q.state === 'done' && q.answer).map((q) => ({ query: q.query, summary: q.answer.summary ?? '' })),
+      };
+    },
+    busy: () => !!focus.view().nudge, // the focus nudge has the page
+    quiet: () => focus.view().on, // a focus session: the dot may show, nothing peeks
+    isPaused: () => paused,
+    clock,
+    onMark: ({ tabId, show }) => post({ to: 'sw', type: 'mark', tabId, show }),
+    nudgeAction: (id, action) => nudges.action(id, action, clock()),
+    seenAnswers: (id) => research.openSeen(id),
+    offerAction: (id, action) => research.openAction(id, action),
+  });
+
   /** The toolbar badge, sent to the service worker only when it changes. */
   function syncBadge() {
     if (!started) return;
@@ -138,7 +172,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     // timeline and 22 for a free tool loop, at about 5 s an answer instead of 3.
     plan: 'model',
     // Each doc also carries `research`: the research engine's public record for that episode (the contract's Research), or null.
-    memory: () => docsFromEpisodes(shownEpisodes(), pipeline.filed()).map((d) => ({ ...d, research: research.detail(d.id) })),
+    memory: () => docsFromEpisodes(shownEpisodes(), pipeline.filed()).map((d) => ({ ...d, research: research.detail(d.id), open: research.openDetail(d.id) })),
     front: () => pipeline.front(),
     emit: (conversationId, step, requestId) => post({ to: 'panel', type: 'agent-step', conversationId, requestId, step }),
   });
@@ -156,6 +190,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
       nudges: nudges.view(),
       current: currentTask(),
       focus: focus.view(),
+      mark: { enabled: mark.enabled() },
     };
   }
 
@@ -258,6 +293,12 @@ export function createCore({ generate, availability = chromeAvailability, store,
       console.warn('sidekick: loading research failed', e);
     }
     try {
+      const saved = await store.getKv?.(MARK_KEY);
+      if (saved && typeof saved.enabled === 'boolean') mark.setEnabled(saved.enabled, clock());
+    } catch (e) {
+      console.warn('sidekick: loading the mark setting failed', e);
+    }
+    try {
       const saved = await store.getKv?.(FOCUS_KEY);
       if (saved) focus.load(saved);
     } catch (e) {
@@ -280,11 +321,12 @@ export function createCore({ generate, availability = chromeAvailability, store,
     nudges.tick(clock());
     research.tick(clock()); // leaving a task (pure code; a decide call only when one qualifies)
     focus.tick(clock()); // on or off track (pure code; a peek call only for a page nothing is known about)
+    mark.tick(clock()); // the owl on the page in front (pure code)
   }
 
   /** Summaries and details with the task's research (decorated here; the filing code does not know about it). */
   const withResearch = (x) => (x ? { ...x, research: research.stateOf(x.id) } : x);
-  const detailWithResearch = (d) => (d ? { ...withResearch(d), researchDetail: research.detail(d.id) } : null);
+  const detailWithResearch = (d) => (d ? { ...withResearch(d), researchDetail: research.detail(d.id), openQuestions: research.openDetail(d.id) } : null);
 
   /** The timer: file what has settled, and look at the model again now and then while it is not ready. */
   async function tick() {
@@ -305,6 +347,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
           nudges.event(msg.event);
           research.tick(clock());
           focus.tick(clock());
+          mark.tick(clock());
           pipeline.tick();
           pushState(); // the task in front (State.current) follows tab switches and focus; unchanged state is not re-sent
         }
@@ -356,6 +399,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
           return { ok };
         })();
       case 'get-episode':
+        research.openSeen(msg.id); // its page shows the answers to its open questions: they have been seen
         return Promise.resolve(detailWithResearch(pipeline.detail(msg.id)));
       case 'export-debug':
         return Promise.resolve().then(exportDebug);
@@ -366,6 +410,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
         const requestId = msg.requestId ?? null;
         const episodeId = msg.episodeId == null || msg.episodeId === '' ? null : Number(msg.episodeId);
         const opts = Number.isFinite(episodeId) ? { episodeId } : {};
+        if (Number.isFinite(episodeId)) research.openSeen(episodeId); // asked about this task (catch me up): its answers are in the reply
         setTimeout(() => agent.start(id, text, requestId, opts), 0);
         return Promise.resolve({ ok: true });
       }
@@ -395,6 +440,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
           early.length = 0;
           nudges.clear(clock()); // muted episodes and counts go; enabled and awayMs are written back
           focus.clear(); // its tasks are gone
+          mark.clear();
           research.clear(); // records, the sent log and counts go; enabled, auto and leaveMs are written back
           pushState();
           return state();
@@ -413,7 +459,9 @@ export function createCore({ generate, availability = chromeAvailability, store,
         return Promise.resolve(state());
       case 'research-action': {
         const opts = msg.action === 'send' && typeof msg.question === 'string' ? { question: msg.question } : {};
-        research.action(msg.episodeId, String(msg.action ?? ''), opts); // 'send' starts the request and replies at once
+        // 'open-send' | 'open-later' | 'open-never': the offer of open questions (the task's own searches)
+        if (String(msg.action ?? '').startsWith('open-')) research.openAction(msg.episodeId, String(msg.action).slice(5));
+        else research.action(msg.episodeId, String(msg.action ?? ''), opts); // 'send' starts the request and replies at once
         return Promise.resolve(state());
       }
       case 'set-research-options':
@@ -425,6 +473,13 @@ export function createCore({ generate, availability = chromeAvailability, store,
         return Promise.resolve(state());
       case 'set-focus':
         focus.set({ on: !!msg.on, ...(Array.isArray(msg.taskIds) ? { taskIds: msg.taskIds } : {}) }, clock());
+        return Promise.resolve(state());
+      case 'mark-action':
+        // What the person did on the corner mark (sent by the mark on the page itself).
+        return Promise.resolve({ ok: mark.action(String(msg.id ?? ''), String(msg.action ?? ''), clock()) });
+      case 'set-mark':
+        mark.setEnabled(!!msg.enabled, clock());
+        saving = saving.then(() => store.setKv?.(MARK_KEY, { enabled: mark.enabled() })).catch((e) => console.warn('sidekick: saving the mark setting failed', e));
         return Promise.resolve(state());
       case 'focus-action':
         return Promise.resolve({ ok: focus.action(String(msg.id ?? ''), String(msg.action ?? ''), { taskId: msg.taskId }, clock()) });
@@ -442,7 +497,7 @@ export function createCore({ generate, availability = chromeAvailability, store,
     }
   }
 
-  return { start, handle, tick, nudgeTick, state, model, pipeline, agent, nudges, research, focus, saved: () => saving };
+  return { start, handle, tick, nudgeTick, state, model, pipeline, agent, nudges, research, focus, mark, saved: () => saving };
 }
 
 // ---------- in the extension ----------

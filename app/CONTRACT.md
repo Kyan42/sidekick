@@ -31,6 +31,7 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | `nudge-action` | `id`, `action`: `'seen'` \| `'catch-up'` \| `'later'` \| `'mute'` | `State`. Ignored (still replies `State`) when `id` is not the waiting reminder |
 | `set-nudge-options` | optional `enabled` (boolean), optional `awayMs` (number) | `State` |
 | `research-action` | `episodeId`, `action`: `'send'` \| `'later'` \| `'never'`, optional `question` (with `'send'`: the person's edited question) | `State`. `'send'` replies at once; the result arrives through `state` and `get-episode`. `'send'` is also accepted on a `'failed'` record (try again). Ignored (still replies `State`) when that episode has neither |
+| `research-action` (open questions) | `episodeId`, `action`: `'open-send'` \| `'open-later'` \| `'open-never'` | `State`. The person's answer to an offer of open questions (below): send them, hide the offer (the task keeps them, sendable from its page), or decline them |
 | `set-research-options` | optional `enabled` (boolean), optional `auto` (boolean), optional `leaveMs` (number) | `State` |
 | `get-research-log` | | `ResearchSent[]`, newest first: everything that was ever sent to the cloud |
 | `set-focus` | `on` (boolean), optional `taskIds` (number[]) | `State`. Starts focus mode for those user tasks (all of the person's tasks when `taskIds` is absent), or ends it. Unchanged when none of the ids is a user task |
@@ -49,6 +50,7 @@ All messages use `chrome.runtime.sendMessage`. Every message has `to` (`'core'`,
 | type | fields |
 |---|---|
 | `badge` | `text`: `''`, `'1'` or `'?'`. The service worker shows it on the toolbar button; `'1'` means a reminder is waiting, `'?'` a research offer (a reminder wins when both wait) |
+| `mark` | `tabId`, `show`: `Mark` or `null`. The service worker draws the corner mark on that tab's page, or takes it away (see "The corner mark") |
 | `focus-banner` | `tabId`, `show`: `FocusBanner` or `null`. The service worker puts the focus nudge on that tab's page (with `chrome.scripting`), or takes it away. The nudge's buttons send `focus-action` to the core themselves |
 
 ## Shapes
@@ -65,6 +67,7 @@ type State = {
     auto: boolean;        // send without asking; default false
     leaveMs: number;      // how long after leaving a task before it is considered; default 1 minute
     offer: ResearchOffer | null; // the offer to show now (the newest one waiting), or null
+    open: OpenOffer | null;      // open questions waiting for a say-so (the newest such task), or null
     running: number;      // cloud requests in flight
     counts: { offered: number; sent: number; later: number; never: number; failed: number };
   };
@@ -84,6 +87,15 @@ type State = {
     snoozedUntil: number | null;
     nudge: { id: string; t: number; pageTitle: string } | null; // the nudge showing on a page now
   };
+};
+
+// The corner mark as the service worker draws it. Every string is shown as text.
+type Mark = {
+  id: string;              // what it is about; `mark-action` names it
+  kind: 'task' | 'reminder' | 'answer' | 'offer';
+  dot: boolean;            // there is something to say
+  peek: string | null;     // one line to show beside the owl for a few seconds, this once
+  card: { title: string; lines: { label: string; text: string }[]; note: string; actions: { label: string; action: string; primary?: boolean; panel?: boolean }[] };
 };
 
 // The focus nudge as the service worker shows it on the page. Every string is shown as text.
@@ -159,6 +171,26 @@ type Research = {
   };
 };
 
+// Open questions: web searches the person made while doing a task, offered for a look-up.
+type OpenOffer = {
+  episodeId: number;
+  episodeTitle: string;
+  t: number;
+  searches: string[];     // the person's own searches, as they typed them
+  questions: string[];    // exactly what would be sent for each (a fixed sentence around the search)
+};
+
+// One open question of a task. In EpisodeDetail.openQuestions; declined ones are left out.
+type OpenQuestion = {
+  query: string;          // the search
+  question: string;       // what is (or was) sent
+  state: 'offered' | 'sending' | 'done' | 'failed';
+  sentT: number | null;
+  doneT: number | null;
+  error: string | null;
+  answer: { known: boolean; summary: string; items: { name: string; detail: string }[]; caveats: string; searched: boolean; sources: { title: string; uri: string }[]; model: string; ms: number } | null;
+};
+
 type ResearchSent = { t: number; episodeId: number; question: string; model: string; search: boolean; auto: boolean; ok: boolean };
 
 type NoteItem = {
@@ -189,6 +221,7 @@ type EpisodeDetail = EpisodeSummary & {
   fields: string[];       // names of fields typed into, up to 8
   notes: NoteItem[];      // oldest first
   researchDetail: Research | null;
+  openQuestions: OpenQuestion[]; // [] when the task has none
 };
 
 type AgentStep = {
@@ -226,7 +259,13 @@ type DebugExport = {
   - After 15 seconds off track (counted from arriving on the page), the nudge is shown on that page. At most one nudge every 3 minutes unless the person got back on track in between; it follows the person to the next off-track page and is put back after a reload. An on-track page, leaving Chrome or pausing capture ends the stretch and takes the nudge away. Going idle does not (watching a video is idle).
   - `'back'` hides the nudge. `'part'` marks the page as part of that focus task for the session (checked before ownership, so a later filing cannot flip it back) and merges the hidden task that owns the page, now or once it exists, into that task. `'snooze'` stops nudges for 10 minutes. `'end'` ends focus.
   - Focus ends when its last task is removed or memory is cleared, and stays on across a restart of the core. Reminders and research offers are unchanged by it.
-- **The person's tasks.** Sidekick does not create visible tasks. The person adds them (`add-task`: a title of up to 80 characters and an optional description of up to 300), and each burst is filed into one of them or into a hidden task. Hidden tasks are filed and joined exactly like any other episode (by page, by link, by the model's yes/no question) but are never listed with the person's tasks, counted in `memory.episodeCount`, announced with `note`, reminded about, researched, or answered from by the chat. The panel shows them only under All tasks, in a separate Hidden tab (`list-episodes` with `hidden: true`), where they can be read but not asked about. How filing uses the list (all in `note-two.js`):
+- **The corner mark** (`mark.js`): Sidekick's presence on the page itself, so nothing depends on the side panel being open. The core sends `mark` to the service worker, which draws a small owl in the corner of the page in front with `chrome.scripting` (or takes it away). It escalates in steps, and only the first three happen without the person:
+  - **Mark.** On a page that belongs to exactly one of the person's tasks: just the owl.
+  - **Dot.** There is one message to deliver. One at a time, in this order: a return reminder (`State.nudge`), an answer that came back for one of their searches and has not been seen, an offer of open questions (`State.research.open`). While the focus nudge is showing the mark carries no message. A message shows on whatever page is in front.
+  - **Peek.** One line beside the owl for 5 seconds, once per message, on a page that is known. At most one unprompted peek every 10 minutes; a return reminder is not held back (it has its own rate limit).
+  - **Card.** Only when the person clicks the owl. Built by code from memory, with no model call: where they left off (the latest note), a next step when a looked-up checklist has an item not done, and what was found for their searches. An answer's card has "Got it"; an offer's has "Send to Gemini" and "Not now"; a reminder's has "Dismiss". "Open in Sidekick" opens the side panel (the service worker's `open-panel`, asked for inside the click).
+  - The mark's buttons send `mark-action` (`id`, `action`: `'opened'` \| `'open'` \| `'dismiss'` \| `'seen'` \| `'send'` \| `'later'`) to the core, which answers `{ ok }` (`false` when `id` is not the mark showing). `'opened'` on a reminder counts as seeing it; `'dismiss'` is the reminder's "not now"; `'seen'` marks the task's answers seen; `'send'` and `'later'` are the offer's. `set-mark` (`enabled`) turns the mark off or on and replies `State`; `State.mark` is `{ enabled }`. It is taken away when the person leaves Chrome, capture is paused, or it is off; pages Chrome does not let extensions into get none.
+- **The person's tasks.** Sidekick does not create visible tasks. The person adds them (`add-task`: a title of up to 80 characters and an optional description of up to 300), and each burst is filed into one of them or into a hidden task. Hidden tasks are filed and joined exactly like any other episode (by page, by link, by the model's yes/no question) (the panel calls them **detours**) but are never listed with the person's tasks, counted in `memory.episodeCount`, announced with `note`, reminded about, researched, or answered from by the chat. The panel shows them only under All tasks, in a separate Detours tab (`list-episodes` with `hidden: true`), where they can be read but not asked about. How filing uses the list (all in `note-two.js`):
   - When code cannot place a burst by page or link, the model is asked about every user task first (at most 8), then the ranked hidden tasks. A user task that says yes wins and nothing more is asked. No yes means a new hidden task.
   - The description is given to the model wherever the title is: the yes/no question and the writer of `about`.
   - Email and Calendar are not tasks of their own. A burst on inbox or calendar pages only is asked against the user tasks; with no yes it goes to the hidden standing Email or Calendar episode. When one does match a user task, neither the page nor its tab carries that task on, so a later inbox check is asked afresh.
@@ -263,5 +302,11 @@ type DebugExport = {
   - **`'later'`** hides the offer (the task keeps it: `state: 'offered'`, and the panel can still send from the task's page in Memory); **`'never'`** declines it for that task.
   - `research.offer` is the newest offer that is still `'offered'` and was not hidden with `'later'`; the core sends `badge` `'?'` while one waits and no reminder does. The panel never opens itself and research never interrupts: results are shown on the task (Memory) and on the reminder card when the person comes back.
   - A look-back merge moves the research record of the episode that disappears to the one that absorbed it, unless that one has its own (then it is dropped). `clear-memory` deletes all records and the log.
+- Open questions (`research.js`), for "catch me up":
+  - **What.** While doing a task the person searched the web. A search is a question in their own words. Code lists a task's searches from the titles of its search result pages (Google, Bing, DuckDuckGo, Brave, Yahoo); a search holding an email address, a link or a phone number is never listed. Each search is considered once.
+  - **When.** The task has been left for `leaveMs` (as for research), research is enabled, and it has searches not considered yet. A finished task counts too. A research offer for the same leave is decided first.
+  - **Picking.** ONE on-device call (background priority) sees the task's title and description and the searches, and picks at most two that are real questions for the task. It only picks: code writes the question, a fixed sentence around the search word for word.
+  - **Sending.** Nothing is sent unless the person chose `'open-send'`, having been shown each search. `auto` ("send without asking") does not apply to open questions. Exactly the question leaves the device, and every send is appended to the same log (`get-research-log`). The answer is kept on the task (`EpisodeDetail.openQuestions`).
+  - **Catch me up.** The panel's catch-up message asks for three parts: where the person left off, a suggested next step, and what was found for the task's open questions. The chat's main-task block lists each open question with its answer (or "not looked up yet"); the on-device model writes the answer. A look-back or manual merge carries a task's open questions to the absorbing task.
 - `Research.result.suggestionsHtml` is markup from Google that its terms require showing with searched results. It is untrusted: the panel shows it only inside a sandboxed frame (`<iframe sandbox>` with no permissions, via `srcdoc`), never in its own document. `sources` are shown as links that open in a new tab (`rel="noopener noreferrer"`).
 - Times are millisecond timestamps. Text from pages and from the models (on-device and cloud) is untrusted: the panel shows it as text, never as HTML, with the one exception above.

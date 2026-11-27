@@ -38,16 +38,20 @@ Hybrid by design, with a hard line between the two halves. Everything about the 
 - **Task memory and Ask.** Activity in Chrome is cut into bursts. The on-device model writes a note for each and files it into a task. People ask questions in plain words and the answer is worked out on the device from up to three tasks, with links back to them.
 - **Reminders.** When the person comes back to a task they left unfinished after being away (20 minutes by default), a reminder shows where they stopped, with "catch me up", "not now" or "don't remind me". It is built by code from memory, and no model call decides or words it.
 - **Background research.** When a task is left, one on-device call decides whether research would help and of what kind (something being applied to, an organisation, a product, a topic). Code writes a fixed question naming the subject, and the person can send, edit, decline or switch it off for that task. Results arrive with sources and show on the task.
+- **Open questions in "catch me up".** When you leave a task, Sidekick looks at the web searches you made while doing it, and the on-device model picks up to two that are still real questions. You see each one and choose whether to send it; only the search itself goes to Gemini. The answers wait on the task, and "catch me up" then covers three things: where you left off, a suggested next step, and what was found for your open questions. Built 26 November 2026.
+- **The corner mark.** Sidekick no longer depends on the side panel being open. On a page that belongs to one of your tasks, a small owl sits in the corner. It gains a dot when it has something for you (a return reminder, an answer to one of your searches, an offer to look searches up), shows one line for a few seconds, then goes quiet again. A click on the owl opens a small card in place: where you left off, a next step, what was found. Built 26 November 2026.
 - **Focus mode.** You turn it on from Home for some or all of your tasks. When the page in front has not been part of any of them for 15 seconds, a small note on that page nudges you back, with "Back to it", "Part of [task]", a 10-minute break, or ending focus. It does not wait for a note to be filed: pages Sidekick has seen before are judged by code, and a new page gets one small on-device call. Built 26 November 2026; a summary of each focus session (time on track, time off, detours) is the next step, and the engine already counts them.
 
 **Fixed constraints:**
 
-- **Only the approved question leaves the device.** Never notes, typed text, activity, page titles other than the subject, or anything about the person.
+- **Only an approved question leaves the device.** Never notes, activity, or anything about the person. A research question is written by code around a subject taken from a page title. Since 26 November 2026 there is a second kind: one of the person's own web searches, word for word, which they are shown and must approve each time ("send without asking" does not cover it). A search is text they typed, and had already sent to a search engine; nothing else they typed ever leaves.
 - Safeguards are enforced in code, not by prompt wording: sensitive-field filtering at capture, fixed action lists, and output filters. The project's own experiments found that prompt-only defences failed (`reports/Sidekick security proactivity and privacy.md`).
 - If published on the Chrome Web Store, its user-data policy applies even to data processed only locally. That means a prominent disclosure, affirmative consent and a privacy policy.
 
 
 **Not in scope:** a cloud "writing helper" was dropped in favour of research.
+
+**Terminology:** activity that fits none of your tasks is a **detour** in the interface (the code calls these hidden tasks).
 
 **Terminology:** the interface says **tasks**, while the code and `app/CONTRACT.md` say **episodes**. A **note** is one filed burst of activity. A **reminder** is a "nudge" in code.
 

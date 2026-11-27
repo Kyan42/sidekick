@@ -628,7 +628,7 @@ test('clear: records, the log, counts and what was considered go; enabled, auto 
   h.eng.clear();
   release();
   await flush();
-  assert.deepEqual(h.eng.debug(), { enabled: true, auto: false, leaveMs: 20_000, counts: { offered: 0, sent: 0, later: 0, never: 0, failed: 0 }, records: {}, sent: [] });
+  assert.deepEqual(h.eng.debug(), { enabled: true, auto: false, leaveMs: 20_000, counts: { offered: 0, sent: 0, later: 0, never: 0, failed: 0 }, records: {}, open: {}, sent: [] });
   assert.equal(h.eng.view().running, 0);
   assert.deepEqual(h.persisted.at(-1).considered, []);
 });

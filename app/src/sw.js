@@ -117,6 +117,16 @@ function append(make) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  // "Open in Sidekick" on the corner mark's card. The panel can only be opened in answer to
+  // something the person did, so it is opened here, at once, while their click still counts.
+  if (msg?.to === 'sw' && msg.type === 'open-panel') {
+    try {
+      const where = sender?.tab?.id != null ? { tabId: sender.tab.id } : null;
+      if (where) Promise.resolve(chrome.sidePanel?.open?.(where)).catch(() => {});
+    } catch {}
+    sendResponse({ ok: true });
+    return false;
+  }
   if (msg?.to === 'sw') {
     handleSw(msg).then(sendResponse, (e) => sendResponse({ ok: false, error: String(e?.message || e) }));
     return true;
@@ -158,6 +168,8 @@ async function handleSw(msg) {
       return { ok: true };
     case 'focus-banner':
       return focusBanner(msg.tabId, msg.show);
+    case 'mark':
+      return cornerMark(msg.tabId, msg.show);
     default:
       return { ok: false, error: `Unknown message: ${String(msg.type).slice(0, 40)}` };
   }
@@ -246,6 +258,179 @@ function showFocusBanner(b) {
   root.append(style, bar);
   (document.body || document.documentElement).append(host);
   requestAnimationFrame(() => bar.classList.add('in'));
+}
+
+// ---------- the corner mark: the owl on the page itself ----------
+
+async function cornerMark(tabId, show) {
+  if (!Number.isInteger(tabId)) return { ok: false, error: 'no tab' };
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, func: show ? showCornerMark : removeCornerMark, args: show ? [show] : [] });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e).slice(0, 160) };
+  }
+}
+
+// Both run inside the page (Chrome serialises them), so they use nothing from this file.
+function removeCornerMark() {
+  document.getElementById('sidekick-mark')?.remove();
+}
+
+function showCornerMark(m) {
+  const ID = 'sidekick-mark';
+  const old = document.getElementById(ID);
+  const wasOpen = old?.dataset.open === '1' && old?.dataset.mark === m.id; // redrawn with the same message: stay open
+  old?.remove();
+  const host = document.createElement('div');
+  host.id = ID;
+  host.dataset.mark = m.id;
+  host.dataset.open = '0';
+  host.style.cssText = 'all: initial; position: fixed; right: 16px; bottom: 16px; z-index: 2147483646;';
+  const root = host.attachShadow({ mode: 'closed' });
+  const style = document.createElement('style');
+  style.textContent = `
+    .wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #ededed; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .owl { all: unset; position: relative; width: 34px; height: 31px; cursor: pointer; opacity: .88; transition: opacity .15s, transform .15s; }
+    .owl:hover, .owl:focus-visible, .open .owl { opacity: 1; transform: translateY(-1px); }
+    .owl:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 3px; border-radius: 6px; }
+    .owl svg { width: 34px; height: 31px; display: block; shape-rendering: crispEdges; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+    .dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #7aa7ff; box-shadow: 0 0 0 2px #1a1a1a; }
+    .peek { padding: 6px 11px; border: 1px solid #363636; border-radius: 999px; background: #1a1a1a; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+      opacity: 0; transform: translateX(10px); transition: opacity .25s ease-out, transform .25s ease-out; pointer-events: none; }
+    .peek.in { opacity: 1; transform: none; }
+    .card { box-sizing: border-box; width: 300px; max-width: calc(100vw - 32px); padding: 12px 14px; border: 1px solid #363636; border-radius: 12px; background: #1a1a1a;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .38); display: none; }
+    .open .card { display: block; }
+    .open .peek { display: none; }
+    .title { font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
+    .line { margin: 5px 0 0; overflow-wrap: anywhere; }
+    .k { color: #9a9a9a; margin-right: 6px; }
+    .note { margin: 6px 0 0; color: #9a9a9a; font-size: 12px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    button.b { all: unset; box-sizing: border-box; padding: 5px 10px; border: 1px solid #4a4a4a; border-radius: 8px; color: #cfcfcf; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    button.b:hover { color: #ededed; border-color: #6a6a6a; }
+    button.b:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 1px; }
+    button.b.p { background: #ededed; border-color: #ededed; color: #141414; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .peek, .owl { transition: none; } }
+  `;
+  const send = (action) => {
+    try {
+      chrome.runtime.sendMessage({ to: 'core', type: 'mark-action', id: m.id, action }).catch(() => {});
+    } catch {}
+  };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text; // task titles, notes and answers are shown as text, never as markup
+    return n;
+  };
+  const wrap = el('div', 'wrap');
+
+  // The card: only ever opened by the person.
+  const c = m.card || {};
+  const card = el('div', 'card');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', 'Sidekick');
+  card.append(el('p', 'title', c.title || 'Sidekick'));
+  for (const line of Array.isArray(c.lines) ? c.lines : []) {
+    const p = el('p', 'line');
+    if (line.label) p.append(el('span', 'k', line.label));
+    p.append(String(line.text ?? ''));
+    card.append(p);
+  }
+  if (c.note) card.append(el('p', 'note', c.note));
+  const acts = el('div', 'acts');
+  for (const a of Array.isArray(c.actions) ? c.actions : []) {
+    const b = el('button', a.primary ? 'b p' : 'b', a.label);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      // Opening the panel must be asked for here, inside the click, or Chrome refuses it.
+      if (a.panel) {
+        try {
+          chrome.runtime.sendMessage({ to: 'sw', type: 'open-panel' }).catch(() => {});
+        } catch {}
+      }
+      send(a.action);
+      setOpen(false);
+    });
+    acts.append(b);
+  }
+  card.append(acts);
+
+  // The owl, 12 x 11 pixels, as in the panel.
+  const ROWS = ['..B......B..', '..BB....BB..', '.BBBBBBBBBB.', '.BEEBBBBEEB.', '.BEEBKKBEEB.', '.BBBBBBBBBB.', '.WBBBBBBBBW.', '.WBBLLLLBBW.', '..WBBLLBBW..', '...BBBBBB...', '...FF..FF...'];
+  const COLOURS = { B: '#f2b84b', W: '#c98b2a', L: '#f8d991', E: '#fff6dc', K: '#e07b39', F: '#c98b2a' };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 12 11');
+  svg.setAttribute('aria-hidden', 'true');
+  ROWS.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (!COLOURS[ch]) return;
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', String(x));
+      r.setAttribute('y', String(y));
+      r.setAttribute('width', '1');
+      r.setAttribute('height', '1');
+      r.setAttribute('fill', COLOURS[ch]);
+      svg.append(r);
+    }),
+  );
+  for (const x of [3, 9]) {
+    const r = document.createElementNS(NS, 'rect'); // pupils
+    r.setAttribute('x', String(x));
+    r.setAttribute('y', '4');
+    r.setAttribute('width', '1');
+    r.setAttribute('height', '1');
+    r.setAttribute('fill', '#141414');
+    svg.append(r);
+  }
+  const owl = el('button', 'owl');
+  owl.type = 'button';
+  owl.title = 'Sidekick';
+  owl.setAttribute('aria-label', m.dot ? 'Sidekick has something for you' : 'Sidekick');
+  owl.setAttribute('aria-expanded', 'false');
+  owl.append(svg);
+  if (m.dot) owl.append(el('span', 'dot'));
+
+  const peek = el('div', 'peek', m.peek || '');
+  peek.setAttribute('role', 'status');
+  const row = el('div', 'row');
+  row.append(peek, owl);
+  wrap.append(card, row);
+
+  let told = wasOpen; // 'opened' is sent once per message
+  function setOpen(v) {
+    wrap.classList.toggle('open', v);
+    host.dataset.open = v ? '1' : '0';
+    owl.setAttribute('aria-expanded', String(v));
+    if (v && !told) {
+      told = true;
+      send('opened');
+    }
+  }
+  owl.addEventListener('click', () => setOpen(!wrap.classList.contains('open')));
+  // A click elsewhere on the page, or Escape, closes the card. The listeners go when the mark does.
+  const outside = (e) => {
+    if (!host.isConnected) return document.removeEventListener('pointerdown', outside, true);
+    if (e.target !== host) setOpen(false);
+  };
+  const escape = (e) => {
+    if (!host.isConnected) return document.removeEventListener('keydown', escape, true);
+    if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+  };
+  document.addEventListener('pointerdown', outside, true);
+  document.addEventListener('keydown', escape, true);
+
+  root.append(style, wrap);
+  (document.body || document.documentElement).append(host);
+  if (wasOpen) setOpen(true);
+  else if (m.peek) {
+    requestAnimationFrame(() => peek.classList.add('in'));
+    setTimeout(() => peek.classList.remove('in'), 5000); // then it is just the dot again
+  }
 }
 
 // ---------- tab events ----------

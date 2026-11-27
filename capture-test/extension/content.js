@@ -337,6 +337,9 @@
         if (!alive()) return stop();
         if (handled.has(event)) return;
         handled.add(event);
+        // Sidekick's own marks on the page (the corner owl, the focus nudge) are not the person's activity.
+        const first = event.composedPath?.()[0] ?? event.target;
+        if (first?.id === 'sidekick-mark' || first?.id === 'sidekick-focus-nudge') return;
         try {
           handler(event);
         } catch {} // a bug here must never disturb the page

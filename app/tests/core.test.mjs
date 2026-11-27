@@ -35,7 +35,7 @@ async function makeCore({ events = [], status = 'available', paused = false, sto
   return { core, sw, sent, clock, availability, ask: (msg) => core.handle({ to: 'core', ...msg }) };
 }
 
-const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges', 'current', 'focus'];
+const STATE_KEYS = ['model', 'capture', 'memory', 'work', 'cloud', 'research', 'nudge', 'nudges', 'current', 'focus', 'mark'];
 
 function assertState(s) {
   assert.deepEqual(Object.keys(s).sort(), [...STATE_KEYS].sort());
@@ -48,7 +48,7 @@ function assertState(s) {
   assert.ok(s.memory.lastNote === null || typeof s.memory.lastNote.episodeId === 'number');
   assert.deepEqual(Object.keys(s.work).sort(), ['busy', 'doing', 'waiting']);
   assert.deepEqual(s.cloud, { configured: false });
-  assert.deepEqual(Object.keys(s.research).sort(), ['auto', 'counts', 'enabled', 'leaveMs', 'offer', 'running']);
+  assert.deepEqual(Object.keys(s.research).sort(), ['auto', 'counts', 'enabled', 'leaveMs', 'offer', 'open', 'running']);
   assert.deepEqual(Object.keys(s.research.counts).sort(), ['failed', 'later', 'never', 'offered', 'sent']);
   assert.ok(s.nudge === null || s.nudge.kind === 'unfinished-return');
   assert.deepEqual(Object.keys(s.nudges).sort(), ['awayMs', 'counts', 'enabled']);
@@ -129,7 +129,7 @@ test('events: appended, deduplicated, filed into episodes; note and state broadc
     assert.ok(x.submittedT === null || typeof x.submittedT === 'number');
   }
   const d = await ask({ type: 'get-episode', id: list[0].id });
-  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'desc', 'fields', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'notes', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'suggest', 'title', 'user']);
+  assert.deepEqual(Object.keys(d).sort(), ['about', 'active', 'burstCount', 'desc', 'fields', 'finished', 'firstT', 'hidden', 'id', 'lastT', 'notes', 'openQuestions', 'pages', 'research', 'researchDetail', 'sites', 'submittedT', 'suggest', 'title', 'user']);
   assert.equal(d.notes.length, d.burstCount);
   for (let i = 1; i < d.notes.length; i++) assert.ok(d.notes[i - 1].t <= d.notes[i].t, 'notes oldest first');
   assert.equal(await ask({ type: 'get-episode', id: 999 }), null);

@@ -3973,6 +3973,16 @@ main {
   margin-top: 0;
 }
 
+/* ---------- open questions: a task's own searches, looked up (2026-11-26) ---------- */
+
+.top-list {
+  margin: 4px 0 2px;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+}
+
+
 /* ---------- the task page: everything looked up, one row per question (2026-11-26) ---------- */
 
 .lk-list {

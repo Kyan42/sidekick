@@ -291,3 +291,22 @@ test("the core's focus-banner message puts the nudge on that tab, or takes it aw
   assert.equal(refused.ok, false);
   assert.equal((await s.deliver({ to: 'sw', type: 'focus-banner', tabId: null, show })).ok, false);
 });
+
+test("the core's mark message draws the corner mark on that tab or takes it away; its card can open the side panel", async () => {
+  const s = loadSw();
+  const calls = [];
+  const opened = [];
+  s.chrome.scripting.executeScript = async (o) => void calls.push(o);
+  s.chrome.sidePanel.open = async (o) => void opened.push(o);
+  await settle();
+  calls.length = 0;
+  const show = { id: 't:1', kind: 'task', dot: false, peek: null, card: { title: 'Fellowship application', lines: [], note: '', actions: [] } };
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'mark', tabId: 7, show }), { ok: true });
+  assert.equal(calls[0].func.name, 'showCornerMark');
+  assert.deepEqual([calls[0].target, calls[0].args], [{ tabId: 7 }, [show]]);
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'mark', tabId: 7, show: null }), { ok: true });
+  assert.equal(calls[1].func.name, 'removeCornerMark');
+  // "Open in Sidekick": asked from the page, opened for the tab it came from.
+  assert.deepEqual(await s.deliver({ to: 'sw', type: 'open-panel' }, { tab: { id: 7 } }), { ok: true });
+  assert.deepEqual(opened, [{ tabId: 7 }]);
+});

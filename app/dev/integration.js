@@ -225,6 +225,7 @@ function leaveScript(start) {
   const apply = { tabId: 911, title: 'Apply - Corvale Fellowship', url: 'corvale.example.org/apply' };
   const who = { tabId: 911, title: 'Who can apply | Corvale Fellowship', url: 'corvale.example.org/who' };
   const news = { tabId: 912, title: 'Harbour regatta - Daily News', url: 'news.example.com/regatta' };
+  const search = { tabId: 911, title: 'how long should a fellowship personal statement be - Google Search', url: 'www.google.com/search' };
   let n = 0;
   const L = (sec, page, kind, text) => ({ id: `leave-${start}-${++n}`, t: start + sec * 1000, ...page, kind, text, frame: '' });
   return [
@@ -233,6 +234,10 @@ function leaveScript(start) {
     L(8, apply, 'typed', 'typed "Lia" into textbox: First name'),
     L(14, apply, 'typed', 'typed "A year of tide-mill restoration" into textbox: Project title'),
     L(20, apply, 'click', 'clicked button: Save draft'),
+    // A web search made while doing the task: the open question the panel can offer to look up.
+    L(22, { ...search, title: '' }, 'nav', 'went to www.google.com/search'),
+    L(23, search, 'page', 'read page: about 900 words, 1 form fields, headings: Search Results'),
+    L(25, search, 'click', 'clicked link: Personal statements: how long is too long?'),
     L(26, { ...who, title: '' }, 'nav', 'went to corvale.example.org/who'), // nav lines carry no title
     L(27, who, 'page', 'read page: about 250 words, 0 form fields, headings: Who can apply'),
     L(40, who, 'click', 'clicked link: Back to the form'),

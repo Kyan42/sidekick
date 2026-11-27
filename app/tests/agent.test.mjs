@@ -1206,3 +1206,21 @@ test('the loose loop: the exact listing phrases are still answered by code', asy
   assert.equal(h.prompts.length, 0);
   assert.equal(h.steps.find((s) => s.final).source, 'code');
 });
+
+test('chat: "catch me up" on a task with a looked-up open question: the model gets the answer, and writes the reply', async () => {
+  const open = [
+    { query: 'how long should a personal statement be', question: 'x', state: 'done', answer: { known: true, summary: 'Usually 500 to 1,000 words unless the form says otherwise.', searched: true } },
+    { query: 'larkspur referee rules', question: 'y', state: 'offered', answer: null },
+  ];
+  const docs = DOCS.map((d, i) => (i === 0 ? { ...d, open } : d));
+  const h = chatHarness({ docs, answer: 'You left off comparing sofas. A good next step would be to pick one. For your question, statements usually run 500 to 1,000 words.' });
+  await h.agent.start('c', `Catch me up on “${docs[0].title}”: where did I leave off, what should I do next, and what did you find for my open questions?`, 'r1', { episodeId: docs[0].id });
+  const req = h.prompts.at(-1);
+  assert.equal(mainTask(req.prompt), docs[0].title);
+  assert.match(req.prompt, /Open questions for this task \(things they searched for earlier\):\n- "how long should a personal statement be": Usually 500 to 1,000 words unless the form says otherwise\. \(from a web search\)\n- "larkspur referee rules": not looked up yet/);
+  assert.match(req.system, /When they ask to be caught up, answer in three short parts/);
+  const last = h.steps.at(-1);
+  assert.equal(last.kind, 'answer');
+  assert.equal(last.source, 'on_device', 'written by the model, not the code-only listing');
+  assert.match(last.text, /500 to 1,000 words/);
+});

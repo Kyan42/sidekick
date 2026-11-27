@@ -600,7 +600,7 @@ const memTabs = h(
   'div',
   { class: 'mem-tabs', role: 'tablist', 'aria-label': 'Which tasks to list' },
   h('button', { type: 'button', role: 'tab', 'data-tab': 'mine', onclick: () => setMemTab('mine') }, 'Your tasks'),
-  h('button', { type: 'button', role: 'tab', 'data-tab': 'hidden', onclick: () => setMemTab('hidden') }, 'Hidden'),
+  h('button', { type: 'button', role: 'tab', 'data-tab': 'hidden', onclick: () => setMemTab('hidden') }, 'Detours'),
 );
 const memList = h('div', { class: 'view' }, memBar, memTabs, memHead, epListEl);
 
@@ -1841,7 +1841,8 @@ function nudgeCatchUp() {
   S.nudgeGone = n.id;
   request('nudge-action', { id: n.id, action: 'catch-up' }, { patience: 15_000 }).then(applyState, () => {});
   if (S.view !== 'chat') show('chat');
-  startTurn(`Where did I leave off on “${n.title}”?`, { episodeId: n.episodeId });
+  // Three parts: where they left off, a next step, and what was found for their open questions.
+  startTurn(`Catch me up on “${n.title}”: where did I leave off, what should I do next, and what did you find for my open questions?`, { episodeId: n.episodeId });
   renderNudge();
   textarea.focus();
 }
@@ -2682,7 +2683,7 @@ function renderHome() {
   renderFocus();
   const waiting = st.memory?.suggestions ?? 0;
   homeSuggest.hidden = waiting === 0;
-  if (waiting) put(homeSuggest, h('span', {}, waiting === 1 ? 'A hidden task may belong to one of your tasks' : `${waiting} hidden tasks may belong to your tasks`), h('span', { class: 'suggest-go' }, 'Review'), icon('chev', 'sm'));
+  if (waiting) put(homeSuggest, h('span', {}, waiting === 1 ? 'A detour may belong to one of your tasks' : `${waiting} detours may belong to your tasks`), h('span', { class: 'suggest-go' }, 'Review'), icon('chev', 'sm'));
 
   // Keep focus on the same task or link across the redraw.
   const active = homeMain.contains(document.activeElement) ? document.activeElement : null;
@@ -2789,6 +2790,33 @@ function renderTopLine(cur, paused) {
             h('button', { type: 'button', class: 'top-act', 'data-fk': 'top-send', disabled: !canSend, title: cloudReady() ? null : 'This build has no cloud connection', onclick: () => sendResearch(o, 'line') }, sending ? 'Sending…' : 'Send'),
             h('button', { type: 'button', class: 'top-act quiet', 'data-fk': 'top-not-now', onclick: () => offerAct('later') }, 'Not now'),
             h('span', { class: 'top-note' }, '· only this question leaves'),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
+  // Open questions: the task's own searches, offered for a look-up. The person sees each one before it goes.
+  const q = S.state?.research?.open;
+  if (q && Array.isArray(q.searches) && q.searches.length && S.rs.openGone !== `${q.episodeId}:${q.t}`) {
+    const sending = S.rs.openSending === q.episodeId;
+    put(
+      homeGreet,
+      h(
+        'div',
+        { class: 'top-line is-offer' },
+        icon('search', 'top-ico'),
+        h(
+          'div',
+          { class: 'top-text' },
+          h('p', {}, 'Look up what you searched for in “', str(q.episodeTitle), '”?'),
+          h('ul', { class: 'top-list' }, q.searches.map((s) => h('li', {}, '“', str(s), '”'))),
+          h(
+            'p',
+            { class: 'top-acts' },
+            h('button', { type: 'button', class: 'top-act', 'data-fk': 'top-open-send', disabled: !cloudReady() || sending, title: cloudReady() ? null : 'This build has no cloud connection', onclick: () => openQuestionsAct(q, 'send') }, sending ? 'Sending…' : 'Send to Gemini'),
+            h('button', { type: 'button', class: 'top-act quiet', 'data-fk': 'top-open-later', onclick: () => openQuestionsAct(q, 'later') }, 'Not now'),
+            h('span', { class: 'top-note' }, q.searches.length === 1 ? '· only this search leaves' : '· only these searches leave'),
           ),
         ),
       ),
@@ -2953,7 +2981,7 @@ function renderEpisodeList() {
   const st = S.state;
   for (const b of memTabs.children) b.setAttribute('aria-selected', String(b.dataset.tab === S.memTab));
   const toReview = st?.memory?.suggestions ?? 0;
-  memTabs.lastChild.textContent = toReview ? `Hidden · ${toReview} to review` : 'Hidden';
+  memTabs.lastChild.textContent = toReview ? `Detours · ${toReview} to review` : 'Detours';
   memHead.hidden = !eps || eps.length === 0;
   filterInput.hidden = !eps || eps.length < 6;
 
@@ -2962,7 +2990,7 @@ function renderEpisodeList() {
     return;
   }
   if (eps.length === 0 && onHidden) {
-    put(epListEl, h('div', { class: 'mem-empty' }, h('h2', {}, 'Nothing hidden'), h('p', {}, 'Activity that fits none of your tasks is kept here, out of the way.')));
+    put(epListEl, h('div', { class: 'mem-empty' }, h('h2', {}, 'No detours'), h('p', {}, 'Activity that fits none of your tasks is kept here, out of the way.')));
     return;
   }
   if (eps.length === 0) {
@@ -2993,7 +3021,7 @@ function renderEpisodeList() {
   memSummary.textContent = q
     ? `${shown.length} of ${plural(eps.length, 'task')}`
     : onHidden
-      ? `${plural(eps.length, 'hidden task')} · ${plural(notes, 'note')}`
+      ? `${plural(eps.length, 'detour')} · ${plural(notes, 'note')}`
       : `${plural(eps.length, 'task')} · ${plural(notes, 'note')}`;
 
   const focusId = document.activeElement?.dataset?.ep;
@@ -3158,7 +3186,7 @@ function renderDetail() {
       d.user && S.editTask !== d.id && d.desc && h('p', { class: 'detail-desc' }, str(d.desc)),
       d.user && S.editTask === d.id && taskEditor(d),
       submittedTag(d, 'p', 'detail-tags'),
-      d.hidden && h('p', { class: 'detail-hidden' }, d.user ? 'You removed this task. Its notes are kept here.' : 'Hidden: this activity fit none of your tasks.'),
+      d.hidden && h('p', { class: 'detail-hidden' }, d.user ? 'You removed this task. Its notes are kept here.' : 'A detour: this activity fit none of your tasks.'),
       d.hidden && d.suggest &&
         h(
           'div',
@@ -3168,7 +3196,7 @@ function renderDetail() {
             'div',
             { class: 'suggest-acts' },
             h('button', { type: 'button', class: 'primary', 'data-fk': 'suggest-merge', title: 'Moves its notes and pages into that task. This can’t be undone.', onclick: () => answerSuggestion(d, 'merge') }, 'Merge'),
-            h('button', { type: 'button', 'data-fk': 'suggest-no', title: 'Keeps it hidden, and stops suggesting that task for it', onclick: () => answerSuggestion(d, 'no') }, 'No, keep it hidden'),
+            h('button', { type: 'button', 'data-fk': 'suggest-no', title: 'Keeps it as a detour, and stops suggesting that task for it', onclick: () => answerSuggestion(d, 'no') }, 'No, it’s a detour'),
           ),
         ),
       d.hidden &&

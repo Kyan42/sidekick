@@ -78,7 +78,7 @@ test('State: research defaults and cloud.configured follow the injected cloud', 
   const off = await makeCore();
   let s = await off.ask({ type: 'get-state' });
   assert.deepEqual(s.cloud, { configured: false });
-  assert.deepEqual(s.research, { enabled: true, auto: false, leaveMs: LEAVE_MS, offer: null, running: 0, counts: { offered: 0, sent: 0, later: 0, never: 0, failed: 0 } });
+  assert.deepEqual(s.research, { enabled: true, auto: false, leaveMs: LEAVE_MS, offer: null, open: null, running: 0, counts: { offered: 0, sent: 0, later: 0, never: 0, failed: 0 } });
   const on = await makeCore({ cloud: createFakeCloud() });
   s = await on.ask({ type: 'get-state' });
   assert.deepEqual(s.cloud, { configured: true });
@@ -150,7 +150,7 @@ test("research-action send: replies at once with the request running; the answer
   assert.equal(log.length, 1);
   assert.equal(log[0].episodeId, id);
   const dbg = await c.ask({ type: 'export-debug' });
-  assert.deepEqual(Object.keys(dbg.research).sort(), ['auto', 'counts', 'enabled', 'leaveMs', 'records', 'sent']);
+  assert.deepEqual(Object.keys(dbg.research).sort(), ['auto', 'counts', 'enabled', 'leaveMs', 'open', 'records', 'sent']);
   assert.equal(dbg.research.records[id].state, 'done');
   assert.doesNotThrow(() => structuredClone(dbg));
   assert.deepEqual(await c.ask({ type: 'research-action', episodeId: 999, action: 'never' }), await c.ask({ type: 'get-state' }), 'no offer: ignored, still State');
@@ -187,7 +187,7 @@ test('set-research-options clamps leaveMs; settings, records and the log survive
   assert.equal((await again.ask({ type: 'get-episode', id })).research, 'done');
 
   s = await again.ask({ type: 'clear-memory' });
-  assert.deepEqual(s.research, { enabled: true, auto: true, leaveMs: MIN_LEAVE_MS, offer: null, running: 0, counts: { offered: 0, sent: 0, later: 0, never: 0, failed: 0 } });
+  assert.deepEqual(s.research, { enabled: true, auto: true, leaveMs: MIN_LEAVE_MS, offer: null, open: null, running: 0, counts: { offered: 0, sent: 0, later: 0, never: 0, failed: 0 } });
   assert.deepEqual(await again.ask({ type: 'get-research-log' }), []);
   await again.core.saved();
   const kept = await store.getKv('research');
