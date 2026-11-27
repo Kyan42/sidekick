@@ -4,18 +4,49 @@
   "version": "0.1.0",
   "description": "Keeps an on-device memory of what you do in Chrome and answers questions from it. Only a research question you approve is ever sent anywhere.",
   "minimum_chrome_version": "139",
-  "action": { "default_title": "Open Sidekick" },
-  "side_panel": { "default_path": "panel.html" },
-  "background": { "service_worker": "sw.js" },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "Open Sidekick",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "sw.js"
+  },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true
     }
   ],
-  "permissions": ["sidePanel", "storage", "tabs", "scripting", "offscreen", "idle"],
-  "host_permissions": ["<all_urls>"]
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs",
+    "scripting",
+    "offscreen",
+    "idle"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
 }
