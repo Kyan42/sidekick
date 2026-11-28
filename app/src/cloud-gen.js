@@ -8,7 +8,15 @@
 // firebase-config.json (copied in by build.mjs when app/firebase-config.json
 // exists). No file means not configured: createCloudResearch() resolves null
 // and nothing can be sent.
+//
+// App Check: when the file also holds "appCheckDebugToken" (a debug token
+// registered in the Firebase console), App Check is initialised before the
+// first call and every request carries its token. An extension page may not
+// load the remote reCAPTCHA script, so there is no production provider: without
+// a debug token the calls go out with no App Check token, which only works
+// while the project does not enforce it.
 import { initializeApp, getApps } from 'firebase/app';
+import { initializeAppCheck, CustomProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
 import { cloudRequest, searchRequest, structureRequest, CLOUD_MODEL } from './research.js';
 
@@ -27,9 +35,34 @@ async function loadConfig() {
     const c = await r.json();
     const cfg = {};
     for (const k of FIELDS) if (typeof c?.[k] === 'string' && c[k]) cfg[k] = c[k];
-    return cfg.apiKey && cfg.projectId && cfg.appId ? cfg : null;
+    if (!(cfg.apiKey && cfg.projectId && cfg.appId)) return null;
+    const token = typeof c?.appCheckDebugToken === 'string' ? c.appCheckDebugToken.trim() : '';
+    return { config: cfg, debugToken: token || null };
   } catch {
     return null;
+  }
+}
+
+/**
+ * App Check with a debug token, before getAI so the AI service picks it up.
+ * In debug mode the SDK exchanges the debug token itself and never calls the
+ * provider; a custom one avoids the remote reCAPTCHA script. A failure here
+ * must not stop the cloud call: it then goes out without a token.
+ */
+function startAppCheck(app, debugToken) {
+  try {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken;
+    initializeAppCheck(app, {
+      provider: new CustomProvider({
+        getToken: async () => {
+          throw new Error('No production App Check provider in an extension page; a debug token is required.');
+        },
+      }),
+      isTokenAutoRefreshEnabled: false,
+    });
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -40,14 +73,15 @@ async function loadConfig() {
  *   { ok: false, status, error, ms, model }
  */
 export async function createCloudResearch() {
-  const config = await loadConfig();
-  if (!config) return null;
+  const loaded = await loadConfig();
+  if (!loaded) return null;
+  const { config, debugToken } = loaded;
   let ai = null;
   const getAi = () => {
     if (ai) return ai;
-    const app = getApps().find((a) => a.name === APP_NAME) ?? initializeApp(config, APP_NAME);
-    // App Check would be initialised here (initializeAppCheck(app, { provider })) before getAI,
-    // once the project enforces it. This pass runs unenforced.
+    const existing = getApps().find((a) => a.name === APP_NAME);
+    const app = existing ?? initializeApp(config, APP_NAME);
+    if (!existing && debugToken) startAppCheck(app, debugToken);
     ai = getAI(app, { backend: new GoogleAIBackend() });
     return ai;
   };

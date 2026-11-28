@@ -88,7 +88,13 @@ node build.mjs
 
 Then open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick `app/extension`. Click the owl in the toolbar to open the side panel, and add a task.
 
-Cloud look-ups need a Firebase project. Put its web config in `app/firebase-config.json` before building. Without it, everything on-device still works and nothing can be sent.
+Cloud look-ups need a Firebase project with AI Logic turned on (Gemini Developer API):
+
+1. Register a web app in the project, copy `app/firebase-config.example.json` to `app/firebase-config.json`, and fill in the app's config.
+2. For App Check, create a debug token under App Check > Apps > Manage debug tokens and put it in the same file as `appCheckDebugToken`. An extension page can't load reCAPTCHA, so Sidekick uses a debug token; every cloud request then carries an App Check token.
+3. Build again.
+
+`app/firebase-config.json` is ignored by git. Without it, everything on-device still works and nothing can be sent.
 
 > TODO (you): if judges need to run it, say how they get the on-device model (a download prompt appears in the panel) and whether you'll provide a test Firebase config.
 
@@ -150,4 +156,8 @@ Other challenges I had to resolve:
 2. **End of Day Summaries**: show how focused you were, what you got done, and what your biggest distractions were.
 3. **More proactive features**: beyond Google searches, being able to create artifacts.
 
-<!-- TODO (you): licence, team, acknowledgements -->
+## Licence
+
+Apache 2.0. See [LICENSE](LICENSE).
+
+<!-- TODO (you): team, acknowledgements -->
