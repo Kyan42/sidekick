@@ -1,8 +1,6 @@
 # Sidekick
 
-**Pick up where you left off.** Sidekick is a Chrome extension for students juggling several things at once. You list what you're working on; it keeps notes on each task as you browse, nudges you back when you drift, and catches you up when you return. Your activity never leaves your computer.
-
-> TODO (you): replace the line above with your own one-sentence pitch if you have a sharper one. The pattern that worked for past winners: name the audience, name the one thing they can now do, say it's private.
+Sidekick is a proactive browser agent for students juggling several things at once. You write an initial list of tasks; it keeps notes on each task as you browse, nudges you back when you drift, and catches you up when you return. Your activity never leaves your computer.
 
 <!-- TODO (you): demo video link, ideally as the first thing after the pitch -->
 **Demo video:** _link_
@@ -12,38 +10,41 @@
      a look-up offer ("only this search leaves") · Detours · the sent log in Settings. -->
 
 ## The problem
+As a student I have no choice but to multitask. Multiple classes, research, job hunting, and personal projects all compete for my time. I usually find myself jumping between a handful of tasks every day, but mentally "context switching" is hard. Just recently I was filling out a few applications, went to class, then came back and completely forgot where I was. My progress for each, their requirements, unanswered questions I had -- all this context was lost.
 
-> TODO (you): two or three sentences, in the first person, about a real moment this happened to you. For example: coming back to a half-finished application after a class and spending ten minutes working out where you were. Judges remember a specific story, not a general claim.
+I've always wanted a personal assistant that tracks my screen activity, but the privacy concerns of using a cloud model prevented me from doing this. Chrome's built-in AI was an incredible tool for preserving privacy, but by itself, lacked the capabilities to be a truly useful agent. A hybrid approach -- on-device and cloud -- was perfect!
 
 ## What it does
 
-- **Your tasks, your list.** You add the tasks you're working on, with an optional description. Sidekick never invents tasks.
+At a high level, Sidekick locally processes your browser activity to track your progress towards goals. It focuses on higher-level "intent" rather than regurgitating exactly what you did, and categorizes your actions into discrete "tasks". The cloud model is used to assist the local model with research and work that it can't perform, while keeping all user information on-device.
+
+- **Your tasks.** You can manually add the tasks you are working on, optionally with a short description. Activity that doesn't fall under tasks you add is categorized by Sidekick (see Detours).
 - **Notes that write themselves.** As you work in Chrome, the on-device model writes a short note for each stretch of activity and files it into the task it belongs to.
-- **Detours.** Activity that fits none of your tasks is kept out of the way in a separate list. You can move a page into a task, or take one out, at any time.
-- **Catch me up.** When you come back to a task, Sidekick tells you where you left off, suggests a next step, and shows what it found for the things you'd searched for.
-- **Look-ups you approve.** When you leave a task, Sidekick can offer to look something up for it: the requirements and deadline of something you're applying to, or a search you made and never resolved. You see the exact question first. Only that question is sent.
-- **Focus mode.** Choose the tasks to focus on. If you drift to something else for 15 seconds, a small note on that page offers a way back.
+- **Detours.** Activity that fits none of your tasks is kept out of the way in a separate list. If you were working on a task you forgot to add, you can move a page into a task, or take one out, at any time.
+- **Catch me up.** When you come back to a task, Sidekick tells you where you left off, suggests a next step, and shows what it found for the things you'd searched for. While you work on one task, Sidekick uses the cloud model to research anything that will help you with your other tasks.
+- **Look-ups you approve.** When you leave a task, Sidekick can offer to look something up for it: the requirements and deadline of something you're applying to, or a search you made and never resolved. You see the exact question first. Automatic checks make sure none of your personal context gets passed to the cloud model, except for searches you approve.
+- **Focus mode.** Choose the tasks to focus on. If you drift to something else for 15 seconds, an overlay on that page gently nudges you back.
 - **A quiet presence.** A small owl sits in the corner of every page: in colour on a page that belongs to one of your tasks, faded elsewhere. It shows a dot when it has something for you, and a card only when you click it.
-- **Ask.** Ask questions about your own work in the side panel ("where was I with the fellowship form?").
+- **Ask.** Ask questions about your own work in the side panel ("where was I with the fellowship form?"). This agent loop is powered by the on-device model, using the context it has built up from its notes.
 
 ## How it works: on-device first, cloud by consent
 
-Sidekick is a hybrid system with a hard line between its two halves.
+Sidekick is a hybrid system with a hard line between its two halves. A balance of privacy and capability is what decided this split.
 
 | | On your device | In the cloud |
 |---|---|---|
 | **Model** | Chrome's built-in Gemini Nano | Gemini with Google Search |
 | **Reached through** | Firebase AI Logic (on-device) | Firebase AI Logic |
-| **Does** | Writes notes, files them into tasks, checks focus, answers questions from your memory, picks what might be worth looking up | Answers one approved question at a time |
+| **Does** | Writes notes, files them into tasks, checks focus, answers questions from your memory, picks what might be worth looking up | Answers one approved question at a time, "working" in the background. |
 | **Sees** | Your activity, typed text, page titles and excerpts | Only the question you approved |
 
 What makes the split worth having:
 
-- **The device holds the memory and decides what's worth asking.** Everything about you is processed and stored locally.
-- **The cloud supplies what a small local model can't:** broad knowledge and a web search with sources.
-- **The answer comes back to the device,** where it is checked against your own notes. For an application, each requirement is ticked off against what you've already done.
+- **The device holds your memory and decides when a proactive search is valuable.** Everything about you is processed and stored locally.
+- **The cloud supplies capabilities a small local model can't:** broad knowledge from pretraining and a web search with sources.
+- **The answer comes back to the device,** where it is checked against your own notes. For an application, each requirement is ticked off against what you've already done. This adds a layer of personalization to the cloud model's response.
 
-> TODO (you): one architecture diagram here. Suggested content: page script → service worker (event log) → core (cuts activity into batches, calls the on-device model, owns memory) → side panel and the on-page owl; a single arrow from core to the cloud labelled "one approved question".
+![How Sidekick is put together: on the device, a page script feeds the service worker and the core, which calls Chrome's on-device model and owns memory; one approved question goes to Gemini in the cloud and an answer comes back](docs/architecture.svg)
 
 ### The parts
 
@@ -61,11 +62,19 @@ What makes the split worth having:
 
 ## Privacy
 
-- **Nothing about you leaves the device** except a question you approved. Not notes, not activity, not page content.
-- **You see the exact text before it goes.** A look-up from your own search always asks first.
+There are two layers of privacy: what is captured in the first place, and what leaves the device.
+
+### What is captured
+
+- **Secrets are filtered at capture, in code:** passwords, card numbers and one-time codes are never recorded. Page excerpts hide email addresses and long numbers, and are skipped entirely on sign-in and payment pages. This is an added guard so this information is never even locally stored.
+- **Capture can be paused,** and memory can be exported or cleared, at any time.
+
+### What is sent
+
+- **Nothing personal leaves the device.** Only questions you approve, which are guarded to not include personal context. No notes, no activity, no page content leaves.
+- **You see the exact text before it goes.** A look-up from your own search always asks first, so you know what leaves your device.
 - **Every question ever sent is listed** in Settings.
-- **Secrets are filtered at capture, in code:** passwords, card numbers and one-time codes are never recorded. Page excerpts hide email addresses and long numbers, and are skipped entirely on sign-in and payment pages.
-- **Capture can be paused,** and memory can be exported or cleared.
+
 
 ## Try it
 
@@ -93,52 +102,52 @@ node app/dev/serve.mjs 5191               # a preview of the real core and panel
 ```
 
 ## Challenges
+The hardest parts were designing the system around the small model. Most of the logic relies on it: summarizing activity into notes, filing notes, identifying detours, etc. For its size Nano is incredibly powerful, but it still lacks some of the deeper reasoning capabilities of a larger model.
 
-> TODO (you): pick three or four and write each as problem, then fix. These are real ones from the build, in case they're useful:
->
-> 1. **A small model says yes too easily.** An unrelated word game was merged into a task; later a job board was filed under "AI safety". Fix: the model is only asked when code finds something in common, and merges became suggestions you confirm.
-> 2. **Noticing a distraction takes too long if you wait for a note.** A note is only written when you pause. Fix: focus mode judges the page in front directly, by code where it can and with one small model call where it can't.
-> 3. **Capturing more page text risks capturing secrets.** A scripted test caught account numbers leaking into an excerpt. Fix: stricter rules for page text than for typed text, and the test now guards it.
-> 4. **An assistant nobody opens is no help.** Everything lived in the side panel. Fix: the owl on the page, which escalates in small steps and only opens when you click.
-> 5. **Keeping the privacy promise as features grew.** The question sent to the cloud is written by code, not by a model, so what leaves is predictable.
+After a few iterations, I settled on this flow:
+1. **Capture**: decides which of the on-screen information and user actions get saved.
+2. **Cut**: decides when to cut off these logs, and group them into a "batch".
+3. **File**: decides what task this batch gets filed under, and with what note.
 
-## What we're proud of
+Tuning this was really hard!
 
-> TODO (you): three or four bullets. Candidates: the on-device/cloud line holding through every feature; a correction path for every model decision (move a page in, take one out, confirm a merge); a presence that stays out of the way.
+If you capture too much information, the model's context blows up, and a small model doesn't have a huge context window to begin with. Don't capture enough, and you lose the identifying information the model needs to figure out what you are doing.
 
-## What we learned
+Cut off the activity too frequently, and you lose the "narrative" that a sequence of actions holds and misfiling becomes more likely. Cut it off too late, or at a bad time, and now you're mixing activity between multiple tasks and the model can't separate it.
 
-> TODO (you): candidates: where a small on-device model is reliable (describing, picking from a short list) and where it isn't (open-ended yes/no judgements); that code should decide what a model is even asked; that every automatic action needs an undo.
+Filing is even harder: if there are 10 tasks, and you include all those tasks into the model's context, it can't effectively pick between them. Plus, if you just throw in the raw logs and ask the model where it belongs, we run into context issues again.
+
+Adding heuristics in plain code ended up being key to a lot of these problems. This led to another challenge: how do you measure improvement?
+
+Evals!
+
+I turned myself into a data labeler for a day, captured all my activity in Chrome as I worked, and assigned each log to the task I was working on while that activity was happening. Now I had a small but useful set of ground-truth labels with the input.
+
+I couldn't separate each component perfectly; for example, if I changed something about the "Cut" step I was only measuring its downstream effects, when the "File" step adds a task label. So individual tweaks were mostly based on intuition, and the overall results were measured.
+
+With some basic evals in place, it became much easier to iterate on this pipeline, and the final result was much stronger.
+
+Other challenges I had to resolve:
+1. **Noticing distractions took too long**. When focus mode is on, I had to add more frequent checks (code + model) on the user's activity, otherwise it could take minutes before a distraction was caught.
+2. **Capturing more page text risks capturing secrets**. I made some mock web pages with sign-ins and bank information, and originally some of that info leaked into the local data store. Strict, code-enforced rules for page text fixed this.
+3. **Keeping the assistant "proactive" without being distracting**. A big challenge with proactive assistants is that they can get annoying if they jump in too frequently. I kept the proactive actions focused on clear signs, like quick Google searches, and initially revealed minimal information in the task card unless the user chose to click further.
+4. **The agent's presence**. Keeping Sidekick in the sidebar didn't make sense, because users don't want to remember to open that. So, I added a minimally distracting icon in the bottom right that escalates in small steps on click.
+
+## What I'm proud of
+
+1. **Mostly local**: keeping user activity local was a big requirement for this build, which meant a lot of the features had to be done locally. I'm proud of building a system around the local model to make it effective.
+2. **Cloud Features are Actual Enhancements**: I'm proud of how the cloud model is used to genuinely improve the local model's context. The cloud model's role was inspired by issues I actually ran into. When testing an early, local-only version of Sidekick, I kept having issues where it wouldn't be able to go deep on certain concepts, phrases, or titles, likely due to less general knowledge. The cloud model seemed like the natural solution, and it integrates seamlessly.
+3. **Local personalization**: I'm also proud that the cloud's answer doesn't just get shown verbatim. It comes back to the device, where Sidekick checks it against its own notes on what you've done: for an application, each requirement is marked as started or not yet found, and the on-device model uses your progress to suggest a next step. The cloud never sees any of that context, but you still get an answer that's about *you*.
+4. **Minimally Intrusive**: I'm happy with how Sidekick catches you up: it's an optional series of escalations the user can take to progressively show more information. I really wanted to make sure I didn't overwhelm a user who's already juggling multiple tasks.
+
+## What I learned
+1. **Evals are Everything**: When you change some part of a system, you need to know if it actually improved. In a system so heavily reliant on model calls, one or two instances isn't a large enough sample size. Building an eval suite early on was incredibly helpful as a guide. It was limited to my own usage data, so it of course isn't a perfect sample, but it was regardless a very effective guide.
+2. **Balancing Code and Model Calls**: At first it was tempting to defer all judgement to model calls. But this has tradeoffs. Beyond security and privacy, sometimes a local model would have a lapse in judgement, which would end up breaking a system. Sidekick in particular had issues with "compounding error" where one mis-label early on in task activity would compound over time. Code-enforced rules, though less flexible, were also more reliable and predictable, and could be chained with model calls to get the best of both worlds.
+3. **Anything done automatically should have an "undo"**: The goal was to have Sidekick independently label user actions. But even if it were 99% successful at this, there's still a 1% error rate. You want the user to be able to correct those 1% of instances. So, I added the ability for users to reclassify certain actions and merge tasks. The idea is that Sidekick should make fewer mistakes the more you use (and correct) it, because its context around each task becomes more complete.
 
 ## What's next
-
-> TODO (you): candidates: measuring filing accuracy on real days; a summary at the end of a focus session; a model-written catch-up in the on-page card; a new tab page; settings for the owl.
-
-## How this maps to the judging criteria
-
-> TODO (you): paste the hackathon's criteria here and fill one line per criterion. I haven't seen the rules, so the left column is a guess to be replaced.
-
-| Criterion | Where Sidekick shows it |
-|---|---|
-| _Use of hybrid on-device and cloud AI_ | _the table above; look-ups you approve_ |
-| _Usefulness to a real audience_ | _students switching between tasks; catch me up_ |
-| _Technical execution_ | _tests, the contract between parts, the regression loop_ |
-| _Privacy and responsible design_ | _the Privacy section_ |
-| _Presentation_ | _the demo video_ |
-
-## Repository layout
-
-```text
-app/             the Sidekick extension: source, tests, dev tools
-capture-test/    the page script, the batch cutter and the note-filing step, with their test bench
-hybrid-test/     an early check of on-device and cloud models side by side
-reports/         experiment write-ups (security, proactivity, privacy)
-research_notes/  background research behind those experiments
-PRODUCT.md       who Sidekick is for and what it must never do
-```
-
-## Status
-
-> TODO (you): one honest line on maturity. Suggested: "A hackathon prototype. The logic is covered by automated tests using a stand-in model; behaviour on the real on-device model varies and is still being tuned."
+1. **Expand evals**: more data on more systems, so I can continue refining each component.
+2. **End of Day Summaries**: show how focused you were, what you got done, and what your biggest distractions were.
+3. **More proactive features**: beyond Google searches, being able to create artifacts.
 
 <!-- TODO (you): licence, team, acknowledgements -->

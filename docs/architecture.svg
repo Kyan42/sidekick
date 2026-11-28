@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 536" width="1120" height="536" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How Sidekick is put together: everything on your device, one approved question to the cloud</title>
+<desc id="d">Left of a dividing line, on your device inside Chrome: a page script on the web page hears clicks, typing and copies and reads a short excerpt, and sends events to the service worker, which keeps the event log (it also draws the owl and the focus note onto pages). The service worker passes the log to the core, a hidden page. The core cuts activity into batches, writes a note for each and files it under a task, owns memory, and decides focus, catch-up and what is worth looking up. It is the only part that calls a model: it sends prompts to Gemini Nano, Chrome's built-in on-device model, and gets answers back. The core feeds the side panel (your tasks, catch-up, focus, Ask) and decides what the corner owl on the page shows. Right of the line, in the cloud: Gemini with Google Search, via Firebase AI Logic. A single arrow crosses the line: one approved question goes from the core to Gemini, and an answer with sources comes back. The cloud sees only the question you approved.</desc>
+<defs>
+  <marker id="w" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#5e5e5e"/></marker>
+  <marker id="q" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#b89cf5"/></marker>
+  <marker id="r" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b3a6d6"/></marker>
+</defs>
+<rect width="1120" height="536" fill="#141414"/>
+<g transform="translate(61 66) scale(0.916667)" fill="none" stroke="#6fd3a0" stroke-width="1.96364" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 7h10v10H7z"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></g>
+<text x="92" y="84" font-size="18" font-weight="600" fill="#ededed">On your device</text>
+<text x="92" y="108" font-size="14" fill="#a3a3a3">Inside Chrome. Everything about you stays here.</text>
+<g transform="translate(869 66) scale(0.916667)" fill="none" stroke="#b89cf5" stroke-width="1.96364" stroke-linecap="square" stroke-linejoin="miter"><path d="M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.5 4.5 0 0 0 7.5 18.5z"/></g>
+<text x="900" y="84" font-size="18" font-weight="600" fill="#ededed">Cloud</text>
+<text x="900" y="108" font-size="14" fill="#b3a6d6">Sees only the question</text>
+<text x="900" y="129" font-size="14" fill="#b3a6d6">you approved.</text>
+<path d="M808 60 V253 M808 361 V472" stroke="#2e2e2e" stroke-width="1"/>
+<rect x="64" y="173" width="8" height="8" fill="#8f8f8f"/>
+<text x="84" y="184" font-size="16" font-weight="600" fill="#ededed">Web page</text>
+<text x="84" y="208" font-size="14" fill="#a3a3a3">A page script hears clicks,</text>
+<text x="84" y="229" font-size="14" fill="#a3a3a3">typing and copies</text>
+<rect x="64" y="293" width="8" height="8" fill="#8f8f8f"/>
+<text x="84" y="304" font-size="16" font-weight="600" fill="#ededed">Service worker</text>
+<text x="84" y="328" font-size="14" fill="#a3a3a3">Keeps the event log</text>
+<rect x="344" y="173" width="8" height="8" fill="#8f8f8f"/>
+<text x="364" y="184" font-size="16" font-weight="600" fill="#ededed">Gemini Nano</text>
+<text x="364" y="208" font-size="14" fill="#a3a3a3">Chrome's on-device model</text>
+<rect x="344" y="293" width="8" height="8" fill="#6fd3a0"/>
+<text x="364" y="304" font-size="18" font-weight="600" fill="#ededed">Core</text>
+<text x="364" y="328" font-size="14" fill="#6fd3a0">The only part that calls a model</text>
+<text x="364" y="349" font-size="14" fill="#a3a3a3">Writes notes, owns memory</text>
+<rect x="344" y="425" width="8" height="8" fill="#8f8f8f"/>
+<text x="364" y="436" font-size="16" font-weight="600" fill="#ededed">Side panel</text>
+<text x="364" y="460" font-size="14" fill="#a3a3a3">Tasks, catch-up, focus, Ask</text>
+<rect x="604" y="425" width="8" height="8" fill="#8f8f8f"/>
+<text x="624" y="436" font-size="16" font-weight="600" fill="#ededed">Corner owl</text>
+<text x="624" y="460" font-size="14" fill="#a3a3a3">On the page itself</text>
+<rect x="872" y="293" width="8" height="8" fill="#b89cf5"/>
+<text x="892" y="304" font-size="18" font-weight="600" fill="#ededed">Gemini</text>
+<text x="892" y="328" font-size="14" fill="#b3a6d6">with Google Search,</text>
+<text x="892" y="349" font-size="14" fill="#b3a6d6">via Firebase AI Logic</text>
+<g fill="none" stroke="#5e5e5e" stroke-width="1">
+<path d="M68 186 V288" marker-end="url(#w)"/>
+<path d="M248 297 H338" marker-end="url(#w)"/>
+<path d="M348 186 V288" marker-end="url(#w)" marker-start="url(#w)"/>
+<path d="M348 306 V420" marker-end="url(#w)"/>
+<path d="M348 392 H608 V420" marker-end="url(#w)"/>
+</g>
+<path d="M624 297 H864" fill="none" stroke="#b89cf5" stroke-width="2.5" marker-end="url(#q)"/>
+<path d="M864 323 H624" fill="none" stroke="#b3a6d6" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#r)"/>
+<text x="744" y="281" font-size="17" font-weight="600" fill="#d9ccfb" text-anchor="middle">one approved question</text>
+<text x="744" y="347" font-size="14" fill="#b3a6d6" text-anchor="middle">an answer, with sources</text>
+</svg>
