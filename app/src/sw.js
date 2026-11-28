@@ -439,8 +439,8 @@ function showCornerMark(m) {
     .next .sym { margin-top: 3px; }
     .sym.device { stroke: #6fd3a0; }
     .sym.cloud { stroke: #b89cf5; }
-    .acts.split { flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .acts .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+    .acts.split { align-items: center; justify-content: space-between; gap: 10px; }
+    .acts .grp { display: flex; gap: 6px; margin-left: auto; } /* buttons stay on one line; if they don't fit beside the link, the row moves under it */
     button.ans { all: unset; display: inline-flex; align-items: center; gap: 6px; color: #c9b8f2; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
     button.ans:hover { color: #e2d6ff; }
     button.ans:focus-visible { outline: 2px solid #7aa7ff; outline-offset: 2px; border-radius: 4px; }

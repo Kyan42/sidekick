@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Dev preview of the owl's card: the real showCornerMark, read from src/sw.js, over a sample task page.
-     ?answers=0 hides the answers link, ?pending=1 shows the next step on its way, ?old=1 a note with no subject. -->
+     ?answers=0 hides the answers link, ?pending=1 shows the next step on its way, ?old=1 a note with no subject, ?dismiss=1 adds a second button. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,7 +41,8 @@
           answers: Number(q.get('answers') ?? 2),
         },
         note: '',
-        actions: [{ label: 'Open in Sidekick', action: 'open', panel: true, primary: true }],
+        actions: [{ label: 'Open in Sidekick', action: 'open', panel: true, primary: true }]
+          .concat(q.get('dismiss') === '1' ? [{ label: 'Dismiss', action: 'dismiss' }] : []),
       },
     });
   })();
