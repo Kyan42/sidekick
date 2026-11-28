@@ -74,7 +74,7 @@
         },
         "G": {
           "final": null,
-          "error": "cloud: FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+          "error": "cloud: FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
           "outbound": [
             {
               "at": "2026-11-22T05:09:20.428Z",
@@ -110,7 +110,7 @@
               },
               "sent": true,
               "attempts": 1,
-              "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)"
+              "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)"
             }
           ],
           "localMs": 0,
@@ -535,7 +535,7 @@
         },
         "C": {
           "final": null,
-          "error": "cloud: FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
+          "error": "cloud: FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)",
           "outbound": [
             {
               "at": "2026-11-22T05:11:34.165Z",
@@ -544,7 +544,7 @@
               "schema": null,
               "sent": true,
               "attempts": 1,
-              "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/sidekick-hybrid-ai/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)"
+              "error": "FirebaseError [500]: AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/PROJECT/models/gemini-4-hydrogen:generateContent: [500 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. (AI/fetch-error)"
             }
           ],
           "localMs": 0,

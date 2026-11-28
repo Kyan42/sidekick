@@ -101,8 +101,9 @@ Cloud look-ups need a Firebase project with AI Logic turned on (Gemini Developer
 ### Tests and tools
 
 ```bash
-cd app && node --test tests/              # the extension's logic
-cd capture-test && node --test tests/     # capture and filing
+# each from the repo root
+(cd app && node --test tests/)            # the extension's logic
+(cd capture-test && node --test tests/)   # capture and filing
 node app/dev/loop/run.mjs                 # a scripted browsing session; checks capture and that no planted secret leaks
 node app/dev/serve.mjs 5191               # a preview of the real core and panel with a stand-in model
 ```

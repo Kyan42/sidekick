@@ -84,7 +84,7 @@ test('a task is only asked about with evidence: nothing in common means no quest
   // Questions about this task (a detour may be asked about on its own evidence; that is not what is tested here).
   const asked = () => prompts.filter((x) => x.prompt.includes('Task: "AI Safety and Security Learnings"')).length;
 
-  await burst(0, 1, 'Kyan42/hybrid-ai-hackathon: Sidekick: a Chrome side-panel extension');
+  await burst(0, 1, 'sam-rivera/side-panel-notes: Sidekick: a Chrome side-panel extension');
   assert.equal(asked(), 0, 'no shared page, link or word: the model is not asked');
   assert.equal(p.filed().at(-1).how, 'new');
   assert.notEqual(p.filed().at(-1).episodeId, id);
@@ -111,7 +111,7 @@ test('a task is only asked about with evidence: nothing in common means no quest
   assert.notEqual(p.filed().at(-1).episodeId, id);
 
   // Having just been on the task is not evidence: the next unrelated page is not asked about.
-  await burst(700, 3, 'Startups | Neo Portal');
+  await burst(700, 3, 'Startups | Lumen Portal');
   assert.equal(asked(), n2);
   assert.notEqual(p.filed().at(-1).episodeId, id);
   assert.equal(task(p, id).bursts.length, 1);
