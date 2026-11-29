@@ -37,3 +37,6 @@ firebase-debug.log
 *.debug-token
 .env
 .env.*
+
+# Research write-ups kept local.
+reports/
