@@ -1,4 +1,4 @@
-# Sidekick (dev)
+# Sidekick
 
 A Chrome extension (Manifest V3) that watches what you do in Chrome, keeps an on-device memory of your tasks ("episodes"), and has a side-panel agent that answers questions from that memory. All model inference goes through the Firebase AI Logic SDK with `InferenceMode.ONLY_ON_DEVICE` (Chrome's Gemini Nano). Nothing is sent to any server.
 

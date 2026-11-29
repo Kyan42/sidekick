@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Sidekick (dev)",
+  "name": "Sidekick",
   "version": "0.1.0",
   "description": "Keeps an on-device memory of what you do in Chrome and answers questions from it. Only a research question you approve is ever sent anywhere.",
   "minimum_chrome_version": "139",
