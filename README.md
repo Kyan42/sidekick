@@ -5,9 +5,40 @@ Sidekick is a proactive browser agent for students juggling several things at on
 <!-- TODO (you): demo video link, ideally as the first thing after the pitch -->
 **Demo video:** _link_
 
-<!-- TODO (you): 4 to 6 screenshots, each with a one-line caption naming one feature.
-     Suggested set: the return card on a page · Home with your tasks · focus nudge ·
-     a look-up offer ("only this search leaves") · Detours · the sent log in Settings. -->
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/return-card.png" alt="The owl's card on a page: where you left off, the next step, and two answers looked up"></td>
+    <td width="50%"><img src="docs/screenshots/lookup-offer.png" alt="The owl offering to look up a search, with the exact search shown"></td>
+  </tr>
+  <tr>
+    <td><b>Catch me up.</b> Click the owl on a task's page: where you left off, the next step (written on-device), and what was looked up for you.</td>
+    <td><b>Look-ups you approve.</b> The exact search is shown before anything is sent. Only that search leaves your device.</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/focus-nudge.png" alt="A full-page overlay reading Little detour?, with buttons to go back to the task"></td>
+  </tr>
+  <tr>
+    <td><b>Focus mode.</b> Drift to a page that isn't part of your focused tasks and the owl asks if it's a detour.</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/home.png" alt="The side panel's Home: the task in front and the other tasks"></td>
+    <td width="33%"><img src="docs/screenshots/detours.png" alt="The Detours tab listing activity that fits none of the tasks"></td>
+    <td width="33%"><img src="docs/screenshots/sent-log.png" alt="Settings: the research switches and the list of questions sent to the cloud"></td>
+  </tr>
+  <tr>
+    <td><b>Your tasks.</b> The task in front, with its latest note, and the others you're juggling.</td>
+    <td><b>Detours.</b> Activity that fits none of your tasks, kept out of the way.</td>
+    <td><b>Nothing hidden.</b> Every question ever sent to the cloud is listed in Settings.</td>
+  </tr>
+</table>
+
+Screenshots use made-up data.
 
 ## The problem
 As a student I have no choice but to multitask. Multiple classes, research, job hunting, and personal projects all compete for my time. I usually find myself jumping between a handful of tasks every day, but mentally "context switching" is hard. Just recently I was filling out a few applications, went to class, then came back and completely forgot where I was. My progress for each, their requirements, unanswered questions I had -- all this context was lost.

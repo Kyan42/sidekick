@@ -530,14 +530,22 @@
       : [],
   );
 
+  // Detours: made-up activity that fits none of the person's tasks (the "Detours" tab of All tasks).
+  const detours = materialise([
+    { id: 201, title: 'Watching cooking videos', about: 'Watched two videos on making fresh pasta and opened a recipe.', first: 50 * MIN, last: 40 * MIN, sites: ['vidtube.example.com', 'recipes.example.com'], pages: ['Fresh pasta in 20 minutes - VidTube', 'Egg pasta dough – Recipes'], fields: [], notes: [['Pasta videos', 'Watched two videos on making fresh pasta.', 'new'], ['Pasta recipe', 'Opened a recipe for egg pasta dough.', 'place']] },
+    { id: 202, title: 'Birthday present for Sam', about: 'Compared two board games for two players on playing time and price.', first: 3 * HOUR, last: 2.5 * HOUR, sites: ['boardgames.example.com'], pages: ['Two-player board games – Reviews'], fields: ['Search'], notes: [['Board games', 'Searched for two-player board games and opened a review.', 'new'], ['Board game prices', 'Compared two board games on playing time and price.', 'place']] },
+    { id: 203, title: 'Football scores', about: 'Checked last night’s results and the league table.', first: 5 * HOUR, last: 5 * HOUR, sites: ['scores.example.com'], pages: ['Results – Scores'], fields: [], notes: [['Results', 'Checked last night’s results and the league table.', 'new']] },
+    { id: 204, title: 'Weekend train times', about: 'Looked up Saturday morning trains to the coast and the return fares.', first: 26 * HOUR, last: 26 * HOUR, sites: ['trains.example.com'], pages: ['Journey planner – Trains'], fields: ['From', 'To'], notes: [['Train times', 'Looked up Saturday morning trains to the coast.', 'new']] },
+  ]).map((e) => ({ ...e, user: false, hidden: true }));
+
   async function handle(msg) {
     switch (msg.type) {
       case 'get-state':
         return clone(state);
       case 'list-episodes':
-        return [...episodes].sort((a, b) => b.lastT - a.lastT).map(summary);
+        return [...(msg.hidden ? detours : episodes)].sort((a, b) => b.lastT - a.lastT).map(summary);
       case 'get-episode': {
-        const e = episodes.find((x) => x.id === msg.id);
+        const e = episodes.find((x) => x.id === msg.id) ?? detours.find((x) => x.id === msg.id);
         if (!e) return null;
         const out = { ...e, active: Date.now() - e.lastT < 30 * MIN };
         out.openQuestions = clone(openQs.get(e.id) ?? []);
