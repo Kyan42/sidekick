@@ -10,7 +10,9 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.resolve(here, '..', '..', '..', 'docs', 'screenshots');
+// SHOT_OUT and SHOT_SCALE override where the PNGs go and their pixel density (the gallery images use 4).
+const outDir = process.env.SHOT_OUT ? path.resolve(process.env.SHOT_OUT) : path.resolve(here, '..', '..', '..', 'docs', 'screenshots');
+const SCALE = Number(process.env.SHOT_SCALE) || 2;
 mkdirSync(outDir, { recursive: true });
 const out = (name) => path.join(outDir, name);
 const only = process.argv[2] || '';
@@ -19,7 +21,7 @@ const want = (k) => !only || only.split(',').includes(k);
 // ---------- the side panel ----------
 if (want('panel')) {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ viewport: { width: 1000, height: 900 }, colorScheme: 'dark', deviceScaleFactor: 2 })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: 1000, height: 900 }, colorScheme: 'dark', deviceScaleFactor: SCALE })).newPage();
   const open = async (scenario) => {
     await page.goto(`http://localhost:5191/app/dev/panel-preview.html?scenario=${scenario}&w=400&h=760&theme=dark`);
     await page.waitForTimeout(2200);
@@ -52,7 +54,7 @@ if (want('panel')) {
 if (want('page')) {
   const ext = path.resolve(here, '..', '..', 'extension');
   const SIZE = { width: 1100, height: 640 };
-  const ctx = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true, viewport: SIZE, deviceScaleFactor: 2, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  const ctx = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true, viewport: SIZE, deviceScaleFactor: SCALE, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
   const form = `<title>Apply - Corvale Fellowship</title><style>body{margin:0;font:16px system-ui;color:#1c1c1c;background:#fff}header{padding:16px 40px;border-bottom:1px solid #e6e6e6;font-weight:700}main{max-width:640px;padding:28px 40px}label{display:block;margin:18px 0 6px;font-size:14px;color:#555}input,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit}</style><header>Corvale Fellowship (a made-up page)</header><main><h1>Application form</h1><label>Project title</label><input value="A year of tide-mill restoration"><label>Personal statement</label><textarea rows="6" placeholder="Not started"></textarea></main>`;
   const tiles = Array.from({ length: 8 }, (_, i) => `<div class="t"><div class="img"></div><b>Made-up video ${i + 1}</b><span>12K views</span></div>`).join('');
   const videos = `<title>Funny cat videos - VidTube</title><style>body{margin:0;font:15px system-ui;background:#fff;color:#111}header{padding:14px 24px;border-bottom:1px solid #e5e5e5;font-weight:700;font-size:18px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:24px}.img{aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#d9dee8,#eef1f6);margin-bottom:8px}.t b{display:block}.t span{color:#666;font-size:13px}</style><header>VidTube (a made-up site)</header><main>${tiles}</main>`;
@@ -71,7 +73,9 @@ if (want('page')) {
     }, [type, urlPattern, show]);
   const owl = { x: SIZE.width - 16 - 17, y: SIZE.height - 16 - 15 };
   const OPEN = { label: 'Open in Sidekick', action: 'open', panel: true };
-  const CARD = { x: SIZE.width - 350, y: SIZE.height - 250, width: 350, height: 250 }; // the card and the owl
+  // The card and the owl. SHOT_CARD=WxH widens the clip to show more of the page around them.
+  const [cw, ch] = (process.env.SHOT_CARD || '350x250').split('x').map(Number);
+  const CARD = { x: SIZE.width - cw, y: SIZE.height - ch, width: cw, height: ch };
 
   // The extension's own core redraws the owl from its (empty) memory once, when the first click
   // wakes it. These shots draw made-up cards, so that first click is spent here, before them.

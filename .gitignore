@@ -8,10 +8,24 @@ capture-test/dev/spike-bundle.js
 app/dev/real-gen.bundle.js
 app/dev/cloud-gen.bundle.js
 
-# Local machine files
+# Local machine and editor/agent files
 .DS_Store
-.claude/settings.local.json
+.claude/
+.impeccable/
+PRODUCT.md
 *.log
+
+# Demo video editing renders, raw captures, and local prototypes
+app/dev/demo/devpost/
+app/dev/demo/edit/
+app/dev/demo/intro/
+app/dev/demo/shots/
+docs/devpost/
+*.mp4
+*.webm
+docs/architecture.v*.png
+docs/architecture.v*.svg
+hybrid-test/
 
 # Probe scripts whose test questions name real tasks from the captured sessions.
 capture-test/dev/probe-agent-loop.js

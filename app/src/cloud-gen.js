@@ -17,7 +17,7 @@
 // while the project does not enforce it.
 import { initializeApp, getApps } from 'firebase/app';
 import { initializeAppCheck, CustomProvider } from 'firebase/app-check';
-import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import { cloudRequest, searchRequest, structureRequest, CLOUD_MODEL } from './research.js';
 
 export { CLOUD_MODEL };
@@ -91,9 +91,12 @@ export async function createCloudResearch() {
     const ms = () => Math.round(performance.now() - t0);
     const structured = (req) =>
       getGenerativeModel(getAi(), {
-        model: CLOUD_MODEL,
-        systemInstruction: req.system,
-        generationConfig: { responseMimeType: 'application/json', responseSchema: req.schema },
+        mode: InferenceMode.ONLY_IN_CLOUD,
+        inCloudParams: {
+          model: CLOUD_MODEL,
+          systemInstruction: req.system,
+          generationConfig: { responseMimeType: 'application/json', responseSchema: req.schema },
+        },
       }).generateContent(req.prompt);
     try {
       if (!search) {
@@ -102,7 +105,10 @@ export async function createCloudResearch() {
       }
       // Two steps (see research.js searchRequest): search in plain words, then shape the answer.
       // A response schema together with the search tool came back with no sources when tried.
-      const found = await getGenerativeModel(getAi(), { model: CLOUD_MODEL, tools: [{ googleSearch: {} }] }).generateContent(searchRequest(question).prompt);
+      const found = await getGenerativeModel(getAi(), {
+        mode: InferenceMode.ONLY_IN_CLOUD,
+        inCloudParams: { model: CLOUD_MODEL, tools: [{ googleSearch: {} }] },
+      }).generateContent(searchRequest(question).prompt);
       const g = found.response.candidates?.[0]?.groundingMetadata;
       const sources = (g?.groundingChunks || []).map((c) => ({ title: c?.web?.title ?? '', uri: c?.web?.uri ?? '' })).filter((x) => x.uri);
       const res = await structured(structureRequest(question, found.response.text()));

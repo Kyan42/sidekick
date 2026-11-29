@@ -2,8 +2,7 @@
 
 Sidekick is a proactive browser agent for students juggling several things at once. You write an initial list of tasks; it keeps notes on each task as you browse, nudges you back when you drift, and catches you up when you return. Your activity never leaves your computer.
 
-<!-- TODO (you): demo video link, ideally as the first thing after the pitch -->
-**Demo video:** _link_
+**Demo video:** [watch on YouTube](https://youtu.be/u0JMD50ErnE) (2:25)
 
 <table>
   <tr>
@@ -39,6 +38,79 @@ Sidekick is a proactive browser agent for students juggling several things at on
 </table>
 
 Screenshots use made-up data.
+
+## Built for the Firebase Hybrid AI Hackathon
+
+Sidekick uses the **Firebase AI Logic SDK (`firebase/ai`)** to run a strict privacy-preserving hybrid architecture inside a Chrome Manifest V3 extension: all personal activity, memory, focus checks, and Q&A stay **100% on-device** with Gemini Nano, while **cloud Gemini with Google Search grounding** handles consented background research on a single approved question at a time.
+
+### Firebase AI Logic Features Utilized
+
+#### 1. On-Device Inference with Structured Outputs (`ONLY_ON_DEVICE`) — Primary Engine
+*Source: [`app/src/firebase-gen.js`](app/src/firebase-gen.js) · [`app/src/model.js`](app/src/model.js)*
+
+- **Strict local boundary:** All browsing notes, task filing, focus-mode checks, catch-up next steps, and Ask queries run through `InferenceMode.ONLY_ON_DEVICE` inside a hidden Chrome offscreen document — zero browsing data can ever fall back to a server.
+- **JSON schema constraints on Nano:** Every classification and extraction call passes a JSON schema via `onDeviceParams.promptOptions.responseConstraint` so downstream code gets deterministic structured outputs.
+- **Production session management:** A single-flight priority queue (`model.js`) puts user requests ahead of background note filing, checks `LanguageModel.availability() === 'available'` before every call to prevent unintended downloads, and LRU-caches up to 6 `(system, schema)` model instances with explicit session cleanup.
+
+```javascript
+// app/src/firebase-gen.js
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
+
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+const model = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_ON_DEVICE,
+  onDeviceParams: {
+    createOptions: { ...IO_OPTIONS, initialPrompts: [{ role: 'system', content: system }] },
+    promptOptions: schema ? { responseConstraint: schema } : {},
+  },
+});
+
+const result = await model.generateContent(prompt);
+```
+
+#### 2. Cloud Gemini + Google Search Grounding (`ONLY_IN_CLOUD`) — Consented Background Research
+*Source: [`app/src/cloud-gen.js`](app/src/cloud-gen.js) · [`app/src/research.js`](app/src/research.js)*
+
+- **Isolated cloud app & App Check:** Cloud research initializes a separate named Firebase app (`sidekick-cloud`) loaded from an optional local `firebase-config.json`, with **Firebase App Check (`CustomProvider`)** initialized before `getAI()` when configured (since MV3 extension pages cannot load remote reCAPTCHA scripts). Without a config, cloud sends are structurally impossible and all on-device features still run.
+- **Two-step Search → Structured Brief:** Combining Google Search grounding and a JSON `responseSchema` in one request rarely triggered live web search in testing (1/4 vs. 6/6 with two steps). Step 1 runs Gemini with `tools: [{ googleSearch: {} }]` to gather current facts and citations; Step 2 formats those notes with `responseMimeType: 'application/json'` and `responseSchema`.
+- **Grounded attribution & graceful fallback:** Extracts `groundingMetadata.groundingChunks` as clickable sources, renders Google's required `searchEntryPoint.renderedContent` inside a sandboxed `<iframe sandbox>`, and automatically falls back with a visible *"not a web search"* warning if search quota is unavailable.
+
+```javascript
+// app/src/cloud-gen.js
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+// Step 1: Live web search via Google Search grounding (sees ONLY the approved question)
+const found = await getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: { model: CLOUD_MODEL, tools: [{ googleSearch: {} }] },
+}).generateContent(searchRequest(question).prompt);
+
+// Step 2: Shape grounded findings into a strict JSON brief
+const res = await getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_MODEL,
+    systemInstruction: req.system,
+    generationConfig: { responseMimeType: 'application/json', responseSchema: req.schema },
+  },
+}).generateContent(structureRequest(question, found.response.text()).prompt);
+```
+
+#### 3. Local Re-Personalization of Cloud Results
+*Source: [`app/src/research.js`](app/src/research.js) · [`app/src/catchup.js`](app/src/catchup.js)*
+
+- The cloud model only ever receives a single generic, user-approved question — never notes, page content, or browsing history.
+- Once the cloud brief returns to the device, Sidekick checks it locally against your private task notes (marking application requirements as `done`, `started`, or `no_evidence` in code, and generating a personalized next step on Gemini Nano).
+
+### Why This Hybrid Architecture?
+
+**Why `ONLY_ON_DEVICE` + `ONLY_IN_CLOUD` instead of `PREFER_ON_DEVICE`:**
+- `PREFER_ON_DEVICE` automatically falls back to the cloud when Gemini Nano is unavailable — which would silently leak browsing activity off-device. Locking local inference to `ONLY_ON_DEVICE` and gating cloud calls behind a separate explicit `ONLY_IN_CLOUD` path enforces privacy **in code**, not by prompt wording.
+
+**Why neither half works alone:**
+- **Cloud-only fails on privacy and latency:** Streaming continuous browser activity, form inputs, and tab switches to a cloud API is unacceptable to users and adds token cost on every focus check.
+- **On-device-only fails on world knowledge:** Gemini Nano is great at intent tracking and summarizing your activity, but lacks live web access and deep pretraining for deadlines, requirements, and open research questions.
+- **Hybrid gives you both:** On-device AI owns your private memory and decides *when* help is useful; cloud Gemini with Google Search fills the knowledge gap only when you approve; on-device logic personalizes the answer back to your progress.
 
 ## The problem
 As a student I have no choice but to multitask. Multiple classes, research, job hunting, and personal projects all compete for my time. I usually find myself jumping between a handful of tasks every day, but mentally "context switching" is hard. Just recently I was filling out a few applications, went to class, then came back and completely forgot where I was. My progress for each, their requirements, unanswered questions I had -- all this context was lost.
@@ -82,6 +154,8 @@ What makes the split worth having:
 - **Page script** (`capture-test/extension/content.js`): hears clicks, typing, copies and form submits, and reads a short excerpt of each page.
 - **Service worker** (`app/src/sw.js`): keeps the event log, and draws the owl and the focus note on pages.
 - **Core** (`app/src/core.js` and friends, in a hidden page): the only part that calls a model and the only owner of memory.
+  - `firebase-gen.js` and `model.js`: Firebase AI Logic `ONLY_ON_DEVICE` calls, session LRU cache, and single-flight priority queue.
+  - `cloud-gen.js`: Firebase AI Logic `ONLY_IN_CLOUD` calls with Google Search grounding and structured JSON briefs.
   - `pipeline.js` and `note-two.js`: cut activity into batches, write a note for each, and file it.
   - `focus.js`: decides on track or off track for the page in front.
   - `research.js`: decides what to offer, sends approved questions, stores answers.
@@ -127,8 +201,6 @@ Cloud look-ups need a Firebase project with AI Logic turned on (Gemini Developer
 
 `app/firebase-config.json` is ignored by git. Without it, everything on-device still works and nothing can be sent.
 
-> TODO (you): if judges need to run it, say how they get the on-device model (a download prompt appears in the panel) and whether you'll provide a test Firebase config.
-
 ### Tests and tools
 
 ```bash
@@ -173,7 +245,7 @@ Other challenges I had to resolve:
 
 ## What I'm proud of
 
-1. **Mostly local**: keeping user activity local was a big requirement for this build, which meant a lot of the features had to be done locally. I'm proud of building a system around the local model to make it effective.
+1. **Fully local where it matters**: keeping user activity local was a big requirement for this build, which meant a lot of the features had to be done locally. I'm proud of building a system around the local model to make it effective.
 2. **Cloud Features are Actual Enhancements**: I'm proud of how the cloud model is used to genuinely improve the local model's context. The cloud model's role was inspired by issues I actually ran into. When testing an early, local-only version of Sidekick, I kept having issues where it wouldn't be able to go deep on certain concepts, phrases, or titles, likely due to less general knowledge. The cloud model seemed like the natural solution, and it integrates seamlessly.
 3. **Local personalization**: I'm also proud that the cloud's answer doesn't just get shown verbatim. It comes back to the device, where Sidekick checks it against its own notes on what you've done: for an application, each requirement is marked as started or not yet found, and the on-device model uses your progress to suggest a next step. The cloud never sees any of that context, but you still get an answer that's about *you*.
 4. **Minimally Intrusive**: I'm happy with how Sidekick catches you up: it's an optional series of escalations the user can take to progressively show more information. I really wanted to make sure I didn't overwhelm a user who's already juggling multiple tasks.
@@ -191,5 +263,3 @@ Other challenges I had to resolve:
 ## Licence
 
 Apache 2.0. See [LICENSE](LICENSE).
-
-<!-- TODO (you): team, acknowledgements -->
